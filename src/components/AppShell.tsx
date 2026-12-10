@@ -108,33 +108,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1"
-          >
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-md text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-[var(--ink)] text-[var(--bg)]"
-                      : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-alt)]"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
           <div className="flex items-center gap-2">
             {isGoogleSignedIn ? (
               <div className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">

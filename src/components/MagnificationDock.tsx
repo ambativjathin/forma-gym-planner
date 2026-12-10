@@ -86,6 +86,8 @@ function DockItem({
     <motion.div
       ref={ref}
       style={{ width: size, height: size }}
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.94 }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}
       onFocus={() => isHovered.set(1)}
@@ -205,15 +207,31 @@ export function MagnificationDock({
       className="flex max-w-full items-end justify-center"
     >
       <motion.div
-        onMouseMove={(e) => {
+        onPointerMove={(e) => {
           isHovered.set(1);
           mouseX.set(e.clientX);
         }}
-        onMouseLeave={() => {
+        onPointerLeave={() => {
           isHovered.set(0);
           mouseX.set(Infinity);
         }}
-        className={`${className} flex items-end w-fit gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] pb-2 px-4 shadow-xl`}
+        onTouchStart={(e) => {
+          if (e.touches[0]) {
+            isHovered.set(1);
+            mouseX.set(e.touches[0].clientX);
+          }
+        }}
+        onTouchMove={(e) => {
+          if (e.touches[0]) {
+            isHovered.set(1);
+            mouseX.set(e.touches[0].clientX);
+          }
+        }}
+        onTouchEnd={() => {
+          isHovered.set(0);
+          mouseX.set(Infinity);
+        }}
+        className={`${className} flex items-end w-fit gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] pb-2 px-4 shadow-xl touch-none`}
         style={{ height: panelHeight }}
         role="toolbar"
         aria-label="Forma navigation dock"
