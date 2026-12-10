@@ -302,14 +302,13 @@ export function WorkoutsWorkspace() {
       if (reduced || !rootRef.current) return;
       rootRef.current.querySelectorAll(".scroll-reveal").forEach((el) => {
         gsap.from(el, {
-          y: 16,
-          opacity: 0,
-          duration: 0.4,
+          y: 12,
+          duration: 0.35,
           ease: "power2.out",
-          clearProps: "transform,opacity",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: el,
-            start: "top 88%",
+            start: "top 92%",
             once: true,
           },
         });
