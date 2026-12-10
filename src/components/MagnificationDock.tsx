@@ -82,6 +82,17 @@ function DockItem({
   );
   const size = useSpring(targetSize, spring);
 
+  useEffect(() => {
+    const unsub = mouseDistance.on("change", (dist) => {
+      if (Number.isFinite(dist) && Math.abs(dist) <= baseItemSize * 0.65) {
+        isHovered.set(1);
+      } else if (!ref.current?.matches(":hover, :focus-within")) {
+        isHovered.set(0);
+      }
+    });
+    return () => unsub();
+  }, [mouseDistance, baseItemSize, isHovered]);
+
   return (
     <motion.div
       ref={ref}
