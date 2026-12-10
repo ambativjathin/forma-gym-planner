@@ -8,7 +8,9 @@ import {
   Dumbbell,
   LogOut,
   Menu,
+  Moon,
   ShieldAlert,
+  Sun,
   User,
   Utensils,
   X,
@@ -17,6 +19,7 @@ import { fitnessRepo } from "@/lib/storage/repository";
 import { useAuthScope } from "./AuthProvider";
 import { FormaLogo } from "./FormaLogo";
 import { MagnificationDock, type DockItemData } from "./MagnificationDock";
+import { useTheme } from "./ThemeProvider";
 
 function GoogleLogo({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -55,6 +58,7 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
   const {
     userScope,
     isGoogleSignedIn,
@@ -108,6 +112,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-alt)] transition-colors cursor-pointer"
+            >
+              {theme === "light" ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+            </button>
+
             {isGoogleSignedIn ? (
               <div className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
                 <span className="text-xs font-medium truncate max-w-[96px] sm:max-w-[140px]">

@@ -1199,7 +1199,7 @@ export function WorkoutsWorkspace() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[var(--muted)] mt-0.5">
+                  <p className="text-xs text-[var(--muted)] mt-0.5 capitalize">
                     Focus: {session.focusMuscles.join(", ")} · ~
                     {session.estimatedMinutes} min
                   </p>
