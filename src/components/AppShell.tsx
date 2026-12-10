@@ -122,8 +122,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2">
             {isGoogleSignedIn ? (
-              <div className="hidden sm:flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
-                <span className="text-xs font-medium truncate max-w-[140px]">
+              <div className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
+                <span className="text-xs font-medium truncate max-w-[96px] sm:max-w-[140px]">
                   {displayName}
                 </span>
                 <button
@@ -139,10 +139,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={signInWithGoogle}
-                className="hidden sm:inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
               >
-                <GoogleLogo className="h-3.5 w-3.5" />
-                Sign in with Google
+                <GoogleLogo className="h-3.5 w-3.5 shrink-0" />
+                <span>Sign in with Google</span>
               </button>
             )}
 
@@ -186,32 +186,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
-            </div>
-            <div className="pt-1 border-t border-[var(--border)] flex items-center justify-between">
-              {isGoogleSignedIn ? (
-                <>
-                  <span className="text-xs text-[var(--muted)] truncate">
-                    Signed in as {displayName}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={signOutUser}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--terracotta)]"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={signInWithGoogle}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs font-medium"
-                >
-                  <GoogleLogo className="h-3.5 w-3.5" />
-                  Sign in with Google
-                </button>
-              )}
             </div>
           </div>
         )}
