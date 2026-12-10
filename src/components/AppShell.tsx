@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { useAuthScope } from "./AuthProvider";
+import { FormaLogo } from "./FormaLogo";
 import { MagnificationDock, type DockItemData } from "./MagnificationDock";
 
 function GoogleLogo({ className = "h-4 w-4" }: { className?: string }) {
@@ -100,9 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/"
             className="flex items-center gap-2.5 text-[var(--ink)] hover:opacity-80 transition-opacity"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--terracotta)]">
-              <Dumbbell className="h-4 w-4" />
-            </span>
+            <FormaLogo className="h-8 w-8 shrink-0" />
             <span className="font-display text-lg font-semibold tracking-tight">
               Forma
             </span>
