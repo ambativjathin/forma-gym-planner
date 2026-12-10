@@ -33,6 +33,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     userScope,
     isGoogleSignedIn,
+    cloudSyncStatus,
     user,
     authNotice,
     clearAuthNotice,
@@ -247,7 +248,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Terms & Disclaimer
             </Link>
             <span>
-              Local Storage v1 · {isGoogleSignedIn ? "Google Scope" : "Guest Scope"}
+              {isGoogleSignedIn
+                ? cloudSyncStatus === "synced"
+                  ? "Cloud Synced"
+                  : cloudSyncStatus === "syncing"
+                  ? "Syncing..."
+                  : "Google Local Scope"
+                : "Guest Local Scope"}
             </span>
           </div>
         </div>

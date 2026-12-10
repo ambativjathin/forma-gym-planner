@@ -18,6 +18,7 @@ interface AuthScopeContextValue {
   isGuest: boolean;
   isLoading: boolean;
   googleConfigured: boolean;
+  cloudSyncStatus: "local" | "syncing" | "synced";
   authNotice: string | null;
   clearAuthNotice: () => void;
   user: {
@@ -36,6 +37,9 @@ const AuthScopeContext = createContext<AuthScopeContextValue | null>(null);
 function AuthScopeInner({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
   const [googleConfigured, setGoogleConfigured] = useState(false);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<
+    "local" | "syncing" | "synced"
+  >("local");
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [guestActive, setGuestActive] = useState(true);
 
@@ -99,6 +103,7 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
       isGuest: !isGoogleSignedIn && guestActive,
       isLoading: status === "loading",
       googleConfigured,
+      cloudSyncStatus,
       authNotice,
       clearAuthNotice: () => setAuthNotice(null),
       user: sessionUser ?? null,
@@ -111,6 +116,7 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
     status,
     guestActive,
     googleConfigured,
+    cloudSyncStatus,
     authNotice,
     signInWithGoogle,
     continueAsGuest,
@@ -124,6 +130,7 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!value.isGoogleSignedIn) {
       syncedScopeRef.current = null;
+      setCloudSyncStatus("local");
       return;
     }
     const scope = value.userScope;
@@ -131,10 +138,15 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
 
     if (syncedScopeRef.current !== scope) {
       syncedScopeRef.current = scope;
-      fetch("/api/sync")
+      setCloudSyncStatus("syncing");
+      fetch("/api/sync", { cache: "no-store" })
         .then((r) => r.json())
         .then((res: { cloudSyncEnabled?: boolean; data?: Partial<AccountBundle> | null }) => {
-          if (!active || !res.cloudSyncEnabled) return;
+          if (!active) return;
+          if (!res.cloudSyncEnabled) {
+            setCloudSyncStatus("local");
+            return;
+          }
           const localProfile = fitnessRepo.getProfile(scope);
           const cloudProfile = res.data?.profile;
           const localUpdated = localProfile?.updatedAt
@@ -148,28 +160,48 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
             fitnessRepo.importBundle(scope, res.data);
             window.dispatchEvent(new Event("forma-profile-updated"));
             window.dispatchEvent(new Event("forma-cloud-synced"));
-          } else if (localProfile?.onboardingCompleted && (!res.data || localUpdated > cloudUpdated)) {
+            setCloudSyncStatus("synced");
+          } else if (localProfile?.onboardingCompleted && (!res.data || localUpdated >= cloudUpdated)) {
             fetch("/api/sync", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(fitnessRepo.exportBundle(scope)),
-            }).catch(() => {});
+            })
+              .then((r) => r.json())
+              .then((d: { saved?: boolean }) => {
+                if (active) setCloudSyncStatus(d.saved ? "synced" : "local");
+              })
+              .catch(() => {
+                if (active) setCloudSyncStatus("local");
+              });
+          } else {
+            setCloudSyncStatus("synced");
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (active) setCloudSyncStatus("local");
+        });
     }
 
     const handleStorageUpdate = (ev: Event) => {
       const detail = (ev as CustomEvent<{ userScope?: string }>).detail;
       if (detail?.userScope !== scope) return;
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      setCloudSyncStatus("syncing");
       syncTimerRef.current = setTimeout(() => {
         fetch("/api/sync", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(fitnessRepo.exportBundle(scope)),
-        }).catch(() => {});
-      }, 600);
+        })
+          .then((r) => r.json())
+          .then((d: { saved?: boolean }) => {
+            if (active) setCloudSyncStatus(d.saved ? "synced" : "local");
+          })
+          .catch(() => {
+            if (active) setCloudSyncStatus("local");
+          });
+      }, 150);
     };
 
     window.addEventListener("forma-storage-updated", handleStorageUpdate);

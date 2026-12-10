@@ -4,11 +4,11 @@ import { authOptions } from "@/lib/auth";
 
 function getRedisConfig(): { url: string; token: string } | null {
   const url =
-    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
-    process.env.KV_REST_API_URL?.trim();
+    process.env.KV_REST_API_URL?.trim() ||
+    process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
-    process.env.KV_REST_API_TOKEN?.trim();
+    process.env.KV_REST_API_TOKEN?.trim() ||
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 
   if (!url || !token) return null;
   return { url: url.replace(/\/+$/, ""), token };
@@ -31,16 +31,24 @@ export async function GET() {
   }
 
   try {
-    const key = encodeURIComponent(getAccountKey(email));
-    const res = await fetch(`${redis.url}/get/${key}`, {
-      headers: { Authorization: `Bearer ${redis.token}` },
+    const key = getAccountKey(email);
+    const res = await fetch(redis.url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${redis.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(["GET", key]),
       cache: "no-store",
     });
     if (!res.ok) {
       throw new Error(`Redis GET HTTP ${res.status}`);
     }
     const json = (await res.json()) as { result?: string | null };
-    const parsed = json.result ? JSON.parse(json.result) : null;
+    let parsed: unknown = json.result ? JSON.parse(json.result) : null;
+    if (typeof parsed === "string") {
+      parsed = JSON.parse(parsed);
+    }
     return NextResponse.json({ cloudSyncEnabled: true, data: parsed });
   } catch {
     return NextResponse.json({ cloudSyncEnabled: false, data: null });
@@ -61,14 +69,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const key = encodeURIComponent(getAccountKey(email));
-    const res = await fetch(`${redis.url}/set/${key}`, {
+    const key = getAccountKey(email);
+    const res = await fetch(redis.url, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${redis.token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(JSON.stringify(body)),
+      body: JSON.stringify(["SET", key, JSON.stringify(body)]),
     });
     if (!res.ok) {
       throw new Error(`Redis SET HTTP ${res.status}`);
