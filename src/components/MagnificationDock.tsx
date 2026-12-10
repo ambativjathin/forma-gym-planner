@@ -117,16 +117,42 @@ function DockItem({
           onClick?.();
         }
       }}
-      className={`relative inline-flex items-center justify-center rounded-full border cursor-pointer transition-colors ${
-        active
-          ? "border-transparent text-white"
-          : "border-white/15 bg-black/25 text-[#F5F2EC] hover:border-white/35"
+      className={`relative inline-flex items-center justify-center rounded-full cursor-pointer transition-colors ${
+        active ? "text-white" : "text-[#F5F2EC]"
       } ${className}`}
+      style-reset="true"
       tabIndex={0}
       role="button"
       aria-label={ariaLabel}
       aria-current={active ? "page" : undefined}
     >
+      {/* 2D-rendered 3D glass bead backing for each dock item */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-full"
+        style={{
+          background: active
+            ? "linear-gradient(180deg, #CF6F52 0%, #B5563A 55%, #893B24 100%)"
+            : "linear-gradient(180deg, rgba(245,242,236,0.16) 0%, rgba(40,39,36,0.82) 48%, rgba(20,20,18,0.92) 100%)",
+          boxShadow: active
+            ? "inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.4)"
+            : "inset 0 1px 0 rgba(245,242,236,0.28), inset 0 -1.5px 2px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.35)",
+          border: active
+            ? "1px solid rgba(255,255,255,0.32)"
+            : "1px solid rgba(245,242,236,0.16)",
+        }}
+      />
+
+      {/* Top convex glass reflection arc */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[2px] left-[18%] right-[18%] h-[34%] rounded-full"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 100%)",
+        }}
+      />
+
       {active && (
         <motion.span
           layoutId="forma-dock-active-pill"
@@ -135,10 +161,11 @@ function DockItem({
               ? { duration: 0 }
               : { type: "spring", stiffness: 320, damping: 28 }
           }
-          className="absolute inset-0 rounded-full bg-[var(--terracotta)] border border-white/20 shadow-sm"
+          className="pointer-events-none absolute -bottom-1.5 h-1 w-4 rounded-full bg-[#F5F2EC]"
           aria-hidden="true"
         />
       )}
+
       <span className="relative z-10 flex items-center justify-center">
         {Children.map(children, (child) =>
           React.isValidElement(child)
@@ -181,7 +208,7 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
           animate={{ opacity: 1, y: -10 }}
           exit={{ opacity: 0, y: 0 }}
           transition={{ duration: 0.16 }}
-          className={`${className} absolute -top-9 left-1/2 w-fit whitespace-pre rounded-md border border-white/15 bg-[#1F1F1D] px-2.5 py-1 text-xs font-medium text-[#F5F2EC] shadow-md pointer-events-none`}
+          className={`${className} absolute -top-9 left-1/2 w-fit whitespace-pre rounded-md border border-white/20 bg-[#1F1F1D] px-2.5 py-1 text-xs font-medium text-[#F5F2EC] shadow-md pointer-events-none`}
           role="tooltip"
           style={{ x: "-50%" }}
         >
@@ -217,8 +244,8 @@ export function MagnificationDock({
   spring = { mass: 0.1, stiffness: 150, damping: 12 },
   magnification = 62,
   distance = 150,
-  panelHeight = 60,
-  dockHeight = 82,
+  panelHeight = 62,
+  dockHeight = 84,
   baseItemSize = 44,
 }: DockProps) {
   const prefersReduced = Boolean(useReducedMotion());
@@ -226,6 +253,7 @@ export function MagnificationDock({
   const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
   const dockBarRef = useRef<HTMLDivElement>(null);
+  const [sheenX, setSheenX] = useState(50);
 
   const maxHeight = useMemo(
     () => Math.max(dockHeight, effectiveMagnification + 18),
@@ -234,7 +262,19 @@ export function MagnificationDock({
   const heightRow = useTransform(isHovered, [0, 1], [panelHeight, maxHeight]);
   const height = useSpring(heightRow, spring);
 
-  // React to scroll with GSAP ScrollTrigger without animating blur radius per frame
+  const updatePointer = (clientX: number) => {
+    isHovered.set(1);
+    mouseX.set(clientX);
+    const rect = dockBarRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0) {
+      const pct = Math.max(
+        10,
+        Math.min(90, ((clientX - rect.left) / rect.width) * 100)
+      );
+      setSheenX(pct);
+    }
+  };
+
   useGSAP(
     () => {
       const el = dockBarRef.current;
@@ -248,7 +288,7 @@ export function MagnificationDock({
         end: 999999,
         onEnter: () => {
           gsap.to(el, {
-            "--dock-bg": "rgba(22, 22, 20, 0.78)",
+            "--dock-bg": "rgba(22, 22, 20, 0.84)",
             scale: reduced ? 1 : 0.96,
             duration: reduced ? 0 : 0.25,
             ease: "power2.out",
@@ -256,7 +296,7 @@ export function MagnificationDock({
         },
         onLeaveBack: () => {
           gsap.to(el, {
-            "--dock-bg": "rgba(31, 31, 29, 0.48)",
+            "--dock-bg": "rgba(31, 31, 29, 0.56)",
             scale: 1,
             duration: reduced ? 0 : 0.25,
             ease: "power2.out",
@@ -272,39 +312,145 @@ export function MagnificationDock({
   return (
     <motion.div
       style={{ height, scrollbarWidth: "none" }}
-      className="flex max-w-full items-end justify-center"
+      className="relative flex max-w-full items-end justify-center"
     >
+      {/* Hidden 2D SVG Liquid Glass Refraction & Specular Filter */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
+      >
+        <defs>
+          <filter
+            id="forma-liquid-glass-refract"
+            x="-10%"
+            y="-10%"
+            width="120%"
+            height="120%"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.015 0.035"
+              numOctaves="2"
+              seed="7"
+              result="liquidNoise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="liquidNoise"
+              scale={prefersReduced ? 0 : 3}
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="refracted"
+            />
+            <feSpecularLighting
+              in="liquidNoise"
+              surfaceScale="1.6"
+              specularConstant="0.45"
+              specularExponent="18"
+              lightingColor="#F5F2EC"
+              result="specular"
+            >
+              <feDistantLight azimuth="225" elevation="52" />
+            </feSpecularLighting>
+            <feComposite
+              in="specular"
+              in2="SourceAlpha"
+              operator="in"
+              result="clippedSpec"
+            />
+            <feComposite
+              in="refracted"
+              in2="clippedSpec"
+              operator="over"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       <motion.div
         ref={dockBarRef}
-        onPointerMove={(e) => {
-          isHovered.set(1);
-          mouseX.set(e.clientX);
-        }}
+        onPointerMove={(e) => updatePointer(e.clientX)}
         onPointerLeave={() => {
           isHovered.set(0);
           mouseX.set(Infinity);
+          setSheenX(50);
         }}
         onTouchStart={(e) => {
-          if (e.touches[0]) {
-            isHovered.set(1);
-            mouseX.set(e.touches[0].clientX);
-          }
+          if (e.touches[0]) updatePointer(e.touches[0].clientX);
         }}
         onTouchMove={(e) => {
-          if (e.touches[0]) {
-            isHovered.set(1);
-            mouseX.set(e.touches[0].clientX);
-          }
+          if (e.touches[0]) updatePointer(e.touches[0].clientX);
         }}
         onTouchEnd={() => {
           isHovered.set(0);
           mouseX.set(Infinity);
+          setSheenX(50);
         }}
-        className={`${className} forma-glass-dock flex items-end w-fit gap-3 rounded-2xl pb-2 px-4 touch-none`}
+        className={`${className} forma-glass-dock flex items-end w-fit gap-3 rounded-2xl pb-2 px-4 touch-none overflow-visible`}
         style={{ height: panelHeight }}
         role="toolbar"
         aria-label="Forma navigation dock"
       >
+        {/* 2D SVG Liquid Glass Meniscus & Specular Overlay */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 320 64"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full rounded-2xl"
+          style={{
+            filter: prefersReduced
+              ? undefined
+              : "url(#forma-liquid-glass-refract)",
+          }}
+        >
+          <defs>
+            <linearGradient
+              id="forma-meniscus-sheen"
+              x1="0%"
+              y1="0%"
+              x2="0%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.28" />
+              <stop offset="38%" stopColor="#F5F2EC" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0.22" />
+            </linearGradient>
+            <radialGradient
+              id="forma-cursor-caustic"
+              cx={`${sheenX}%`}
+              cy="12%"
+              r="48%"
+            >
+              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.32" />
+              <stop offset="55%" stopColor="#B5563A" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#F5F2EC" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect
+            x="0"
+            y="0"
+            width="320"
+            height="64"
+            rx="16"
+            fill="url(#forma-meniscus-sheen)"
+          />
+          <rect
+            x="0"
+            y="0"
+            width="320"
+            height="64"
+            rx="16"
+            fill="url(#forma-cursor-caustic)"
+          />
+          <path
+            d="M 16 2.5 Q 160 5 304 2.5"
+            stroke="#F5F2EC"
+            strokeOpacity="0.35"
+            strokeWidth="1.2"
+            fill="none"
+          />
+        </svg>
+
         {items.map((item, index) => (
           <DockItem
             key={index}
