@@ -32,8 +32,30 @@ export interface WorkoutHistoryRecord {
   durationMinutes: number;
 }
 
+export interface AccountBundle {
+  profile: UserProfile | null;
+  sessions: WorkoutSession[];
+  schedules: WeeklySchedule[];
+  selectedSplit: SplitId | null;
+  plannerEntries: PlannerEntry[];
+  weightLogs: WeightLog[];
+  liftLogs: LiftLog[];
+  mealPlan: DailyMealPlan | null;
+  weeklyMealPlan: WeeklyMealPlan | null;
+  workoutHistory: WorkoutHistoryRecord[];
+  updatedAt: string;
+}
+
 export class FitnessRepository {
   constructor(private readonly adapter: StorageAdapter = defaultStorageAdapter) {}
+
+  private notifyUpdated(userScope: string): void {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("forma-storage-updated", { detail: { userScope } })
+      );
+    }
+  }
 
   getProfile(userScope: string): UserProfile | null {
     return this.adapter.getItem<UserProfile>(userScope, KEYS.PROFILE);
@@ -44,6 +66,7 @@ export class FitnessRepository {
       ...profile,
       updatedAt: new Date().toISOString(),
     });
+    this.notifyUpdated(userScope);
   }
 
   getSessions(userScope: string): WorkoutSession[] {
@@ -52,6 +75,7 @@ export class FitnessRepository {
 
   saveSessions(userScope: string, sessions: WorkoutSession[]): void {
     this.adapter.setItem(userScope, KEYS.SESSIONS, sessions);
+    this.notifyUpdated(userScope);
   }
 
   getSchedules(userScope: string): WeeklySchedule[] {
@@ -60,6 +84,7 @@ export class FitnessRepository {
 
   saveSchedules(userScope: string, schedules: WeeklySchedule[]): void {
     this.adapter.setItem(userScope, KEYS.SCHEDULES, schedules);
+    this.notifyUpdated(userScope);
   }
 
   getSelectedSplit(userScope: string): SplitId | null {
@@ -76,6 +101,7 @@ export class FitnessRepository {
 
   savePlannerEntries(userScope: string, entries: PlannerEntry[]): void {
     this.adapter.setItem(userScope, KEYS.PLANNER, entries);
+    this.notifyUpdated(userScope);
   }
 
   getWeightLogs(userScope: string): WeightLog[] {
@@ -84,6 +110,7 @@ export class FitnessRepository {
 
   saveWeightLogs(userScope: string, logs: WeightLog[]): void {
     this.adapter.setItem(userScope, KEYS.WEIGHT_LOGS, logs);
+    this.notifyUpdated(userScope);
   }
 
   getLiftLogs(userScope: string): LiftLog[] {
@@ -92,6 +119,7 @@ export class FitnessRepository {
 
   saveLiftLogs(userScope: string, logs: LiftLog[]): void {
     this.adapter.setItem(userScope, KEYS.LIFT_LOGS, logs);
+    this.notifyUpdated(userScope);
   }
 
   getMealPlan(userScope: string): DailyMealPlan | null {
@@ -111,6 +139,7 @@ export class FitnessRepository {
 
   saveWeeklyMealPlan(userScope: string, plan: WeeklyMealPlan): void {
     this.adapter.setItem(userScope, KEYS.WEEKLY_MEAL_PLAN, plan);
+    this.notifyUpdated(userScope);
   }
 
   getWorkoutHistory(userScope: string): WorkoutHistoryRecord[] {
@@ -124,6 +153,35 @@ export class FitnessRepository {
 
   saveWorkoutHistory(userScope: string, history: WorkoutHistoryRecord[]): void {
     this.adapter.setItem(userScope, KEYS.WORKOUT_HISTORY, history);
+  }
+
+  exportBundle(userScope: string): AccountBundle {
+    return {
+      profile: this.getProfile(userScope),
+      sessions: this.getSessions(userScope),
+      schedules: this.getSchedules(userScope),
+      selectedSplit: this.getSelectedSplit(userScope),
+      plannerEntries: this.getPlannerEntries(userScope),
+      weightLogs: this.getWeightLogs(userScope),
+      liftLogs: this.getLiftLogs(userScope),
+      mealPlan: this.getMealPlan(userScope),
+      weeklyMealPlan: this.getWeeklyMealPlan(userScope),
+      workoutHistory: this.getWorkoutHistory(userScope),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  importBundle(userScope: string, bundle: Partial<AccountBundle>): void {
+    if (bundle.profile) this.adapter.setItem(userScope, KEYS.PROFILE, bundle.profile);
+    if (bundle.sessions) this.adapter.setItem(userScope, KEYS.SESSIONS, bundle.sessions);
+    if (bundle.schedules) this.adapter.setItem(userScope, KEYS.SCHEDULES, bundle.schedules);
+    if (bundle.selectedSplit) this.adapter.setItem(userScope, KEYS.SELECTED_SPLIT, bundle.selectedSplit);
+    if (bundle.plannerEntries) this.adapter.setItem(userScope, KEYS.PLANNER, bundle.plannerEntries);
+    if (bundle.weightLogs) this.adapter.setItem(userScope, KEYS.WEIGHT_LOGS, bundle.weightLogs);
+    if (bundle.liftLogs) this.adapter.setItem(userScope, KEYS.LIFT_LOGS, bundle.liftLogs);
+    if (bundle.mealPlan) this.adapter.setItem(userScope, KEYS.MEAL_PLAN, bundle.mealPlan);
+    if (bundle.weeklyMealPlan) this.adapter.setItem(userScope, KEYS.WEEKLY_MEAL_PLAN, bundle.weeklyMealPlan);
+    if (bundle.workoutHistory) this.adapter.setItem(userScope, KEYS.WORKOUT_HISTORY, bundle.workoutHistory);
   }
 
   clearAll(userScope: string): void {

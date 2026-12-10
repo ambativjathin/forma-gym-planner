@@ -303,15 +303,20 @@ export function OnboardingWizard() {
   const stepRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const saved = fitnessRepo.getProfile(userScope);
-    if (saved) {
-      setProfile(saved);
-      setIsEditing(!saved.onboardingCompleted);
-    } else {
-      setProfile(createDefaultProfile(userScope));
-      setIsEditing(true);
-    }
-    setHydrated(true);
+    const loadProfile = () => {
+      const saved = fitnessRepo.getProfile(userScope);
+      if (saved) {
+        setProfile(saved);
+        setIsEditing(!saved.onboardingCompleted);
+      } else {
+        setProfile(createDefaultProfile(userScope));
+        setIsEditing(true);
+      }
+      setHydrated(true);
+    };
+    loadProfile();
+    window.addEventListener("forma-cloud-synced", loadProfile);
+    return () => window.removeEventListener("forma-cloud-synced", loadProfile);
   }, [userScope]);
 
   useGSAP(
