@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDays,
   Dumbbell,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { useAuthScope } from "./AuthProvider";
+import { MagnificationDock, type DockItemData } from "./MagnificationDock";
 
 function GoogleLogo({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -52,6 +53,7 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const {
     userScope,
     isGoogleSignedIn,
@@ -76,6 +78,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [userScope]);
 
   const displayName = customName || user?.name || "Member";
+
+  const dockItems: DockItemData[] = NAV_ITEMS.map((item) => {
+    const Icon = item.icon;
+    const active =
+      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+    return {
+      icon: <Icon className="h-5 w-5" />,
+      label: item.label,
+      ariaLabel: `Go to ${item.label}`,
+      active,
+      onClick: () => router.push(item.href),
+    };
+  });
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
@@ -211,7 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="no-print border-t border-[var(--border)] bg-[var(--surface)]">
+      <footer className="no-print border-t border-[var(--border)] bg-[var(--surface)] pb-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--muted)]">
           <div className="flex items-start sm:items-center gap-2">
             <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--terracotta)] mt-0.5 sm:mt-0" />
@@ -242,6 +257,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+
+      <div className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto">
+        <MagnificationDock
+          items={dockItems}
+          panelHeight={60}
+          baseItemSize={44}
+          magnification={64}
+          distance={160}
+        />
+      </div>
     </div>
   );
 }
