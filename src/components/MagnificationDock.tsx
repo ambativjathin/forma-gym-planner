@@ -422,9 +422,9 @@ export function MagnificationDock({
               x2="0%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.28" />
-              <stop offset="38%" stopColor="#F5F2EC" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.06" />
+              <stop offset="40%" stopColor="#F5F2EC" stopOpacity="0" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0.10" />
             </linearGradient>
             <radialGradient
               ref={causticGradRef}
@@ -433,8 +433,8 @@ export function MagnificationDock({
               cy="12%"
               r="48%"
             >
-              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.32" />
-              <stop offset="55%" stopColor="#B5563A" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.14" />
+              <stop offset="55%" stopColor="#B5563A" stopOpacity="0.05" />
               <stop offset="100%" stopColor="#F5F2EC" stopOpacity="0" />
             </radialGradient>
           </defs>

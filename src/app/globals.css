@@ -78,16 +78,16 @@ h1, h2, h3, .font-display {
 
 /* 2D-rendered 3D Liquid Glass styling exclusively for the floating navigation dock (no CSS backdrop-filter blur) */
 :root {
-  --dock-bg: rgba(245, 242, 236, 0.78);
-  --dock-bg-scrolled: rgba(250, 248, 244, 0.92);
+  --dock-bg: rgba(245, 242, 236, 0.12);
+  --dock-bg-scrolled: rgba(245, 242, 236, 0.24);
   --dock-ink: #1F1F1D;
-  --dock-border: rgba(31, 31, 29, 0.16);
+  --dock-border: rgba(31, 31, 29, 0.18);
   --dock-tooltip-bg: #FAF8F4;
 }
 
 .dark {
-  --dock-bg: rgba(31, 31, 29, 0.62);
-  --dock-bg-scrolled: rgba(22, 22, 20, 0.86);
+  --dock-bg: rgba(31, 31, 29, 0.10);
+  --dock-bg-scrolled: rgba(22, 22, 20, 0.28);
   --dock-ink: #F5F2EC;
   --dock-border: rgba(245, 242, 236, 0.22);
   --dock-tooltip-bg: #1F1F1D;
@@ -97,16 +97,15 @@ h1, h2, h3, .font-display {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    var(--dock-bg) 42%,
+    transparent 0%,
+    var(--dock-bg) 55%,
     var(--dock-bg-scrolled) 100%
   );
   border: 1px solid var(--dock-border);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.22),
-    0 14px 32px rgba(0, 0, 0, 0.28),
-    0 2px 6px rgba(0, 0, 0, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.18),
+    0 12px 28px rgba(0, 0, 0, 0.24);
 }
 
 @media (prefers-reduced-transparency: reduce) {
