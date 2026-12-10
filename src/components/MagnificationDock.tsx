@@ -90,14 +90,21 @@ function DockItem({
   const size = useSpring(targetSize, spring);
 
   useEffect(() => {
+    let raf = 0;
     const unsub = mouseDistance.on("change", (dist) => {
-      if (Number.isFinite(dist) && Math.abs(dist) <= baseItemSize * 0.65) {
-        isHovered.set(1);
-      } else if (!ref.current?.matches(":hover, :focus-within")) {
-        isHovered.set(0);
-      }
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (Number.isFinite(dist) && Math.abs(dist) <= baseItemSize * 0.65) {
+          isHovered.set(1);
+        } else if (!ref.current?.matches(":hover, :focus-within")) {
+          isHovered.set(0);
+        }
+      });
     });
-    return () => unsub();
+    return () => {
+      cancelAnimationFrame(raf);
+      unsub();
+    };
   }, [mouseDistance, baseItemSize, isHovered]);
 
   return (
@@ -194,10 +201,17 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
 
   useEffect(() => {
     if (!isHovered) return;
+    let raf = 0;
     const unsubscribe = isHovered.on("change", (latest) => {
-      setIsVisible(latest === 1);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setIsVisible(latest === 1);
+      });
     });
-    return () => unsubscribe();
+    return () => {
+      cancelAnimationFrame(raf);
+      unsubscribe();
+    };
   }, [isHovered]);
 
   return (
@@ -253,7 +267,7 @@ export function MagnificationDock({
   const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
   const dockBarRef = useRef<HTMLDivElement>(null);
-  const [sheenX, setSheenX] = useState(50);
+  const causticGradRef = useRef<SVGRadialGradientElement>(null);
 
   const maxHeight = useMemo(
     () => Math.max(dockHeight, effectiveMagnification + 18),
@@ -266,12 +280,12 @@ export function MagnificationDock({
     isHovered.set(1);
     mouseX.set(clientX);
     const rect = dockBarRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0) {
+    if (rect && rect.width > 0 && causticGradRef.current) {
       const pct = Math.max(
         10,
         Math.min(90, ((clientX - rect.left) / rect.width) * 100)
       );
-      setSheenX(pct);
+      causticGradRef.current.setAttribute("cx", `${pct}%`);
     }
   };
 
@@ -373,7 +387,7 @@ export function MagnificationDock({
         onPointerLeave={() => {
           isHovered.set(0);
           mouseX.set(Infinity);
-          setSheenX(50);
+          causticGradRef.current?.setAttribute("cx", "50%");
         }}
         onTouchStart={(e) => {
           if (e.touches[0]) updatePointer(e.touches[0].clientX);
@@ -384,7 +398,7 @@ export function MagnificationDock({
         onTouchEnd={() => {
           isHovered.set(0);
           mouseX.set(Infinity);
-          setSheenX(50);
+          causticGradRef.current?.setAttribute("cx", "50%");
         }}
         className={`${className} forma-glass-dock flex items-end w-fit gap-3 rounded-2xl pb-2 px-4 touch-none overflow-visible`}
         style={{ height: panelHeight }}
@@ -416,8 +430,9 @@ export function MagnificationDock({
               <stop offset="100%" stopColor="#000000" stopOpacity="0.22" />
             </linearGradient>
             <radialGradient
+              ref={causticGradRef}
               id="forma-cursor-caustic"
-              cx={`${sheenX}%`}
+              cx="50%"
               cy="12%"
               r="48%"
             >
