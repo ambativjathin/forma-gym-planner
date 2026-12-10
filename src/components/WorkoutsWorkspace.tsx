@@ -15,6 +15,7 @@ import {
   Download,
   Dumbbell,
   Moon,
+  Pencil,
   PlayCircle,
   Plus,
   RefreshCw,
@@ -43,6 +44,13 @@ import {
 } from "@/lib/workouts/planGenerator";
 import { EXERCISE_CATALOG } from "@/lib/workouts/exerciseCatalog";
 import { analyzeScheduleWarnings } from "@/lib/workouts/scheduleWarnings";
+import {
+  applySplitToSchedules,
+  buildScheduleFromSessions,
+  deduplicateSchedules,
+  formatSplitScheduleName,
+  getCanonicalDaysForSplit,
+} from "@/lib/workouts/scheduleManager";
 import { useAuthScope } from "./AuthProvider";
 import { BodyDiagram } from "./BodyDiagram";
 import { ExerciseVideoPanel } from "./ExerciseVideoPanel";
@@ -126,45 +134,6 @@ const FALLBACK_PROFILE: UserProfile = {
   updatedAt: new Date().toISOString(),
 };
 
-function buildScheduleFromSessions(
-  name: string,
-  splitId: SplitId,
-  trainingDays: number,
-  preferredDays: DayOfWeek[],
-  sessions: WorkoutSession[],
-  isActive: boolean
-): WeeklySchedule {
-  const days = {} as WeeklySchedule["days"];
-  const ordered: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-  const activeDays =
-    preferredDays.length >= trainingDays
-      ? preferredDays.slice(0, trainingDays)
-      : ordered.slice(0, Math.min(trainingDays, 6));
-
-  let sessionIdx = 0;
-  for (const d of ordered) {
-    if (activeDays.includes(d) && sessions.length > 0) {
-      const sess = sessions[sessionIdx % sessions.length];
-      days[d] = { type: "workout", sessionId: sess.id };
-      sessionIdx++;
-    } else {
-      days[d] = { type: "rest" };
-    }
-  }
-
-  const now = new Date().toISOString();
-  return {
-    id: `sched_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
-    name,
-    splitId,
-    trainingDaysPerWeek: trainingDays,
-    days,
-    isActive,
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
 export function WorkoutsWorkspace() {
   gsap.registerPlugin(useGSAP, ScrollTrigger);
   const { userScope } = useAuthScope();
@@ -188,6 +157,10 @@ export function WorkoutsWorkspace() {
   const [wgerSource, setWgerSource] = useState<string>("Loading wger API...");
   const [newCustomName, setNewCustomName] = useState("");
   const [addExSessionId, setAddExSessionId] = useState<string | null>(null);
+  const [renamingScheduleId, setRenamingScheduleId] = useState<string | null>(
+    null
+  );
+  const [renameDraft, setRenameDraft] = useState("");
   const [sessionViewMode, setSessionViewMode] = useState<"daily" | "all">(
     "daily"
   );
@@ -252,10 +225,14 @@ export function WorkoutsWorkspace() {
 
     let savedSchedules = fitnessRepo.getSchedules(userScope);
     if (savedSchedules.length === 0) {
-      const initialSched = buildScheduleFromSessions(
-        `Primary (${savedSplit.replace(/_/g, " ")})`,
+      const canonical = getCanonicalDaysForSplit(
         savedSplit,
-        activeProf.trainingDaysPerWeek,
+        activeProf.trainingDaysPerWeek
+      );
+      const initialSched = buildScheduleFromSessions(
+        formatSplitScheduleName(savedSplit, canonical),
+        savedSplit,
+        canonical,
         activeProf.preferredDays,
         savedSessions,
         true
@@ -263,44 +240,11 @@ export function WorkoutsWorkspace() {
       savedSchedules = [initialSched];
       fitnessRepo.saveSchedules(userScope, savedSchedules);
     } else {
-      // Deduplicate identical schedule names and repair stale sessionId links
-      const validIds = new Set(savedSessions.map((s) => s.id));
-      const seenNames = new Set<string>();
-      let changed = false;
-      const cleaned: WeeklySchedule[] = [];
-
-      for (const sched of savedSchedules) {
-        const key = sched.name.toLowerCase();
-        if (seenNames.has(key)) {
-          changed = true;
-          continue;
-        }
-        seenNames.add(key);
-
-        let idx = 0;
-        const nextDays = { ...sched.days };
-        for (const d of ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as DayOfWeek[]) {
-          const slot = nextDays[d];
-          if (slot?.type === "workout" && (!slot.sessionId || !validIds.has(slot.sessionId))) {
-            if (savedSessions.length > 0) {
-              nextDays[d] = {
-                type: "workout",
-                sessionId: savedSessions[idx % savedSessions.length].id,
-              };
-              idx++;
-              changed = true;
-            }
-          }
-        }
-        cleaned.push({ ...sched, days: nextDays });
-      }
-
-      if (cleaned.length > 0 && !cleaned.some((s) => s.isActive)) {
-        cleaned[0] = { ...cleaned[0], isActive: true };
-        changed = true;
-      }
-
-      savedSchedules = cleaned;
+      const { schedules: deduped, changed } = deduplicateSchedules(
+        savedSchedules,
+        savedSessions
+      );
+      savedSchedules = deduped;
       if (changed) {
         fitnessRepo.saveSchedules(userScope, savedSchedules);
       }
@@ -401,26 +345,30 @@ export function WorkoutsWorkspace() {
   };
 
   const handleApplySplit = (splitId: SplitId) => {
+    const canonicalDays = getCanonicalDaysForSplit(splitId, trainingDays);
+    setTrainingDays(canonicalDays);
     setSelectedSplit(splitId);
     fitnessRepo.saveSelectedSplit(userScope, splitId);
+
+    const updatedProfile = { ...profile, trainingDaysPerWeek: canonicalDays };
+    setProfile(updatedProfile);
+    if (hasSavedProfile) {
+      fitnessRepo.saveProfile(userScope, updatedProfile);
+    }
+
     const customOnly = sessions.filter((s) => s.isCustom);
-    const generated = generateSplitSessions(splitId, profile);
+    const generated = generateSplitSessions(splitId, updatedProfile);
     const nextSessions = [...generated, ...customOnly];
     persistSessions(nextSessions);
 
-    const schedName = `${splitId.replace(/_/g, " ").toUpperCase()} (${trainingDays}d)`;
-    const newSched = buildScheduleFromSessions(
-      schedName,
+    const nextSchedules = applySplitToSchedules(
+      schedules,
       splitId,
-      trainingDays,
-      profile.preferredDays,
-      generated,
-      true
+      canonicalDays,
+      updatedProfile.preferredDays,
+      generated
     );
-    const others = schedules
-      .filter((s) => s.name.toLowerCase() !== schedName.toLowerCase())
-      .map((s) => ({ ...s, isActive: false }));
-    persistSchedules([newSched, ...others]);
+    persistSchedules(nextSchedules);
   };
 
   const handleGenerateFromDiagram = () => {
@@ -605,6 +553,22 @@ export function WorkoutsWorkspace() {
       ? remaining
       : remaining.map((s, idx) => ({ ...s, isActive: idx === 0 }));
     persistSchedules(next);
+  };
+
+  const renameSchedule = (id: string, nextName: string) => {
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      setRenamingScheduleId(null);
+      return;
+    }
+    persistSchedules(
+      schedules.map((s) =>
+        s.id === id
+          ? { ...s, name: trimmed, updatedAt: new Date().toISOString() }
+          : s
+      )
+    );
+    setRenamingScheduleId(null);
   };
 
   if (!hydrated) {
@@ -874,12 +838,48 @@ export function WorkoutsWorkspace() {
                   : "border-[var(--border)] bg-[var(--bg)]"
               }`}
             >
+              {renamingScheduleId === sched.id ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    renameSchedule(sched.id, renameDraft);
+                  }}
+                  className="flex items-center px-2 py-1 gap-1"
+                >
+                  <input
+                    type="text"
+                    autoFocus
+                    aria-label="Schedule name"
+                    value={renameDraft}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onBlur={() => renameSchedule(sched.id, renameDraft)}
+                    className="w-36 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-xs text-[var(--ink)]"
+                  />
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => activateSchedule(sched.id)}
+                  className="px-3 py-1.5 text-xs font-medium cursor-pointer"
+                >
+                  {sched.name} {sched.isActive ? "· Active" : ""}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => activateSchedule(sched.id)}
-                className="px-3 py-1.5 text-xs font-medium cursor-pointer"
+                onClick={() => {
+                  setRenamingScheduleId(sched.id);
+                  setRenameDraft(sched.name);
+                }}
+                aria-label={`Rename ${sched.name}`}
+                title={`Rename ${sched.name}`}
+                className={`px-2 py-1.5 border-l cursor-pointer transition-colors ${
+                  sched.isActive
+                    ? "border-[var(--bg)]/20 hover:opacity-80"
+                    : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--ink)]"
+                }`}
               >
-                {sched.name} {sched.isActive ? "· Active" : ""}
+                <Pencil className="h-3 w-3" />
               </button>
               {schedules.length > 1 && (
                 <button

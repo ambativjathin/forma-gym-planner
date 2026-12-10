@@ -29,6 +29,7 @@ import type {
 } from "@/types/fitness";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { generateWeeklyIcs } from "@/lib/planner/icsExport";
+import { formatLocalIsoDate, getLocalMondayIso } from "@/lib/planner/weekDates";
 import { useAuthScope } from "./AuthProvider";
 
 const DAYS: { value: DayOfWeek; label: string }[] = [
@@ -41,24 +42,12 @@ const DAYS: { value: DayOfWeek; label: string }[] = [
   { value: "sun", label: "Sunday" },
 ];
 
-function getMondayIso(offsetWeeks = 0): string {
-  const now = new Date();
-  const day = now.getDay(); // 0=Sun..6=Sat
-  const diffToMon = (day === 0 ? -6 : 1 - day) + offsetWeeks * 7;
-  const monday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() + diffToMon
-  );
-  return monday.toISOString().slice(0, 10);
-}
-
 export function PlannerWorkspace() {
   gsap.registerPlugin(useGSAP, ScrollTrigger);
   const { userScope } = useAuthScope();
   const rootRef = useRef<HTMLDivElement>(null);
   const [weekOffset, setWeekOffset] = useState(0);
-  const weekStartIso = useMemo(() => getMondayIso(weekOffset), [weekOffset]);
+  const weekStartIso = useMemo(() => getLocalMondayIso(weekOffset), [weekOffset]);
 
   const [entries, setEntries] = useState<PlannerEntry[]>([]);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
@@ -74,13 +63,13 @@ export function PlannerWorkspace() {
 
   // Weight & Lift log inputs
   const [weightDate, setWeightDate] = useState(() =>
-    new Date().toISOString().slice(0, 10)
+    formatLocalIsoDate(new Date())
   );
   const [weightVal, setWeightVal] = useState("72");
   const [weightNote, setWeightNote] = useState("");
 
   const [liftDate, setLiftDate] = useState(() =>
-    new Date().toISOString().slice(0, 10)
+    formatLocalIsoDate(new Date())
   );
   const [liftExercise, setLiftExercise] = useState("Barbell Bench Press");
   const [liftWeight, setLiftWeight] = useState("60");
@@ -96,7 +85,23 @@ export function PlannerWorkspace() {
     setLiftLogs(fitnessRepo.getLiftLogs(userScope));
 
     let savedEntries = fitnessRepo.getPlannerEntries(userScope);
-    const currentMon = getMondayIso(0);
+    const currentMon = getLocalMondayIso(0);
+    // Migrate any legacy Sunday-shifted weekStartIso (e.g. 2026-12-06 -> 2026-12-07)
+    let migrated = false;
+    savedEntries = savedEntries.map((entry) => {
+      const [y, m, d] = entry.weekStartIso.split("-").map(Number);
+      if (y && m && d) {
+        const dt = new Date(y, m - 1, d);
+        if (dt.getDay() === 0) {
+          migrated = true;
+          return { ...entry, weekStartIso: getLocalMondayIso(0, dt) };
+        }
+      }
+      return entry;
+    });
+    if (migrated) {
+      fitnessRepo.savePlannerEntries(userScope, savedEntries);
+    }
     if (savedEntries.length === 0) {
       const schedules = fitnessRepo.getSchedules(userScope);
       const active = schedules.find((s) => s.isActive) ?? schedules[0];
@@ -188,7 +193,7 @@ export function PlannerWorkspace() {
   };
 
   const handleRepeatWeekly = () => {
-    const nextMon = getMondayIso(weekOffset + 1);
+    const nextMon = getLocalMondayIso(weekOffset + 1);
     const cloned = weekEntries.map((e) => ({
       ...e,
       id: `pe_rep_${Date.now().toString(36)}_${Math.random()
@@ -252,7 +257,7 @@ export function PlannerWorkspace() {
       fitnessRepo.saveWorkoutHistory(userScope, [
         {
           id: `wh_${Date.now().toString(36)}`,
-          date: new Date().toISOString().slice(0, 10),
+          date: formatLocalIsoDate(new Date()),
           sessionId: target.referenceId || target.id,
           sessionName: target.title,
           durationMinutes: 60,

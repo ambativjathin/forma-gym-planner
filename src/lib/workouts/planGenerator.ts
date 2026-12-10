@@ -332,7 +332,14 @@ export function generateSplitSessions(
   splitId: SplitId,
   profile: UserProfile
 ): WorkoutSession[] {
-  const templates = SPLIT_TEMPLATES[splitId] ?? SPLIT_TEMPLATES.full_body;
+  const rawTemplates = SPLIT_TEMPLATES[splitId] ?? SPLIT_TEMPLATES.full_body;
+  const templates =
+    splitId === "full_body"
+      ? rawTemplates.slice(
+          0,
+          Math.max(1, Math.min(3, Math.round(profile.trainingDaysPerWeek)))
+        )
+      : rawTemplates;
   const now = new Date().toISOString();
 
   return templates.map((tpl, idx) => {
