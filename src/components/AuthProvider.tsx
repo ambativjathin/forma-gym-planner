@@ -62,7 +62,7 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
     setAuthNotice(null);
     if (!googleConfigured) {
       setAuthNotice(
-        "Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env.local and restart the server, or continue as Guest."
+        "Google Sign-In is unavailable in this preview. Continue in Guest mode—your data is saved on this device."
       );
       return;
     }

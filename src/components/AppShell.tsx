@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
-      <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-none">
+      <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -198,7 +198,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="no-print border-t border-[var(--border)] bg-[var(--surface)] pb-24">
+      <footer className="no-print border-t border-[var(--border)] bg-[var(--surface)] pb-32">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--muted)]">
           <div className="flex items-start sm:items-center gap-2">
             <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--terracotta)] mt-0.5 sm:mt-0" />
@@ -220,23 +220,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>
               {isGoogleSignedIn
                 ? cloudSyncStatus === "synced"
-                  ? "Cloud Synced"
+                  ? "Cloud synced"
                   : cloudSyncStatus === "syncing"
                   ? "Syncing..."
-                  : "Google Local Scope"
-                : "Guest Local Scope"}
+                  : "Signed in: saved on this device"
+                : "Guest mode: your data is saved on this device"}
             </span>
           </div>
         </div>
       </footer>
 
-      <div className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto">
+      <div className="no-print forma-dock-wrap fixed left-1/2 -translate-x-1/2 z-40 pointer-events-auto">
         <MagnificationDock
           items={dockItems}
           panelHeight={60}
           baseItemSize={44}
-          magnification={64}
-          distance={160}
+          magnification={62}
+          distance={150}
         />
       </div>
     </div>

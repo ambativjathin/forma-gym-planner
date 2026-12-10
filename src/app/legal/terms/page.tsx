@@ -65,7 +65,7 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <footer className="pt-4 border-t border-[var(--border)] flex items-center justify-between text-xs">
+      <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between text-xs">
         <Link
           href="/legal/privacy"
           className="underline text-[var(--terracotta)]"
@@ -75,7 +75,7 @@ export default function TermsPage() {
         <Link href="/" className="underline text-[var(--muted)]">
           Back to Forma
         </Link>
-      </footer>
+      </div>
     </article>
   );
 }

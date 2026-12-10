@@ -24,9 +24,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Forma — Editorial Workout & Nutrition Planner",
+  title: "Forma: Workout & Diet Planner",
   description:
-    "Evidence-based gym workout splits, weekly planning, and culturally aware nutrition planning.",
+    "Build injury-aware workout splits, weekly schedules, and personalized vegetarian, eggetarian, and vegan meal plans.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

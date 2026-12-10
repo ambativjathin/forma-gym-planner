@@ -272,11 +272,10 @@ export function DietWorkspace() {
             Diet & Macro Planner
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            Strict{" "}
             <strong className="text-[var(--ink)] capitalize">
               {profile.dietType.replace("_", "-")}
             </strong>{" "}
-            filtering
+            meal plan
             {profile.allergies.length > 0
               ? ` · Excluding allergens: ${profile.allergies.join(", ")}`
               : ""}
@@ -327,8 +326,8 @@ export function DietWorkspace() {
             Daily Energy & Macro Targets
           </h2>
           <span className="text-xs font-mono text-[var(--muted)]">
-            BMI: {targets.bmi} kg/m² · BMR: {targets.bmr} kcal · TDEE:{" "}
-            {targets.tdee} kcal
+            BMI: {targets.bmi} · Resting Burn (BMR): {targets.bmr} kcal · Daily
+            Burn (TDEE): {targets.tdee} kcal
           </span>
         </div>
 

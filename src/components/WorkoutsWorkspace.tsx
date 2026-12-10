@@ -262,6 +262,48 @@ export function WorkoutsWorkspace() {
       );
       savedSchedules = [initialSched];
       fitnessRepo.saveSchedules(userScope, savedSchedules);
+    } else {
+      // Deduplicate identical schedule names and repair stale sessionId links
+      const validIds = new Set(savedSessions.map((s) => s.id));
+      const seenNames = new Set<string>();
+      let changed = false;
+      const cleaned: WeeklySchedule[] = [];
+
+      for (const sched of savedSchedules) {
+        const key = sched.name.toLowerCase();
+        if (seenNames.has(key)) {
+          changed = true;
+          continue;
+        }
+        seenNames.add(key);
+
+        let idx = 0;
+        const nextDays = { ...sched.days };
+        for (const d of ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as DayOfWeek[]) {
+          const slot = nextDays[d];
+          if (slot?.type === "workout" && (!slot.sessionId || !validIds.has(slot.sessionId))) {
+            if (savedSessions.length > 0) {
+              nextDays[d] = {
+                type: "workout",
+                sessionId: savedSessions[idx % savedSessions.length].id,
+              };
+              idx++;
+              changed = true;
+            }
+          }
+        }
+        cleaned.push({ ...sched, days: nextDays });
+      }
+
+      if (cleaned.length > 0 && !cleaned.some((s) => s.isActive)) {
+        cleaned[0] = { ...cleaned[0], isActive: true };
+        changed = true;
+      }
+
+      savedSchedules = cleaned;
+      if (changed) {
+        fitnessRepo.saveSchedules(userScope, savedSchedules);
+      }
     }
     setSchedules(savedSchedules);
     setHydrated(true);
@@ -366,16 +408,19 @@ export function WorkoutsWorkspace() {
     const nextSessions = [...generated, ...customOnly];
     persistSessions(nextSessions);
 
+    const schedName = `${splitId.replace(/_/g, " ").toUpperCase()} (${trainingDays}d)`;
     const newSched = buildScheduleFromSessions(
-      `${splitId.replace(/_/g, " ").toUpperCase()} (${trainingDays}d)`,
+      schedName,
       splitId,
       trainingDays,
       profile.preferredDays,
       generated,
       true
     );
-    const deactivated = schedules.map((s) => ({ ...s, isActive: false }));
-    persistSchedules([newSched, ...deactivated]);
+    const others = schedules
+      .filter((s) => s.name.toLowerCase() !== schedName.toLowerCase())
+      .map((s) => ({ ...s, isActive: false }));
+    persistSchedules([newSched, ...others]);
   };
 
   const handleGenerateFromDiagram = () => {
@@ -726,7 +771,7 @@ export function WorkoutsWorkspace() {
                       ).map((m) => (
                         <span
                           key={m}
-                          className="rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-mono"
+                          className="capitalize rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-mono"
                         >
                           {m}: {split.weeklySetsPerMuscle[m]}
                         </span>

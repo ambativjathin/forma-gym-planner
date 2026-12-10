@@ -422,22 +422,22 @@ export function PlannerWorkspace() {
       {/* Week Navigation + Add Item */}
       <section className="space-y-4">
         <div className="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setWeekOffset((w) => w - 1)}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs cursor-pointer"
+              className="whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs cursor-pointer"
             >
               Prev Week
             </button>
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)]">
-              <Calendar className="h-3.5 w-3.5 text-[var(--terracotta)]" />
+            <span className="whitespace-nowrap inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)]">
+              <Calendar className="h-3.5 w-3.5 text-[var(--terracotta)] shrink-0" />
               Week of {weekStartIso}
             </span>
             <button
               type="button"
               onClick={() => setWeekOffset((w) => w + 1)}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs cursor-pointer"
+              className="whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs cursor-pointer"
             >
               Next Week
             </button>
@@ -555,7 +555,7 @@ export function PlannerWorkspace() {
                           </p>
                         )}
 
-                        <div className="no-print flex items-center justify-between gap-1 pt-1 border-t border-[var(--border)]">
+                        <div className="no-print flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[var(--border)]">
                           <button
                             type="button"
                             onClick={() => toggleCompleted(item.id)}
@@ -627,34 +627,43 @@ export function PlannerWorkspace() {
             </span>
           </div>
 
-          <div className="no-print flex flex-wrap gap-2">
-            <input
-              type="date"
-              aria-label="Weight date"
-              value={weightDate}
-              onChange={(e) => setWeightDate(e.target.value)}
-              className="rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-mono"
-            />
-            <input
-              type="number"
-              step="0.1"
-              aria-label="Weight kg"
-              value={weightVal}
-              onChange={(e) => setWeightVal(e.target.value)}
-              placeholder="kg"
-              className="w-20 rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-mono"
-            />
-            <input
-              type="text"
-              value={weightNote}
-              onChange={(e) => setWeightNote(e.target.value)}
-              placeholder="Note (optional)"
-              className="flex-1 min-w-[120px] rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-            />
+          <div className="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
+            <label className="space-y-1 text-[11px] text-[var(--muted)]">
+              <span>Date</span>
+              <input
+                type="date"
+                aria-label="Weight date"
+                value={weightDate}
+                onChange={(e) => setWeightDate(e.target.value)}
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-[var(--muted)]">
+              <span>Weight (kg)</span>
+              <input
+                type="number"
+                step="0.1"
+                aria-label="Weight kg"
+                value={weightVal}
+                onChange={(e) => setWeightVal(e.target.value)}
+                placeholder="kg"
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-mono text-[var(--ink)]"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-[var(--muted)]">
+              <span>Note</span>
+              <input
+                type="text"
+                value={weightNote}
+                onChange={(e) => setWeightNote(e.target.value)}
+                placeholder="Optional note"
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)]"
+              />
+            </label>
             <button
               type="button"
               onClick={handleAddWeight}
-              className="rounded bg-[var(--ink)] text-[var(--bg)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+              className="rounded bg-[var(--ink)] text-[var(--bg)] px-3 py-1.5 text-xs font-medium cursor-pointer h-[32px]"
             >
               Log Weight
             </button>
@@ -729,53 +738,68 @@ export function PlannerWorkspace() {
             </span>
           </div>
 
-          <div className="no-print grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <input
-              type="date"
-              aria-label="Lift date"
-              value={liftDate}
-              onChange={(e) => setLiftDate(e.target.value)}
-              className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono col-span-2 sm:col-span-2"
-            />
-            <input
-              type="text"
-              aria-label="Exercise name"
-              value={liftExercise}
-              onChange={(e) => setLiftExercise(e.target.value)}
-              placeholder="Exercise"
-              className="rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs col-span-2 sm:col-span-3"
-            />
-            <input
-              type="number"
-              step="2.5"
-              aria-label="Lift weight kg"
-              value={liftWeight}
-              onChange={(e) => setLiftWeight(e.target.value)}
-              placeholder="kg"
-              className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono"
-            />
-            <input
-              type="number"
-              min={1}
-              aria-label="Lift sets"
-              value={liftSets}
-              onChange={(e) => setLiftSets(e.target.value)}
-              placeholder="Sets"
-              className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono"
-            />
-            <input
-              type="number"
-              min={1}
-              aria-label="Lift reps"
-              value={liftReps}
-              onChange={(e) => setLiftReps(e.target.value)}
-              placeholder="Reps"
-              className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono"
-            />
+          <div className="no-print grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-2 sm:col-span-2">
+              <span>Date</span>
+              <input
+                type="date"
+                aria-label="Lift date"
+                value={liftDate}
+                onChange={(e) => setLiftDate(e.target.value)}
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-2 sm:col-span-4">
+              <span>Exercise</span>
+              <input
+                type="text"
+                aria-label="Exercise name"
+                value={liftExercise}
+                onChange={(e) => setLiftExercise(e.target.value)}
+                placeholder="Exercise"
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)]"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-1 sm:col-span-1">
+              <span>Weight (kg)</span>
+              <input
+                type="number"
+                step="2.5"
+                aria-label="Lift weight kg"
+                value={liftWeight}
+                onChange={(e) => setLiftWeight(e.target.value)}
+                placeholder="kg"
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-1 sm:col-span-1">
+              <span>Sets</span>
+              <input
+                type="number"
+                min={1}
+                aria-label="Lift sets"
+                value={liftSets}
+                onChange={(e) => setLiftSets(e.target.value)}
+                placeholder="Sets"
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-1 sm:col-span-1">
+              <span>Reps</span>
+              <input
+                type="number"
+                min={1}
+                aria-label="Lift reps"
+                value={liftReps}
+                onChange={(e) => setLiftReps(e.target.value)}
+                placeholder="Reps"
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
+              />
+            </label>
             <button
               type="button"
               onClick={handleAddLift}
-              className="col-span-2 rounded bg-[var(--olive)] text-white px-3 py-1.5 text-xs font-medium cursor-pointer"
+              className="col-span-1 sm:col-span-3 rounded bg-[var(--olive)] text-white px-3 py-1.5 text-xs font-medium cursor-pointer h-[32px]"
             >
               Log Lift
             </button>
@@ -806,7 +830,7 @@ export function PlannerWorkspace() {
                         {l.weightKg} kg × {l.sets}×{l.reps}
                       </span>
                       <span className="block text-[10px] text-[var(--olive)]">
-                        Est. 1RM: {est1RM} kg
+                        Est. Max (1RM): {est1RM} kg
                       </span>
                     </div>
                   </div>

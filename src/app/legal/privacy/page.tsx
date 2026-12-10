@@ -18,11 +18,10 @@ export default function PrivacyPolicyPage() {
           1. Data Storage & Local-First Design
         </h2>
         <p className="text-[var(--muted)]">
-          Forma stores your onboarding profile, workout sessions, weekly
-          schedules, planner entries, body weight logs, lift logs, and meal
-          plans directly in your browser&apos;s <code>localStorage</code>. We do
-          not sell, rent, or transmit your personal fitness or nutrition logs to
-          third-party data brokers.
+          Forma stores your profile, workout sessions, schedules, planner
+          entries, body weight logs, lift logs, and meal plans directly in your
+          browser. We do not sell, rent, or transmit your personal fitness or
+          nutrition logs to third-party data brokers.
         </p>
       </section>
 
@@ -31,11 +30,10 @@ export default function PrivacyPolicyPage() {
           2. Google Sign-In (Optional)
         </h2>
         <p className="text-[var(--muted)]">
-          If you choose to sign in with Google, Forma uses NextAuth.js OAuth 2.0
-          solely to obtain a session identifier (and optional name/email) to
-          namespace your local browser storage. You may also use the application
-          in Guest mode without signing in, and you can set any custom Display
-          Name in your profile.
+          If you choose to sign in with Google, Forma uses your session only to
+          identify your account and keep your saved plans synced across
+          devices. You can also use Guest mode without signing in, and set any
+          custom Display Name in your profile.
         </p>
       </section>
 
@@ -44,11 +42,10 @@ export default function PrivacyPolicyPage() {
           3. Third-Party API Requests
         </h2>
         <p className="text-[var(--muted)]">
-          When you request exercise metadata, demonstration videos, or food
-          nutrition cross-references, our server-side API routes query public
-          services such as wger.de, YouTube Data API v3, USDA FoodData Central,
-          and Open Food Facts using only the exercise or food search query—never
-          your personal biometrics or account details.
+          When you look up exercise videos or food nutrition details, Forma
+          queries public nutrition and exercise services using only the
+          exercise or food name—never your personal biometrics or account
+          details.
         </p>
       </section>
 
@@ -57,20 +54,19 @@ export default function PrivacyPolicyPage() {
           4. Your Controls & Data Deletion
         </h2>
         <p className="text-[var(--muted)]">
-          Because your profile and logs are stored in your browser, you can
-          edit or clear them at any time via your browser&apos;s site data
-          settings or by signing out.
+          You can edit or clear your saved data at any time via your
+          browser&apos;s site data settings or by signing out.
         </p>
       </section>
 
-      <footer className="pt-4 border-t border-[var(--border)] flex items-center justify-between text-xs">
+      <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between text-xs">
         <Link href="/legal/terms" className="underline text-[var(--terracotta)]">
           Read Terms of Use & Medical Disclaimer
         </Link>
         <Link href="/" className="underline text-[var(--muted)]">
           Back to Forma
         </Link>
-      </footer>
+      </div>
     </article>
   );
 }

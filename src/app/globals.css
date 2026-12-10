@@ -75,3 +75,31 @@ h1, h2, h3, .font-display {
     color: #000000 !important;
   }
 }
+
+/* Glass styling exclusively for the floating navigation dock */
+.forma-glass-dock {
+  background-color: var(--dock-bg, rgba(31, 31, 29, 0.52));
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(245, 242, 236, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .forma-glass-dock {
+    background-color: var(--surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .forma-glass-dock {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--surface);
+  }
+}
+
+.forma-dock-wrap {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+

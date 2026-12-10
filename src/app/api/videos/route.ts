@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
       title: null,
       channelTitle: null,
       searchUrl,
-      source: "YouTube Search Fallback (YOUTUBE_API_KEY not configured)",
+      source: "Direct YouTube search link",
       timestamp: Date.now(),
     };
     return NextResponse.json({ ...fallback, cached: false });

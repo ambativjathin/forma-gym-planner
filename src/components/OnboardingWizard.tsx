@@ -440,42 +440,37 @@ export function OnboardingWizard() {
 
   return (
     <div ref={heroRef} className="space-y-8">
-      <section className="border-b border-[var(--border)] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-2 max-w-2xl">
-          <p className="hero-stagger text-xs font-mono uppercase tracking-widest text-[var(--terracotta)]">
-            Personal Training & Nutrition Blueprint
-          </p>
-          <h1 className="hero-stagger font-display text-3xl sm:text-4xl font-semibold tracking-tight">
-            {isEditing
-              ? "Build your training & nutrition profile"
-              : `Welcome back${
-                  profile.name?.trim()
-                    ? `, ${profile.name.trim()}`
-                    : user?.name
-                    ? `, ${user.name.split(" ")[0]}`
-                    : ""
-                }`}
-          </h1>
-          <p className="hero-stagger text-sm sm:text-base text-[var(--muted)]">
-            Evidence-based split recommendations, injury-aware programming, and
-            culturally tailored meal planning—stored privately in your browser.
-          </p>
-        </div>
-      </section>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="hero-stagger font-display text-2xl font-semibold tracking-tight">
+          {isEditing
+            ? "Step-by-step Plan Builder"
+            : `Welcome back${
+                profile.name?.trim()
+                  ? `, ${profile.name.trim()}`
+                  : user?.name
+                  ? `, ${user.name.split(" ")[0]}`
+                  : ""
+              }`}
+        </h2>
+        <span className="text-xs text-[var(--muted)]">
+          {isGoogleSignedIn
+            ? `Signed in as ${profile.name?.trim() || user?.email}`
+            : "Guest mode: your data is saved on this device"}
+        </span>
+      </div>
 
       {!isEditing && profile.onboardingCompleted ? (
         <div ref={stepRef} className="space-y-6">
           <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
               <div>
-                <h2 className="font-display text-xl font-semibold">
+                <h3 className="font-display text-xl font-semibold">
                   Your Active Profile
-                </h2>
+                </h3>
                 <p className="text-xs text-[var(--muted)]">
-                  Scope:{" "}
-                  <span className="font-mono">
-                    {isGoogleSignedIn ? user?.email : "Guest (Local Storage)"}
-                  </span>
+                  {isGoogleSignedIn
+                    ? `Synced account: ${user?.email}`
+                    : "Guest mode: your data is saved on this device"}
                 </p>
               </div>
               <button
@@ -494,9 +489,11 @@ export function OnboardingWizard() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5">
                 <p className="text-xs text-[var(--muted)]">Biometrics</p>
-                <p className="font-mono text-sm font-medium mt-1">
-                  {profile.age}y · {profile.heightCm} cm · {profile.weightKg} kg
-                </p>
+                <div className="font-mono text-sm font-medium mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5">
+                  <span>{profile.age}y</span>
+                  <span>{profile.heightCm} cm</span>
+                  <span>{profile.weightKg} kg</span>
+                </div>
               </div>
               <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5">
                 <p className="text-xs text-[var(--muted)]">Goal & Level</p>

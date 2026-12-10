@@ -10,6 +10,9 @@ import {
   useTransform,
   type SpringOptions,
 } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import React, {
   Children,
   cloneElement,
@@ -18,6 +21,8 @@ import React, {
   useRef,
   useState,
 } from "react";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export type DockItemData = {
   icon: React.ReactNode;
@@ -50,6 +55,7 @@ type DockItemProps = {
   distance: number;
   baseItemSize: number;
   magnification: number;
+  reducedMotion: boolean;
 };
 
 function DockItem({
@@ -63,6 +69,7 @@ function DockItem({
   distance,
   magnification,
   baseItemSize,
+  reducedMotion,
 }: DockItemProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isHovered = useMotionValue(0);
@@ -97,8 +104,8 @@ function DockItem({
     <motion.div
       ref={ref}
       style={{ width: size, height: size }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.94 }}
+      whileHover={reducedMotion ? undefined : { y: -4 }}
+      whileTap={reducedMotion ? undefined : { scale: 0.94 }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}
       onFocus={() => isHovered.set(1)}
@@ -110,27 +117,41 @@ function DockItem({
           onClick?.();
         }
       }}
-      className={`relative inline-flex items-center justify-center rounded-full border shadow-md cursor-pointer transition-colors ${
+      className={`relative inline-flex items-center justify-center rounded-full border cursor-pointer transition-colors ${
         active
-          ? "border-[var(--terracotta)] bg-[var(--terracotta)] text-white"
-          : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--ink)]"
+          ? "border-transparent text-white"
+          : "border-white/15 bg-black/25 text-[#F5F2EC] hover:border-white/35"
       } ${className}`}
       tabIndex={0}
       role="button"
       aria-label={ariaLabel}
       aria-current={active ? "page" : undefined}
     >
-      {Children.map(children, (child) =>
-        React.isValidElement(child)
-          ? cloneElement(
-              child as React.ReactElement<{
-                isHovered?: MotionValue<number>;
-                active?: boolean;
-              }>,
-              { isHovered, active }
-            )
-          : child
+      {active && (
+        <motion.span
+          layoutId="forma-dock-active-pill"
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 320, damping: 28 }
+          }
+          className="absolute inset-0 rounded-full bg-[var(--terracotta)] border border-white/20 shadow-sm"
+          aria-hidden="true"
+        />
       )}
+      <span className="relative z-10 flex items-center justify-center">
+        {Children.map(children, (child) =>
+          React.isValidElement(child)
+            ? cloneElement(
+                child as React.ReactElement<{
+                  isHovered?: MotionValue<number>;
+                  active?: boolean;
+                }>,
+                { isHovered, active }
+              )
+            : child
+        )}
+      </span>
     </motion.div>
   );
 }
@@ -160,7 +181,7 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
           animate={{ opacity: 1, y: -10 }}
           exit={{ opacity: 0, y: 0 }}
           transition={{ duration: 0.16 }}
-          className={`${className} absolute -top-8 left-1/2 w-fit whitespace-pre rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs font-medium text-[var(--ink)] shadow-sm pointer-events-none`}
+          className={`${className} absolute -top-9 left-1/2 w-fit whitespace-pre rounded-md border border-white/15 bg-[#1F1F1D] px-2.5 py-1 text-xs font-medium text-[#F5F2EC] shadow-md pointer-events-none`}
           role="tooltip"
           style={{ x: "-50%" }}
         >
@@ -182,7 +203,7 @@ function DockIcon({ children, className = "", active }: DockIconProps) {
   return (
     <div
       className={`flex items-center justify-center ${
-        active ? "text-white" : "text-[var(--ink)]"
+        active ? "text-white" : "text-[#F5F2EC]"
       } ${className}`}
     >
       {children}
@@ -194,16 +215,17 @@ export function MagnificationDock({
   items,
   className = "",
   spring = { mass: 0.1, stiffness: 150, damping: 12 },
-  magnification = 64,
-  distance = 160,
+  magnification = 62,
+  distance = 150,
   panelHeight = 60,
-  dockHeight = 84,
+  dockHeight = 82,
   baseItemSize = 44,
 }: DockProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = Boolean(useReducedMotion());
   const effectiveMagnification = prefersReduced ? baseItemSize : magnification;
   const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
+  const dockBarRef = useRef<HTMLDivElement>(null);
 
   const maxHeight = useMemo(
     () => Math.max(dockHeight, effectiveMagnification + 18),
@@ -212,12 +234,48 @@ export function MagnificationDock({
   const heightRow = useTransform(isHovered, [0, 1], [panelHeight, maxHeight]);
   const height = useSpring(heightRow, spring);
 
+  // React to scroll with GSAP ScrollTrigger without animating blur radius per frame
+  useGSAP(
+    () => {
+      const el = dockBarRef.current;
+      if (!el) return;
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      const trigger = ScrollTrigger.create({
+        start: 40,
+        end: 999999,
+        onEnter: () => {
+          gsap.to(el, {
+            "--dock-bg": "rgba(22, 22, 20, 0.78)",
+            scale: reduced ? 1 : 0.96,
+            duration: reduced ? 0 : 0.25,
+            ease: "power2.out",
+          });
+        },
+        onLeaveBack: () => {
+          gsap.to(el, {
+            "--dock-bg": "rgba(31, 31, 29, 0.48)",
+            scale: 1,
+            duration: reduced ? 0 : 0.25,
+            ease: "power2.out",
+          });
+        },
+      });
+
+      return () => trigger.kill();
+    },
+    { scope: dockBarRef }
+  );
+
   return (
     <motion.div
       style={{ height, scrollbarWidth: "none" }}
       className="flex max-w-full items-end justify-center"
     >
       <motion.div
+        ref={dockBarRef}
         onPointerMove={(e) => {
           isHovered.set(1);
           mouseX.set(e.clientX);
@@ -242,7 +300,7 @@ export function MagnificationDock({
           isHovered.set(0);
           mouseX.set(Infinity);
         }}
-        className={`${className} flex items-end w-fit gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] pb-2 px-4 shadow-xl touch-none`}
+        className={`${className} forma-glass-dock flex items-end w-fit gap-3 rounded-2xl pb-2 px-4 touch-none`}
         style={{ height: panelHeight }}
         role="toolbar"
         aria-label="Forma navigation dock"
@@ -259,6 +317,7 @@ export function MagnificationDock({
             distance={distance}
             magnification={effectiveMagnification}
             baseItemSize={baseItemSize}
+            reducedMotion={prefersReduced}
           >
             <DockIcon>{item.icon}</DockIcon>
             <DockLabel>{item.label}</DockLabel>
