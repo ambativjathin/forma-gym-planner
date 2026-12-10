@@ -13,7 +13,6 @@ import {
   Check,
   Dumbbell,
   Edit3,
-  LogIn,
   Plus,
   Sparkles,
   Utensils,
@@ -284,7 +283,7 @@ function createDefaultProfile(userScope: string): UserProfile {
 }
 
 export function OnboardingWizard() {
-  const { userScope, isGoogleSignedIn, user, signInWithGoogle } = useAuthScope();
+  const { userScope, isGoogleSignedIn, user } = useAuthScope();
   const [profile, setProfile] = useState<UserProfile>(() =>
     createDefaultProfile(userScope)
   );
@@ -462,22 +461,6 @@ export function OnboardingWizard() {
             culturally tailored meal planning—stored privately in your browser.
           </p>
         </div>
-
-        {!isGoogleSignedIn && (
-          <div className="hero-stagger flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--ink)] text-[var(--bg)] px-4 py-2 text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              Sign in with Google
-            </button>
-            <span className="text-xs text-[var(--muted)]">
-              or continue as Guest
-            </span>
-          </div>
-        )}
       </section>
 
       {!isEditing && profile.onboardingCompleted ? (
