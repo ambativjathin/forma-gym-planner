@@ -399,7 +399,7 @@ export function OnboardingWizard() {
       const completed: UserProfile = {
         ...profile,
         id: userScope,
-        name: user?.name ?? profile.name,
+        name: profile.name?.trim() || user?.name || undefined,
         email: user?.email ?? profile.email,
         onboardingCompleted: true,
         updatedAt: new Date().toISOString(),
@@ -407,6 +407,7 @@ export function OnboardingWizard() {
       fitnessRepo.saveProfile(userScope, completed);
       setProfile(completed);
       setIsEditing(false);
+      window.dispatchEvent(new Event("forma-profile-updated"));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -443,7 +444,13 @@ export function OnboardingWizard() {
           <h1 className="hero-stagger font-display text-3xl sm:text-4xl font-semibold tracking-tight">
             {isEditing
               ? "Build your training & nutrition profile"
-              : `Welcome back${user?.name ? `, ${user.name.split(" ")[0]}` : ""}`}
+              : `Welcome back${
+                  profile.name?.trim()
+                    ? `, ${profile.name.trim()}`
+                    : user?.name
+                    ? `, ${user.name.split(" ")[0]}`
+                    : ""
+                }`}
           </h1>
           <p className="hero-stagger text-sm sm:text-base text-[var(--muted)]">
             Evidence-based split recommendations, injury-aware programming, and
@@ -622,6 +629,26 @@ export function OnboardingWizard() {
                     Used for Mifflin-St Jeor energy estimates and safe training
                     recommendations.
                   </p>
+                </div>
+
+                {/* Display Name */}
+                <div className="space-y-2">
+                  <label
+                    htmlFor="display-name-input"
+                    className="block text-sm font-medium"
+                  >
+                    Display Name
+                  </label>
+                  <input
+                    id="display-name-input"
+                    type="text"
+                    value={profile.name ?? ""}
+                    onChange={(e) =>
+                      setProfile((p) => ({ ...p, name: e.target.value }))
+                    }
+                    placeholder="Your preferred name (replaces email/Google name)"
+                    className="w-full max-w-md rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm"
+                  />
                 </div>
 
                 {/* Age */}

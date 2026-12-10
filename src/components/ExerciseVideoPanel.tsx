@@ -57,7 +57,7 @@ export function ExerciseVideoPanel({
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
           <div>
             <span className="text-xs font-mono uppercase tracking-wider text-[var(--terracotta)]">
-              {exercise.primaryMuscle} · {exercise.source}
+              {exercise.primaryMuscle}
             </span>
             <h3 className="font-display text-xl font-semibold mt-0.5">
               {exercise.name}
@@ -105,12 +105,11 @@ export function ExerciseVideoPanel({
                   className="w-full h-full border-0"
                 />
               </div>
-              <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-                <span>
-                  {video.channelTitle ? `Channel: ${video.channelTitle}` : ""}
-                </span>
-                <span className="font-mono">{video.source}</span>
-              </div>
+              {video.channelTitle && (
+                <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+                  <span>Channel: {video.channelTitle}</span>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

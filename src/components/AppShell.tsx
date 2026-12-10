@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -16,6 +16,7 @@ import {
   Utensils,
   X,
 } from "lucide-react";
+import { fitnessRepo } from "@/lib/storage/repository";
 import { useAuthScope } from "./AuthProvider";
 import { useTheme } from "./ThemeProvider";
 
@@ -30,6 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const {
+    userScope,
     isGoogleSignedIn,
     user,
     authNotice,
@@ -38,6 +40,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     signOutUser,
   } = useAuthScope();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [customName, setCustomName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncName = () => {
+      const prof = fitnessRepo.getProfile(userScope);
+      setCustomName(prof?.name?.trim() || null);
+    };
+    syncName();
+    window.addEventListener("forma-profile-updated", syncName);
+    return () => window.removeEventListener("forma-profile-updated", syncName);
+  }, [userScope]);
+
+  const displayName = customName || user?.name || "Member";
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
@@ -99,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {isGoogleSignedIn ? (
               <div className="hidden sm:flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
                 <span className="text-xs font-medium truncate max-w-[140px]">
-                  {user?.name || user?.email || "Google Account"}
+                  {displayName}
                 </span>
                 <button
                   type="button"
@@ -166,7 +181,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {isGoogleSignedIn ? (
                 <>
                   <span className="text-xs text-[var(--muted)] truncate">
-                    Signed in as {user?.name || user?.email}
+                    Signed in as {displayName}
                   </span>
                   <button
                     type="button"
