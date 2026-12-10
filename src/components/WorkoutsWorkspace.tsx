@@ -653,23 +653,61 @@ export function WorkoutsWorkspace() {
               {recommendation.summaryReason}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-[var(--muted)]">Days/week:</span>
-            <div className="flex gap-1">
-              {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => handleTrainingDaysChange(d)}
-                  className={`h-8 w-8 rounded-md border font-mono text-xs font-medium cursor-pointer ${
-                    trainingDays === d
-                      ? "border-[var(--terracotta)] bg-[var(--ink)] text-[var(--bg)]"
-                      : "border-[var(--border)] bg-[var(--surface)]"
-                  }`}
-                >
-                  {d}
-                </button>
-              ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-1.5 text-xs">
+              <span className="text-[var(--muted)]">Experience:</span>
+              <select
+                aria-label="Experience level"
+                value={profile.experience}
+                onChange={(e) => {
+                  const nextExp = e.target.value as UserProfile["experience"];
+                  const updatedProfile = { ...profile, experience: nextExp };
+                  setProfile(updatedProfile);
+                  if (hasSavedProfile) {
+                    fitnessRepo.saveProfile(userScope, updatedProfile);
+                  }
+                  const newRec = recommendSplits({
+                    trainingDaysPerWeek: trainingDays,
+                    experience: nextExp,
+                    goal: updatedProfile.goal,
+                    minutesPerSession: updatedProfile.minutesPerSession,
+                    priorityMuscles: updatedProfile.priorityMuscles,
+                    age: updatedProfile.age,
+                    injuries: updatedProfile.injuries,
+                    medicalConditions: updatedProfile.medicalConditions,
+                  });
+                  setSelectedSplit(newRec.recommendedSplitId);
+                  fitnessRepo.saveSelectedSplit(
+                    userScope,
+                    newRec.recommendedSplitId
+                  );
+                }}
+                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink)]"
+              >
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </label>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-[var(--muted)]">Days/week:</span>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => handleTrainingDaysChange(d)}
+                    className={`h-8 w-8 rounded-md border font-mono text-xs font-medium cursor-pointer ${
+                      trainingDays === d
+                        ? "border-[var(--terracotta)] bg-[var(--ink)] text-[var(--bg)]"
+                        : "border-[var(--border)] bg-[var(--surface)]"
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -682,7 +720,9 @@ export function WorkoutsWorkspace() {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {recommendation.comparisons.map((split) => {
+          {[...recommendation.comparisons]
+            .sort((a, b) => (a.recommended === b.recommended ? 0 : a.recommended ? -1 : 1))
+            .map((split) => {
             const isSelected = selectedSplit === split.id;
             return (
               <div

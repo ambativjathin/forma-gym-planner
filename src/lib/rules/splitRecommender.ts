@@ -136,7 +136,7 @@ export function recommendSplits(
     if (input.experience === "beginner") {
       recommendedSplitId = "upper_lower";
       summaryReason =
-        "6-day PPL twice/week is reserved for intermediate or advanced lifters. As a beginner, we recommend Upper/Lower (4 days) with extra recovery days.";
+        "6-day Push/Pull/Legs (2x) is reserved for Intermediate or Advanced lifters. Since your experience is set to Beginner, Upper/Lower (4 days) is recommended for recovery—switch Experience to Intermediate or Advanced to unlock 6-day PPL.";
     } else {
       recommendedSplitId = "ppl_twice";
       summaryReason =
