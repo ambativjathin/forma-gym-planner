@@ -7,7 +7,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
   AlertTriangle,
+  BookOpen,
   CheckSquare,
+  Clock,
   Database,
   RefreshCw,
   Repeat,
@@ -16,6 +18,7 @@ import {
   Square,
   Utensils,
 } from "lucide-react";
+import { MEAL_RECIPES } from "@/lib/nutrition/recipes";
 import type {
   DailyMealPlan,
   DayOfWeek,
@@ -104,6 +107,9 @@ export function DietWorkspace() {
   const [groceryScope, setGroceryScope] = useState<"day" | "week">("week");
   const [scalePortions, setScalePortions] = useState(true);
   const [swapSlot, setSwapSlot] = useState<MealOption["slot"] | null>(null);
+  const [openRecipeSlot, setOpenRecipeSlot] = useState<MealOption["slot"] | null>(
+    null
+  );
   const [checkedGroceries, setCheckedGroceries] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
@@ -545,14 +551,32 @@ export function DietWorkspace() {
                             {meal.name}
                           </h3>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setSwapSlot(slot)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
-                        >
-                          <Repeat className="h-3.5 w-3.5" />
-                          Swap Meal
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenRecipeSlot((prev) =>
+                                prev === slot ? null : slot
+                              )
+                            }
+                            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                              openRecipeSlot === slot
+                                ? "border-[var(--olive)] bg-[var(--olive)] text-white"
+                                : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--ink)]"
+                            }`}
+                          >
+                            <BookOpen className="h-3.5 w-3.5" />
+                            Recipe
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSwapSlot(slot)}
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
+                          >
+                            <Repeat className="h-3.5 w-3.5" />
+                            Swap Meal
+                          </button>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap gap-3 font-mono text-xs bg-[var(--bg)] rounded px-3 py-2 border border-[var(--border)]">
@@ -588,6 +612,25 @@ export function DietWorkspace() {
                       <p className="text-xs text-[var(--muted)]">
                         Ingredients: {meal.ingredients.join(", ")}
                       </p>
+
+                      {openRecipeSlot === slot && MEAL_RECIPES[meal.id] && (
+                        <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-mono uppercase tracking-wider text-[var(--olive)] font-semibold">
+                              Preparation Steps
+                            </span>
+                            <span className="inline-flex items-center gap-1 font-mono text-[var(--muted)]">
+                              <Clock className="h-3.5 w-3.5" />~
+                              {MEAL_RECIPES[meal.id].prepMinutes} min
+                            </span>
+                          </div>
+                          <ol className="list-decimal list-inside space-y-1 text-xs text-[var(--ink)]">
+                            {MEAL_RECIPES[meal.id].steps.map((step, i) => (
+                              <li key={i}>{step}</li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
                     </div>
                   );
                 }

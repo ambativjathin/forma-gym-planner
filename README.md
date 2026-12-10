@@ -2,24 +2,67 @@
 
 An editorial, evidence-based workout and nutrition planning web application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **GSAP**.
 
+**Live Demo:** https://forma-gym-planner.vercel.app  
+**Repository:** https://github.com/ambativjathin/forma-gym-planner
+
 > **Not medical advice.** All training splits, calorie/macro estimates, and meal suggestions are educational tools based on published guidelines (WHO, ACSM, Mifflin-St Jeor, ISSN). Consult a qualified healthcare professional before starting any new fitness or nutrition program, especially if you are under 18, pregnant/nursing, or managing a medical condition.
+
+---
+
+## Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture & Data Sources](#architecture--data-sources)
+- [Local Setup](#local-setup)
+- [Deployment (Vercel & Google OAuth)](#deployment-vercel--google-oauth)
+- [Testing](#testing)
+- [Legal & Privacy](#legal--privacy)
+- [License](#license)
 
 ---
 
 ## Features
 
-- **Google OAuth + Guest Mode**: Sign in with Google via NextAuth.js (or continue immediately as Guest) with user-scoped persistence in `localStorage`.
-- **Separated Storage Layer**: `src/lib/storage/` defines a `StorageAdapter` interface (`LocalStorageAdapter` for v1) so a database backend can be swapped in without modifying UI or domain logic.
-- **Multi-Step Onboarding**: Collects age, sex, height/weight (with `cm`/`ft-in` & `kg`/`lbs` toggles), activity level, goal, experience, equipment, training days/preferred days/session duration, priority muscles, injuries, medical conditions, diet type (Vegetarian, Non-Vegetarian, Eggetarian, Vegan, Jain), allergies, disliked foods, Indian & international cuisines, and budget.
-- **Smart Split Recommender (`src/lib/rules/splitRecommender.ts`)**: Day- and recovery-aware split recommendations with side-by-side comparison, pros/cons, weekly sets per muscle, WHO/ACSM/Schoenfeld citations, and unit tests.
-- **Interactive Front & Back Body Diagram**: Clickable SVG muscle selector for all 11 muscle groups (`chest`, `back`, `shoulders`, `biceps`, `triceps`, `forearms`, `core`, `glutes`, `quads`, `hamstrings`, `calves`).
-- **Workouts, Swaps & Coaching Videos**: Cross-referenced with `wger.de` API + injury-safe exercise catalog, progressive overload guidance, custom session/schedule builder with non-blocking recovery warnings, and YouTube Data API v3 coaching demos (with safe YouTube search link fallback—never hardcoded or invented video IDs).
-- **Weekly Planner & Progress Tracking**: Drag-and-drop weekly calendar for workouts, meals, and rest days; repeat weekly; mark done; reschedule missed sessions without breaking the base split; body weight & lift performance logs; `.ics` calendar export and printable PDF layout.
-- **Diet Planner & Nutrition Cross-Referencing**: Mifflin-St Jeor BMR/TDEE with strict safety guardrails (blocks calorie deficits for under-18, pregnant/nursing, medical conditions, or low BMI), strict Jain/vegan/allergy/disliked-food filtering, portion scaling, meal swaps, grocery list, and live cross-referencing across **USDA FoodData Central**, **Open Food Facts**, and **IFCT 2017 (ICMR-NIN)** with conflict/missing data flags.
+- **Google OAuth + Guest Mode & Custom Display Name**: Sign in with Google via NextAuth.js (or continue immediately as Guest) with user-scoped persistence in `localStorage` and a custom Display Name option.
+- **4-Step Onboarding**: Collects display name, age (with under-18 safety detection), sex, height/weight (`cm`/`ft-in` & `kg`/`lbs` toggles), activity level, pregnancy/nursing & medical flags, goal, experience, equipment, training days/preferred days/session duration, priority muscles, injuries, diet type (`Vegetarian`, `Non-Vegetarian`, `Eggetarian`, `Vegan`, `Jain`), allergies, disliked foods, Indian & international cuisines, and budget.
+- **Smart Split Recommender (`src/lib/rules/splitRecommender.ts`)**: Day-, experience-, and recovery-aware split recommendations with side-by-side comparison, pros/cons, weekly sets per muscle, and WHO/ACSM/Schoenfeld citations.
+- **Interactive Anatomical Body Diagram**: Clickable front and back SVG muscle selector for all 11 muscle groups (`chest`, `back`, `shoulders`, `biceps`, `triceps`, `forearms`, `core`, `glutes`, `quads`, `hamstrings`, `calves`).
+- **Daily Workout Planner, Warm-Ups, Recovery & Downloads**:
+  - Mon–Sun Daily Planner view + `All Sessions` template manager.
+  - Muscle-specific dynamic warm-up drills and injury-aware rest-day active recovery drills.
+  - Embedded coaching demos (YouTube Data API v3 with YouTube Search fallback), exercise swapping, custom sessions, multiple weekly schedules (create/switch/delete), non-blocking recovery warnings, and `.txt` workout downloads.
+- **Weekly Planner & Progress Tracking**: Drag-and-drop weekly calendar for workouts, meals, and rest days; repeat weekly; mark done; reschedule missed sessions without breaking the base split; body weight & lift performance logs (with estimated 1RM); `.ics` calendar export and printable PDF layout.
+- **Weekly Diet Rotation, Recipes & Nutrition Cross-Referencing**:
+  - Mifflin-St Jeor BMR/TDEE with strict safety guardrails (blocks calorie deficits for under-18, pregnant/nursing, medical conditions, or low BMI).
+  - Strict Jain/vegan/allergy/disliked-food filtering, daily variety across Mon–Sun, weekly rotation (Week 1–4+), portion scaling, meal swaps, step-by-step **recipes**, and Day/Week grocery lists.
+  - Live cross-referencing across **USDA FoodData Central**, **Open Food Facts**, and **IFCT 2017 (ICMR-NIN)** with conflict/missing data flags.
 
 ---
 
-## Setup & Installation
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS v4 (light & dark themes)
+- **Animations**: GSAP + `ScrollTrigger` + `@gsap/react` (`useGSAP`, respecting `prefers-reduced-motion`)
+- **Auth**: NextAuth.js (Google Provider + Guest fallback)
+- **Icons**: Lucide React
+- **Testing**: Vitest
+
+---
+
+## Architecture & Data Sources
+
+- **Storage Layer (`src/lib/storage/`)**: `StorageAdapter` interface backed by `LocalStorageAdapter` for v1, decoupled from UI and domain logic so a database adapter can be swapped in later.
+- **Server-Side API Routes (`src/app/api/`)**:
+  - `/api/auth/[...nextauth]` & `/api/auth/status`: Google OAuth session handling.
+  - `/api/exercises`: `wger.de` REST API v2 with 1-hour server cache and curated NSCA/ACSM fallback.
+  - `/api/videos`: YouTube Data API v3 search preferring reputable coaching channels, with safe search-link fallback.
+  - `/api/nutrition`: Cross-references IFCT 2017 (ICMR-NIN), USDA FoodData Central, and Open Food Facts, flagging conflicting (>20% calorie variance) or missing data.
+
+---
+
+## Local Setup
 
 1. **Install dependencies**:
    ```bash
@@ -27,18 +70,18 @@ An editorial, evidence-based workout and nutrition planning web application buil
    ```
 
 2. **Configure environment variables**:
-   Copy `.env.example` to `.env.local` and fill in any optional API keys (all keys are used **server-side only**):
+   Create `.env.local` in the project root (all keys are used **server-side only**):
    ```env
    NEXTAUTH_URL=http://localhost:3000
-   NEXTAUTH_SECRET=your-random-secret
+   NEXTAUTH_SECRET=your-random-32-char-secret
    GOOGLE_CLIENT_ID=
    GOOGLE_CLIENT_SECRET=
    YOUTUBE_API_KEY=
    USDA_API_KEY=
    ```
-   - Without `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, the app runs seamlessly in **Guest (Local Storage)** mode.
-   - Without `YOUTUBE_API_KEY`, exercise demos provide a direct **YouTube Search** link instead of embedding unverified video IDs.
-   - Without `USDA_API_KEY`, the nutrition cross-referencer uses `DEMO_KEY` alongside Open Food Facts and IFCT 2017.
+   - Without `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, the app runs in **Guest (Local Storage)** mode.
+   - Without `YOUTUBE_API_KEY`, exercise and warm-up demos provide a direct **YouTube Search** link.
+   - Without `USDA_API_KEY`, nutrition lookup uses `DEMO_KEY` alongside Open Food Facts and IFCT 2017.
 
 3. **Run development server**:
    ```bash
@@ -46,8 +89,43 @@ An editorial, evidence-based workout and nutrition planning web application buil
    ```
    Open [http://localhost:3000](http://localhost:3000).
 
-4. **Run unit tests & type-check**:
-   ```bash
-   npx tsc --noEmit
-   npm test
-   ```
+---
+
+## Deployment (Vercel & Google OAuth)
+
+1. Push the repository to GitHub (`.env.local` is ignored via `.gitignore`).
+2. Import the repository in Vercel and add the production environment variables under **Settings → Environment Variables**:
+   - `NEXTAUTH_URL` = `https://forma-gym-planner.vercel.app`
+   - `NEXTAUTH_SECRET` = *(random 32+ character secret)*
+   - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`
+   - `YOUTUBE_API_KEY` *(optional)*
+   - `USDA_API_KEY` *(optional)*
+3. In Google Cloud Console, add `https://forma-gym-planner.vercel.app` to **Authorized JavaScript origins** and `https://forma-gym-planner.vercel.app/api/auth/callback/google` to **Authorized redirect URIs**.
+
+---
+
+## Testing
+
+```bash
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+Unit tests cover:
+- `src/lib/rules/__tests__/splitRecommender.test.ts` (split rules, day limits, priority muscles)
+- `src/lib/nutrition/__tests__/calculator.test.ts` (Mifflin-St Jeor & safety guardrails)
+- `src/lib/nutrition/__tests__/dietFilter.test.ts` (Jain/vegan/allergy filtering & weekly rotation)
+
+---
+
+## Legal & Privacy
+
+- [Privacy Policy](/legal/privacy) (`src/app/legal/privacy/page.tsx`)
+- [Terms of Use & Medical Disclaimer](/legal/terms) (`src/app/legal/terms/page.tsx`)
+
+---
+
+## License
+
+MIT

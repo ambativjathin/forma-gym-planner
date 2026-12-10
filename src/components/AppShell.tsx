@@ -239,9 +239,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               managing a medical condition.
             </span>
           </div>
-          <span className="font-mono shrink-0">
-            Local Storage v1 · {isGoogleSignedIn ? "Google Scope" : "Guest Scope"}
-          </span>
+          <div className="flex flex-wrap items-center gap-3 font-mono shrink-0">
+            <Link href="/legal/privacy" className="underline hover:text-[var(--ink)]">
+              Privacy Policy
+            </Link>
+            <Link href="/legal/terms" className="underline hover:text-[var(--ink)]">
+              Terms & Disclaimer
+            </Link>
+            <span>
+              Local Storage v1 · {isGoogleSignedIn ? "Google Scope" : "Guest Scope"}
+            </span>
+          </div>
         </div>
       </footer>
     </div>
