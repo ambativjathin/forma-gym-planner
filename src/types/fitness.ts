@@ -1,0 +1,228 @@
+export type SexOption = "male" | "female" | "other";
+
+export type ActivityLevel =
+  | "sedentary"
+  | "lightly_active"
+  | "moderately_active"
+  | "very_active"
+  | "extra_active";
+
+export type FitnessGoal =
+  | "fat_loss"
+  | "muscle_gain"
+  | "strength"
+  | "general_fitness";
+
+export type ExperienceLevel = "beginner" | "intermediate" | "advanced";
+
+export type EquipmentType = "full_gym" | "dumbbells_only" | "bodyweight";
+
+export type MuscleGroup =
+  | "chest"
+  | "back"
+  | "shoulders"
+  | "biceps"
+  | "triceps"
+  | "forearms"
+  | "core"
+  | "glutes"
+  | "quads"
+  | "hamstrings"
+  | "calves";
+
+export type DayOfWeek =
+  | "mon"
+  | "tue"
+  | "wed"
+  | "thu"
+  | "fri"
+  | "sat"
+  | "sun";
+
+export type DietType =
+  | "vegetarian"
+  | "non_vegetarian"
+  | "eggetarian"
+  | "vegan"
+  | "jain";
+
+export type BudgetTier = "budget" | "moderate" | "flexible";
+
+export type CuisineOption =
+  | "north_indian"
+  | "south_indian"
+  | "gujarati_west_indian"
+  | "east_indian"
+  | "mediterranean"
+  | "east_asian"
+  | "continental"
+  | "quick_home_style";
+
+export interface UserProfile {
+  id: string;
+  name?: string;
+  email?: string;
+  age: number;
+  sex: SexOption;
+  heightCm: number;
+  weightKg: number;
+  activityLevel: ActivityLevel;
+  isPregnantOrNursing: boolean;
+  goal: FitnessGoal;
+  experience: ExperienceLevel;
+  equipment: EquipmentType;
+  trainingDaysPerWeek: number;
+  preferredDays: DayOfWeek[];
+  minutesPerSession: number;
+  priorityMuscles: MuscleGroup[];
+  injuries: string[];
+  medicalConditions: string[];
+  dietType: DietType;
+  allergies: string[];
+  dislikedFoods: string[];
+  cuisines: CuisineOption[];
+  budget: BudgetTier;
+  onboardingCompleted: boolean;
+  updatedAt: string;
+}
+
+export type SplitId =
+  | "full_body"
+  | "upper_lower"
+  | "push_pull_legs"
+  | "upper_lower_ppl"
+  | "ppl_twice";
+
+export interface SplitComparisonItem {
+  id: SplitId;
+  name: string;
+  daysPerWeek: number;
+  recommended: boolean;
+  suitable: boolean;
+  reason: string;
+  pros: string[];
+  cons: string[];
+  weeklySetsPerMuscle: Record<MuscleGroup, number>;
+  frequencyPerMuscle: string;
+  citations: string[];
+}
+
+export interface ExerciseItem {
+  id: string;
+  name: string;
+  primaryMuscle: MuscleGroup;
+  secondaryMuscles: MuscleGroup[];
+  equipment: EquipmentType[];
+  sets: number;
+  reps: string;
+  restSeconds: number;
+  weightKg?: number;
+  formCues: string[];
+  commonMistakes: string[];
+  contraindicatedInjuries: string[];
+  source: string;
+  videoId?: string;
+  videoTitle?: string;
+  videoChannel?: string;
+}
+
+export interface WorkoutSession {
+  id: string;
+  name: string;
+  dayLabel?: string;
+  focusMuscles: MuscleGroup[];
+  warmUp: string[];
+  exercises: ExerciseItem[];
+  coolDown: string[];
+  progressiveOverloadNote: string;
+  estimatedMinutes: number;
+  isCustom: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WeeklySchedule {
+  id: string;
+  name: string;
+  splitId: SplitId;
+  trainingDaysPerWeek: number;
+  days: Record<DayOfWeek, { type: "workout" | "rest" | "recovery"; sessionId?: string }>;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScheduleWarning {
+  id: string;
+  severity: "info" | "warning";
+  title: string;
+  message: string;
+}
+
+export interface PlannerEntry {
+  id: string;
+  weekStartIso: string; // YYYY-MM-DD (Monday)
+  day: DayOfWeek;
+  kind: "workout" | "meal" | "rest";
+  title: string;
+  referenceId?: string;
+  completed: boolean;
+  rescheduledFrom?: DayOfWeek;
+}
+
+export interface WeightLog {
+  id: string;
+  date: string;
+  weightKg: number;
+  note?: string;
+}
+
+export interface LiftLog {
+  id: string;
+  date: string;
+  exerciseName: string;
+  weightKg: number;
+  reps: number;
+  sets: number;
+}
+
+export interface NutritionItem {
+  name: string;
+  serving: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  source: string;
+  sourceDetail?: string;
+  dataFlag?: "verified" | "missing" | "conflicting";
+}
+
+export interface MealOption {
+  id: string;
+  slot: "breakfast" | "lunch" | "snack" | "dinner";
+  name: string;
+  cuisine: CuisineOption;
+  dietTags: DietType[];
+  allergens: string[];
+  ingredients: string[];
+  budget: BudgetTier;
+  nutrition: NutritionItem;
+}
+
+export interface DailyMealPlan {
+  id: string;
+  date: string;
+  meals: Record<"breakfast" | "lunch" | "snack" | "dinner", MealOption>;
+  totalCalories: number;
+  totalProteinG: number;
+  totalCarbsG: number;
+  totalFatG: number;
+}
+
+export interface WeeklyMealPlan {
+  id: string;
+  weekNumber: number;
+  days: Record<DayOfWeek, DailyMealPlan>;
+  updatedAt: string;
+}

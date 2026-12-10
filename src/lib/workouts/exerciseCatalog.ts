@@ -1,0 +1,562 @@
+import type { EquipmentType, MuscleGroup } from "@/types/fitness";
+
+export interface CatalogExercise {
+  id: string;
+  name: string;
+  primaryMuscle: MuscleGroup;
+  secondaryMuscles: MuscleGroup[];
+  equipment: EquipmentType[];
+  formCues: string[];
+  commonMistakes: string[];
+  contraindicatedInjuries: string[];
+  source: string;
+  bodyweightFactor?: number; // multiplier of user body weight for starting load hint
+}
+
+export const EXERCISE_CATALOG: CatalogExercise[] = [
+  // CHEST
+  {
+    id: "barbell_bench_press",
+    name: "Barbell Bench Press",
+    primaryMuscle: "chest",
+    secondaryMuscles: ["shoulders", "triceps"],
+    equipment: ["full_gym"],
+    formCues: [
+      "Retract and depress shoulder blades into the bench",
+      "Lower bar to mid-chest with ~45-degree elbow tuck",
+      "Drive feet into the floor and press evenly",
+    ],
+    commonMistakes: [
+      "Flaring elbows out to 90 degrees",
+      "Bouncing the bar off the sternum",
+      "Lifting hips off the bench",
+    ],
+    contraindicatedInjuries: ["Shoulder", "Wrist"],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.6,
+  },
+  {
+    id: "incline_db_press",
+    name: "Incline Dumbbell Press",
+    primaryMuscle: "chest",
+    secondaryMuscles: ["shoulders", "triceps"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Set bench to 30–45 degrees",
+      "Keep wrists stacked directly over elbows",
+      "Pause briefly at the bottom stretch before pressing",
+    ],
+    commonMistakes: [
+      "Setting bench too steep (turns into shoulder press)",
+      "Clanking dumbbells together at the top",
+    ],
+    contraindicatedInjuries: ["Shoulder"],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.22,
+  },
+  {
+    id: "machine_chest_press",
+    name: "Machine Chest Press (Neutral Grip)",
+    primaryMuscle: "chest",
+    secondaryMuscles: ["triceps"],
+    equipment: ["full_gym"],
+    formCues: [
+      "Adjust seat so handles align with mid-chest",
+      "Keep shoulder blades pinned to the pad",
+    ],
+    commonMistakes: ["Rolling shoulders forward at lockout"],
+    contraindicatedInjuries: [],
+    source: "ACSM Machine Resistance Guidelines",
+    bodyweightFactor: 0.5,
+  },
+  {
+    id: "db_floor_press",
+    name: "Dumbbell Floor Press",
+    primaryMuscle: "chest",
+    secondaryMuscles: ["triceps"],
+    equipment: ["dumbbells_only", "full_gym"],
+    formCues: [
+      "Lie flat with knees bent and elbows at 45 degrees",
+      "Pause when triceps lightly touch the floor",
+    ],
+    commonMistakes: ["Bouncing elbows off the floor"],
+    contraindicatedInjuries: [],
+    source: "NSCA Joint-Friendly Variations",
+    bodyweightFactor: 0.2,
+  },
+  {
+    id: "push_up",
+    name: "Push-Up",
+    primaryMuscle: "chest",
+    secondaryMuscles: ["shoulders", "triceps", "core"],
+    equipment: ["bodyweight", "dumbbells_only", "full_gym"],
+    formCues: [
+      "Maintain a rigid plank from head to heels",
+      "Lower chest until elbows reach ~90 degrees",
+    ],
+    commonMistakes: ["Sagging lower back", "Flaring elbows wide"],
+    contraindicatedInjuries: ["Wrist"],
+    source: "wger.de / ACSM Bodyweight",
+  },
+  {
+    id: "incline_push_up",
+    name: "Incline Push-Up (Hands Elevated)",
+    primaryMuscle: "chest",
+    secondaryMuscles: ["triceps", "core"],
+    equipment: ["bodyweight", "dumbbells_only", "full_gym"],
+    formCues: [
+      "Place hands on a sturdy bench or wall at shoulder width",
+      "Brace core and lower chest under control",
+    ],
+    commonMistakes: ["Shrugging shoulders toward ears"],
+    contraindicatedInjuries: [],
+    source: "ACSM Regression Progressions",
+  },
+
+  // BACK
+  {
+    id: "lat_pulldown",
+    name: "Lat Pulldown",
+    primaryMuscle: "back",
+    secondaryMuscles: ["biceps", "forearms"],
+    equipment: ["full_gym"],
+    formCues: [
+      "Lead with the elbows down toward your hips",
+      "Keep chest proud with slight torso lean",
+    ],
+    commonMistakes: [
+      "Swinging torso back for momentum",
+      "Pulling bar behind the neck",
+    ],
+    contraindicatedInjuries: [],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.55,
+  },
+  {
+    id: "chest_supported_row",
+    name: "Chest-Supported Dumbbell Row",
+    primaryMuscle: "back",
+    secondaryMuscles: ["biceps", "shoulders", "forearms"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Rest chest firmly on an incline bench",
+      "Pull dumbbells toward hips and squeeze shoulder blades",
+    ],
+    commonMistakes: ["Shrugging traps instead of retracting mid-back"],
+    contraindicatedInjuries: [],
+    source: "NSCA Spine-Sparing Variations",
+    bodyweightFactor: 0.22,
+  },
+  {
+    id: "one_arm_db_row",
+    name: "Single-Arm Dumbbell Row",
+    primaryMuscle: "back",
+    secondaryMuscles: ["biceps", "forearms"],
+    equipment: ["dumbbells_only", "full_gym"],
+    formCues: [
+      "Keep spine neutral and brace on bench",
+      "Pull dumbbell in an arc toward your hip",
+    ],
+    commonMistakes: ["Twisting torso excessively at the top"],
+    contraindicatedInjuries: ["Lower Back"],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.25,
+  },
+  {
+    id: "inverted_row",
+    name: "Inverted Bodyweight Row",
+    primaryMuscle: "back",
+    secondaryMuscles: ["biceps", "core", "forearms"],
+    equipment: ["bodyweight", "full_gym"],
+    formCues: [
+      "Keep body straight from ankles to shoulders",
+      "Pull chest to bar/table edge and pause",
+    ],
+    commonMistakes: ["Hips dropping below torso line"],
+    contraindicatedInjuries: [],
+    source: "ACSM Bodyweight Pulling",
+  },
+  {
+    id: "prone_ytw",
+    name: "Prone Y-T-W Raise",
+    primaryMuscle: "back",
+    secondaryMuscles: ["shoulders"],
+    equipment: ["bodyweight", "dumbbells_only"],
+    formCues: [
+      "Lie face down and lift arms slowly with thumbs up",
+      "Focus on lower traps and rear delts",
+    ],
+    commonMistakes: ["Hyperextending the lower back"],
+    contraindicatedInjuries: [],
+    source: "ACSM Scapular Stability",
+  },
+
+  // SHOULDERS
+  {
+    id: "db_lateral_raise",
+    name: "Dumbbell Lateral Raise",
+    primaryMuscle: "shoulders",
+    secondaryMuscles: [],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Raise arms in the scapular plane (~30° forward)",
+      "Stop at shoulder height with soft elbows",
+    ],
+    commonMistakes: ["Using heavy momentum", "Shrugging traps"],
+    contraindicatedInjuries: [],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.1,
+  },
+  {
+    id: "overhead_db_press",
+    name: "Seated Dumbbell Overhead Press",
+    primaryMuscle: "shoulders",
+    secondaryMuscles: ["triceps"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Brace core and keep ribs down",
+      "Press dumbbells slightly in front of the ears",
+    ],
+    commonMistakes: ["Arching lower back excessively"],
+    contraindicatedInjuries: ["Shoulder", "Neck"],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.18,
+  },
+  {
+    id: "pike_push_up",
+    name: "Pike Push-Up",
+    primaryMuscle: "shoulders",
+    secondaryMuscles: ["triceps", "core"],
+    equipment: ["bodyweight"],
+    formCues: [
+      "Hinge hips high into an inverted V",
+      "Lower crown of head forward of hands",
+    ],
+    commonMistakes: ["Flaring elbows straight out"],
+    contraindicatedInjuries: ["Shoulder", "Wrist"],
+    source: "ACSM Bodyweight Pressing",
+  },
+  {
+    id: "face_pull",
+    name: "Cable Face Pull",
+    primaryMuscle: "shoulders",
+    secondaryMuscles: ["back"],
+    equipment: ["full_gym"],
+    formCues: [
+      "Pull rope toward forehead with elbows high",
+      "Externally rotate hands at the end position",
+    ],
+    commonMistakes: ["Using too much weight and leaning back"],
+    contraindicatedInjuries: [],
+    source: "wger.de / Shoulder Health",
+    bodyweightFactor: 0.22,
+  },
+
+  // BICEPS
+  {
+    id: "db_bicep_curl",
+    name: "Dumbbell Alternating Curl",
+    primaryMuscle: "biceps",
+    secondaryMuscles: ["forearms"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Keep elbows pinned at your sides",
+      "Supinate pinky up as you curl",
+    ],
+    commonMistakes: ["Swinging shoulders forward"],
+    contraindicatedInjuries: ["Wrist"],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.14,
+  },
+  {
+    id: "hammer_curl",
+    name: "Dumbbell Hammer Curl",
+    primaryMuscle: "biceps",
+    secondaryMuscles: ["forearms"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Hold dumbbells with neutral palms-in grip",
+      "Lower slowly over 2–3 seconds",
+    ],
+    commonMistakes: ["Cutting range of motion short"],
+    contraindicatedInjuries: [],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.15,
+  },
+  {
+    id: "chin_up_negative",
+    name: "Chin-Up / Controlled Negative",
+    primaryMuscle: "biceps",
+    secondaryMuscles: ["back", "forearms"],
+    equipment: ["bodyweight", "full_gym"],
+    formCues: [
+      "Use underhand shoulder-width grip",
+      "Lower for 3–4 seconds with full control",
+    ],
+    commonMistakes: ["Kipping legs or dropping too fast"],
+    contraindicatedInjuries: ["Shoulder"],
+    source: "ACSM Bodyweight Pulling",
+  },
+
+  // TRICEPS
+  {
+    id: "cable_tricep_pushdown",
+    name: "Rope Tricep Pushdown",
+    primaryMuscle: "triceps",
+    secondaryMuscles: [],
+    equipment: ["full_gym"],
+    formCues: [
+      "Lock upper arms by your ribs",
+      "Spread rope ends slightly at full extension",
+    ],
+    commonMistakes: ["Letting elbows drift forward"],
+    contraindicatedInjuries: [],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.25,
+  },
+  {
+    id: "overhead_db_tricep",
+    name: "Overhead Dumbbell Tricep Extension",
+    primaryMuscle: "triceps",
+    secondaryMuscles: [],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Keep elbows pointing forward/upward",
+      "Lower behind head for a deep long-head stretch",
+    ],
+    commonMistakes: ["Flaring elbows wide"],
+    contraindicatedInjuries: ["Shoulder"],
+    source: "wger.de / NSCA Exercise Technique",
+    bodyweightFactor: 0.16,
+  },
+  {
+    id: "close_grip_push_up",
+    name: "Close-Grip Push-Up",
+    primaryMuscle: "triceps",
+    secondaryMuscles: ["chest", "core"],
+    equipment: ["bodyweight", "dumbbells_only"],
+    formCues: [
+      "Place hands just inside shoulder width",
+      "Keep elbows tracking close to ribs",
+    ],
+    commonMistakes: ["Letting hips sag"],
+    contraindicatedInjuries: ["Wrist"],
+    source: "ACSM Bodyweight Pressing",
+  },
+
+  // FOREARMS
+  {
+    id: "farmers_carry",
+    name: "Dumbbell Farmer's Carry",
+    primaryMuscle: "forearms",
+    secondaryMuscles: ["core", "back"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Stand tall with shoulders packed down",
+      "Walk controlled steps for 30–40 seconds",
+    ],
+    commonMistakes: ["Leaning side to side"],
+    contraindicatedInjuries: ["Lower Back"],
+    source: "NSCA Loaded Carries",
+    bodyweightFactor: 0.3,
+  },
+  {
+    id: "dead_hang",
+    name: "Bar Dead Hang",
+    primaryMuscle: "forearms",
+    secondaryMuscles: ["back"],
+    equipment: ["bodyweight", "full_gym"],
+    formCues: [
+      "Grip bar firmly and engage lats slightly",
+      "Breathe steadily for 20–45 seconds",
+    ],
+    commonMistakes: ["Completely relaxing into shoulder impingement"],
+    contraindicatedInjuries: ["Shoulder"],
+    source: "Grip & Decompression Guidelines",
+  },
+
+  // CORE
+  {
+    id: "dead_bug",
+    name: "Dead Bug",
+    primaryMuscle: "core",
+    secondaryMuscles: [],
+    equipment: ["bodyweight", "dumbbells_only", "full_gym"],
+    formCues: [
+      "Press lower back gently into the floor",
+      "Extend opposite arm and leg without arching",
+    ],
+    commonMistakes: ["Holding breath or lifting lumbar spine"],
+    contraindicatedInjuries: [],
+    source: "McGill Spine-Safe Core Protocol",
+  },
+  {
+    id: "plank",
+    name: "Forearm Plank",
+    primaryMuscle: "core",
+    secondaryMuscles: ["shoulders"],
+    equipment: ["bodyweight", "dumbbells_only", "full_gym"],
+    formCues: [
+      "Squeeze glutes and brace abs as if taking a light punch",
+      "Keep neck neutral looking between hands",
+    ],
+    commonMistakes: ["Piking hips up or sagging lower back"],
+    contraindicatedInjuries: [],
+    source: "ACSM Core Endurance",
+  },
+  {
+    id: "cable_pallof_press",
+    name: "Cable Pallof Press",
+    primaryMuscle: "core",
+    secondaryMuscles: [],
+    equipment: ["full_gym"],
+    formCues: [
+      "Stand perpendicular to cable and press straight out",
+      "Resist torso rotation for 2 seconds each rep",
+    ],
+    commonMistakes: ["Letting cable pull shoulders toward stack"],
+    contraindicatedInjuries: [],
+    source: "NSCA Anti-Rotation Core",
+    bodyweightFactor: 0.15,
+  },
+
+  // QUADS
+  {
+    id: "goblet_squat",
+    name: "Dumbbell Goblet Squat",
+    primaryMuscle: "quads",
+    secondaryMuscles: ["glutes", "core"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Hold dumbbell vertically at chest height",
+      "Sit between your knees keeping torso upright",
+    ],
+    commonMistakes: ["Heels lifting off floor", "Knees caving inward"],
+    contraindicatedInjuries: ["Knee"],
+    source: "wger.de / NSCA Squat Progression",
+    bodyweightFactor: 0.3,
+  },
+  {
+    id: "leg_press",
+    name: "45° Leg Press",
+    primaryMuscle: "quads",
+    secondaryMuscles: ["glutes"],
+    equipment: ["full_gym"],
+    formCues: [
+      "Keep lower back and hips flat against the pad",
+      "Lower sled until knees reach ~90–100 degrees",
+    ],
+    commonMistakes: ["Locking knees violently", "Tucking pelvis under at bottom"],
+    contraindicatedInjuries: [],
+    source: "wger.de / ACSM Lower Body",
+    bodyweightFactor: 1.2,
+  },
+  {
+    id: "split_squat",
+    name: "Bodyweight Split Squat",
+    primaryMuscle: "quads",
+    secondaryMuscles: ["glutes", "core"],
+    equipment: ["bodyweight", "dumbbells_only", "full_gym"],
+    formCues: [
+      "Take a staggered stance and lower back knee straight down",
+      "Drive through front mid-foot",
+    ],
+    commonMistakes: ["Walking feet on a tightrope (too narrow)"],
+    contraindicatedInjuries: ["Knee"],
+    source: "ACSM Unilateral Lower Body",
+  },
+  {
+    id: "wall_sit",
+    name: "Isometric Wall Sit",
+    primaryMuscle: "quads",
+    secondaryMuscles: ["glutes"],
+    equipment: ["bodyweight", "dumbbells_only", "full_gym"],
+    formCues: [
+      "Slide back down wall until thighs are ~60–90°",
+      "Keep knees stacked above ankles",
+    ],
+    commonMistakes: ["Resting hands on thighs"],
+    contraindicatedInjuries: [],
+    source: "ACSM Joint-Friendly Quad Isometric",
+  },
+
+  // HAMSTRINGS
+  {
+    id: "db_rdl",
+    name: "Dumbbell Romanian Deadlift",
+    primaryMuscle: "hamstrings",
+    secondaryMuscles: ["glutes", "back"],
+    equipment: ["full_gym", "dumbbells_only"],
+    formCues: [
+      "Push hips straight back with soft knees",
+      "Keep dumbbells shaving your thighs and stop at mid-shin",
+    ],
+    commonMistakes: ["Rounding lower back", "Squatting instead of hinging"],
+    contraindicatedInjuries: ["Lower Back"],
+    source: "wger.de / NSCA Hinge Mechanics",
+    bodyweightFactor: 0.45,
+  },
+  {
+    id: "seated_leg_curl",
+    name: "Seated Leg Curl",
+    primaryMuscle: "hamstrings",
+    secondaryMuscles: ["calves"],
+    equipment: ["full_gym"],
+    formCues: [
+      "Align knee joint with machine pivot",
+      "Control the return for 2–3 seconds",
+    ],
+    commonMistakes: ["Lifting hips off seat"],
+    contraindicatedInjuries: [],
+    source: "wger.de / ACSM Isolation",
+    bodyweightFactor: 0.45,
+  },
+  {
+    id: "hamstring_walkout",
+    name: "Glute-Hamstring Bridge Walkout",
+    primaryMuscle: "hamstrings",
+    secondaryMuscles: ["glutes", "core"],
+    equipment: ["bodyweight", "dumbbells_only", "full_gym"],
+    formCues: [
+      "Bridge hips up and walk heels out in small steps",
+      "Keep hips level without dropping",
+    ],
+    commonMistakes: ["Arching lower back instead of squeezing glutes"],
+    contraindicatedInjuries: [],
+    source: "ACSM Bodyweight Posterior Chain",
+  },
+
+  // GLUTES
+  {
+    id: "glute_bridge",
+    name: "Barbell or Dumbbell Glute Bridge",
+    primaryMuscle: "glutes",
+    secondaryMuscles: ["hamstrings", "core"],
+    equipment: ["full_gym", "dumbbells_only", "bodyweight"],
+    formCues: [
+      "Drive through heels and tuck ribs down at lockout",
+      "Pause for 1 second at top hip extension",
+    ],
+    commonMistakes: ["Hyperextending lumbar spine at top"],
+    contraindicatedInjuries: [],
+    source: "wger.de / NSCA Hip Extension",
+    bodyweightFactor: 0.4,
+  },
+
+  // CALVES
+  {
+    id: "standing_calf_raise",
+    name: "Standing Calf Raise",
+    primaryMuscle: "calves",
+    secondaryMuscles: [],
+    equipment: ["full_gym", "dumbbells_only", "bodyweight"],
+    formCues: [
+      "Pause 1–2 seconds at the bottom stretch",
+      "Press straight up through big toe ball of foot",
+    ],
+    commonMistakes: ["Bouncing rapidly without full range"],
+    contraindicatedInjuries: ["Ankle"],
+    source: "wger.de / ACSM Calf Training",
+    bodyweightFactor: 0.25,
+  },
+];

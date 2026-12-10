@@ -1,0 +1,800 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import {
+  AlertTriangle,
+  CheckSquare,
+  Database,
+  RefreshCw,
+  Repeat,
+  Search,
+  ShoppingBasket,
+  Square,
+  Utensils,
+} from "lucide-react";
+import type {
+  DailyMealPlan,
+  DayOfWeek,
+  MealOption,
+  UserProfile,
+  WeeklyMealPlan,
+} from "@/types/fitness";
+import { fitnessRepo } from "@/lib/storage/repository";
+import { calculateNutritionTargets } from "@/lib/nutrition/calculator";
+import {
+  buildGroceryList,
+  buildWeeklyGroceryList,
+  generateWeeklyMealPlan,
+  getFilteredMealsForSlot,
+} from "@/lib/nutrition/dietFilter";
+import { useAuthScope } from "./AuthProvider";
+
+const FALLBACK_PROFILE: UserProfile = {
+  id: "guest",
+  age: 26,
+  sex: "male",
+  heightCm: 175,
+  weightKg: 72,
+  activityLevel: "moderately_active",
+  isPregnantOrNursing: false,
+  goal: "muscle_gain",
+  experience: "intermediate",
+  equipment: "full_gym",
+  trainingDaysPerWeek: 4,
+  preferredDays: ["mon", "tue", "thu", "fri"],
+  minutesPerSession: 60,
+  priorityMuscles: ["chest", "back"],
+  injuries: [],
+  medicalConditions: [],
+  dietType: "vegetarian",
+  allergies: [],
+  dislikedFoods: [],
+  cuisines: ["north_indian", "south_indian"],
+  budget: "moderate",
+  onboardingCompleted: false,
+  updatedAt: new Date().toISOString(),
+};
+
+interface CrossRefResponse {
+  query: string;
+  flag: "verified" | "conflicting" | "missing";
+  flagReason: string;
+  results: {
+    source: string;
+    matchedName: string | null;
+    caloriesPer100g: number | null;
+    proteinPer100g: number | null;
+    carbsPer100g: number | null;
+    fatPer100g: number | null;
+    status: "verified" | "missing";
+  }[];
+}
+
+const DAYS: { value: DayOfWeek; label: string }[] = [
+  { value: "mon", label: "Mon" },
+  { value: "tue", label: "Tue" },
+  { value: "wed", label: "Wed" },
+  { value: "thu", label: "Thu" },
+  { value: "fri", label: "Fri" },
+  { value: "sat", label: "Sat" },
+  { value: "sun", label: "Sun" },
+];
+
+function getTodayDayOfWeek(): DayOfWeek {
+  const map: DayOfWeek[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  return map[new Date().getDay()] ?? "mon";
+}
+
+export function DietWorkspace() {
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
+  const { userScope } = useAuthScope();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [profile, setProfile] = useState<UserProfile>(FALLBACK_PROFILE);
+  const [hasSavedProfile, setHasSavedProfile] = useState(false);
+  const [weeklyPlan, setWeeklyPlan] = useState<WeeklyMealPlan | null>(null);
+  const [weekNumber, setWeekNumber] = useState(1);
+  const [selectedDay, setSelectedDay] = useState<DayOfWeek>(() =>
+    getTodayDayOfWeek()
+  );
+  const [dietViewMode, setDietViewMode] = useState<"day" | "week">("day");
+  const [groceryScope, setGroceryScope] = useState<"day" | "week">("week");
+  const [scalePortions, setScalePortions] = useState(true);
+  const [swapSlot, setSwapSlot] = useState<MealOption["slot"] | null>(null);
+  const [checkedGroceries, setCheckedGroceries] = useState<string[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Cross-reference lookup
+  const [foodQuery, setFoodQuery] = useState("paneer");
+  const [crossRef, setCrossRef] = useState<CrossRefResponse | null>(null);
+  const [crossRefLoading, setCrossRefLoading] = useState(false);
+
+  useEffect(() => {
+    const savedProfile = fitnessRepo.getProfile(userScope);
+    const activeProf = savedProfile ?? FALLBACK_PROFILE;
+    setProfile(activeProf);
+    setHasSavedProfile(Boolean(savedProfile?.onboardingCompleted));
+
+    const savedWeekly = fitnessRepo.getWeeklyMealPlan(userScope);
+    if (savedWeekly) {
+      setWeeklyPlan(savedWeekly);
+      setWeekNumber(savedWeekly.weekNumber);
+    } else {
+      const generated = generateWeeklyMealPlan(activeProf, 1);
+      if (generated) {
+        fitnessRepo.saveWeeklyMealPlan(userScope, generated);
+      }
+      setWeeklyPlan(generated);
+      setWeekNumber(1);
+    }
+    setHydrated(true);
+  }, [userScope]);
+
+  const mealPlan = useMemo(
+    () => (weeklyPlan ? weeklyPlan.days[selectedDay] : null),
+    [weeklyPlan, selectedDay]
+  );
+
+  const targets = useMemo(() => calculateNutritionTargets(profile), [profile]);
+
+  const portionMultiplier = useMemo(() => {
+    if (!scalePortions || !mealPlan || mealPlan.totalCalories <= 0) return 1;
+    return Number((targets.targetCalories / mealPlan.totalCalories).toFixed(2));
+  }, [scalePortions, mealPlan, targets.targetCalories]);
+
+  const groceries = useMemo(() => {
+    if (!weeklyPlan) return [];
+    if (groceryScope === "week") return buildWeeklyGroceryList(weeklyPlan);
+    return mealPlan ? buildGroceryList(mealPlan) : [];
+  }, [weeklyPlan, mealPlan, groceryScope]);
+
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (reduced || !rootRef.current) return;
+
+      rootRef.current.querySelectorAll<HTMLElement>("[data-animate-num]").forEach((el) => {
+        const endVal = Number(el.dataset.animateNum || 0);
+        const proxy = { val: 0 };
+        gsap.to(proxy, {
+          val: endVal,
+          duration: 0.55,
+          ease: "power2.out",
+          onUpdate: () => {
+            el.textContent = String(Math.round(proxy.val));
+          },
+        });
+      });
+
+      rootRef.current.querySelectorAll(".scroll-reveal").forEach((el) => {
+        gsap.from(el, {
+          y: 16,
+          opacity: 0,
+          duration: 0.4,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            once: true,
+          },
+        });
+      });
+    },
+    { scope: rootRef, dependencies: [hydrated, targets.targetCalories] }
+  );
+
+  const handleSwitchWeek = (nextWeek: number) => {
+    const clamped = Math.max(1, nextWeek);
+    setWeekNumber(clamped);
+    const generated = generateWeeklyMealPlan(profile, clamped);
+    if (generated) {
+      fitnessRepo.saveWeeklyMealPlan(userScope, generated);
+    }
+    setWeeklyPlan(generated);
+  };
+
+  const handleRegeneratePlan = () => {
+    const generated = generateWeeklyMealPlan(profile, weekNumber);
+    if (generated) {
+      fitnessRepo.saveWeeklyMealPlan(userScope, generated);
+    }
+    setWeeklyPlan(generated);
+  };
+
+  const handleSwapMeal = (slot: MealOption["slot"], replacement: MealOption) => {
+    if (!weeklyPlan || !mealPlan) return;
+    const nextMeals = { ...mealPlan.meals, [slot]: replacement };
+    const all = Object.values(nextMeals);
+    const updatedDay: DailyMealPlan = {
+      ...mealPlan,
+      meals: nextMeals,
+      totalCalories: all.reduce((s, m) => s + m.nutrition.calories, 0),
+      totalProteinG: all.reduce((s, m) => s + m.nutrition.proteinG, 0),
+      totalCarbsG: all.reduce((s, m) => s + m.nutrition.carbsG, 0),
+      totalFatG: all.reduce((s, m) => s + m.nutrition.fatG, 0),
+    };
+    const updatedWeekly: WeeklyMealPlan = {
+      ...weeklyPlan,
+      days: { ...weeklyPlan.days, [selectedDay]: updatedDay },
+      updatedAt: new Date().toISOString(),
+    };
+    setWeeklyPlan(updatedWeekly);
+    fitnessRepo.saveWeeklyMealPlan(userScope, updatedWeekly);
+    setSwapSlot(null);
+  };
+
+  const handleLookupFood = async () => {
+    if (!foodQuery.trim()) return;
+    setCrossRefLoading(true);
+    try {
+      const res = await fetch(
+        `/api/nutrition?q=${encodeURIComponent(foodQuery.trim())}`
+      );
+      const data = (await res.json()) as CrossRefResponse;
+      setCrossRef(data);
+    } catch {
+      setCrossRef(null);
+    } finally {
+      setCrossRefLoading(false);
+    }
+  };
+
+  if (!hydrated) {
+    return (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-8 w-64 rounded bg-[var(--surface-alt)]" />
+        <div className="h-64 rounded-lg bg-[var(--surface-alt)]" />
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="space-y-10">
+      {/* Header */}
+      <section className="border-b border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-widest text-[var(--terracotta)]">
+            Nutrition & Cultural Filtering
+          </p>
+          <h1 className="font-display text-3xl font-semibold">
+            Diet & Macro Planner
+          </h1>
+          <p className="text-sm text-[var(--muted)]">
+            Strict{" "}
+            <strong className="text-[var(--ink)] capitalize">
+              {profile.dietType.replace("_", "-")}
+            </strong>{" "}
+            filtering
+            {profile.allergies.length > 0
+              ? ` · Excluding allergens: ${profile.allergies.join(", ")}`
+              : ""}
+            .
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleRegeneratePlan}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh Meals from Profile
+          </button>
+          {!hasSavedProfile && (
+            <Link
+              href="/"
+              className="rounded-md bg-[var(--terracotta)] text-white px-3 py-1.5 text-xs font-medium"
+            >
+              Complete Onboarding
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {/* Safety Guardrail Notice */}
+      {targets.deficitBlocked && (
+        <div className="rounded-lg border border-[var(--terracotta)] bg-[var(--surface-alt)] p-4 flex items-start gap-3 text-xs">
+          <AlertTriangle className="h-5 w-5 text-[var(--terracotta)] shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-semibold text-sm">
+              Safety Guardrail Active — Calorie Deficit Disabled
+            </p>
+            <p>{targets.professionalAdviceNotice}</p>
+            <p className="text-[var(--muted)] font-mono">
+              Trigger(s): {targets.safetyReasons.join(" · ")}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Mifflin-St Jeor Targets */}
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-2xl font-semibold">
+            Daily Energy & Macro Targets
+          </h2>
+          <span className="text-xs font-mono text-[var(--muted)]">
+            BMI: {targets.bmi} kg/m² · BMR: {targets.bmr} kcal · TDEE:{" "}
+            {targets.tdee} kcal
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+            <p className="text-xs text-[var(--muted)]">Target Calories</p>
+            <p className="font-mono text-2xl font-semibold mt-1 text-[var(--terracotta)]">
+              <span data-animate-num={targets.targetCalories}>
+                {targets.targetCalories}
+              </span>{" "}
+              <span className="text-xs font-normal text-[var(--muted)]">
+                kcal
+              </span>
+            </p>
+          </div>
+          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+            <p className="text-xs text-[var(--muted)]">Protein</p>
+            <p className="font-mono text-2xl font-semibold mt-1">
+              <span data-animate-num={targets.proteinG}>
+                {targets.proteinG}
+              </span>{" "}
+              <span className="text-xs font-normal text-[var(--muted)]">g</span>
+            </p>
+          </div>
+          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+            <p className="text-xs text-[var(--muted)]">Carbohydrates</p>
+            <p className="font-mono text-2xl font-semibold mt-1">
+              <span data-animate-num={targets.carbsG}>{targets.carbsG}</span>{" "}
+              <span className="text-xs font-normal text-[var(--muted)]">g</span>
+            </p>
+          </div>
+          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+            <p className="text-xs text-[var(--muted)]">Fats</p>
+            <p className="font-mono text-2xl font-semibold mt-1">
+              <span data-animate-num={targets.fatG}>{targets.fatG}</span>{" "}
+              <span className="text-xs font-normal text-[var(--muted)]">g</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="text-[11px] text-[var(--muted)] flex flex-wrap gap-x-4 gap-y-1 pt-1">
+          {targets.sources.map((s) => (
+            <span key={s.label}>
+              <strong>{s.label}:</strong> {s.citation}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* Weekly Diet Rotation & Daily Meal Plan */}
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-2xl font-semibold flex items-center gap-2">
+              <Utensils className="h-5 w-5 text-[var(--olive)]" />
+              Weekly Meal Rotation (Week {weekNumber})
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-md border border-[var(--border)] overflow-hidden text-xs">
+                <button
+                  type="button"
+                  onClick={() => setDietViewMode("day")}
+                  className={`px-2.5 py-1 font-medium cursor-pointer ${
+                    dietViewMode === "day"
+                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      : "bg-[var(--surface)]"
+                  }`}
+                >
+                  Day View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDietViewMode("week")}
+                  className={`px-2.5 py-1 font-medium cursor-pointer ${
+                    dietViewMode === "week"
+                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      : "bg-[var(--surface)]"
+                  }`}
+                >
+                  7-Day Overview
+                </button>
+              </div>
+              <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={scalePortions}
+                  onChange={(e) => setScalePortions(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[var(--terracotta)]"
+                />
+                <span>Scale ({portionMultiplier}×)</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Week Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs text-[var(--muted)] mr-1">
+                Weekly Menu:
+              </span>
+              {[1, 2, 3, 4].map((wk) => (
+                <button
+                  key={wk}
+                  type="button"
+                  onClick={() => handleSwitchWeek(wk)}
+                  className={`rounded border px-2.5 py-1 font-mono text-xs cursor-pointer ${
+                    weekNumber === wk
+                      ? "border-[var(--terracotta)] bg-[var(--ink)] text-[var(--bg)]"
+                      : "border-[var(--border)] bg-[var(--bg)]"
+                  }`}
+                >
+                  Week {wk}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => handleSwitchWeek(weekNumber + 1)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-medium hover:border-[var(--terracotta)] cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5 text-[var(--terracotta)]" />
+              Next Week Diet
+            </button>
+          </div>
+
+          {/* Day Selector Pills */}
+          {dietViewMode === "day" && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {DAYS.map((d) => (
+                  <button
+                    key={d.value}
+                    type="button"
+                    onClick={() => setSelectedDay(d.value)}
+                    className={`rounded-md border px-3 py-1.5 font-mono text-xs font-medium cursor-pointer ${
+                      selectedDay === d.value
+                        ? "border-[var(--terracotta)] bg-[var(--terracotta)] text-white"
+                        : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--ink)]"
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+              {mealPlan && (
+                <span className="font-mono text-xs text-[var(--muted)]">
+                  Day Total:{" "}
+                  {Math.round(mealPlan.totalCalories * portionMultiplier)} kcal
+                  · P {Math.round(mealPlan.totalProteinG * portionMultiplier)}g ·
+                  C {Math.round(mealPlan.totalCarbsG * portionMultiplier)}g · F{" "}
+                  {Math.round(mealPlan.totalFatG * portionMultiplier)}g
+                </span>
+              )}
+            </div>
+          )}
+
+          {!weeklyPlan || !mealPlan ? (
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+              No meal combination matched all of your strict diet, allergy, and
+              disliked-food filters simultaneously. Try relaxing disliked foods
+              in your profile.
+            </div>
+          ) : dietViewMode === "week" ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {DAYS.map((d) => {
+                const dayPlan = weeklyPlan.days[d.value];
+                return (
+                  <div
+                    key={d.value}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2"
+                  >
+                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
+                      <span className="font-mono text-xs uppercase font-semibold text-[var(--terracotta)]">
+                        {d.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedDay(d.value);
+                          setDietViewMode("day");
+                        }}
+                        className="text-[11px] underline text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                      >
+                        Edit / Swap
+                      </button>
+                    </div>
+                    {(["breakfast", "lunch", "snack", "dinner"] as const).map(
+                      (slot) => (
+                        <div key={slot} className="text-xs">
+                          <span className="font-mono uppercase text-[10px] text-[var(--muted)] mr-1.5">
+                            {slot}:
+                          </span>
+                          <span className="font-medium">
+                            {dayPlan.meals[slot].name}
+                          </span>
+                        </div>
+                      )
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(["breakfast", "lunch", "snack", "dinner"] as const).map(
+                (slot) => {
+                  const meal = mealPlan.meals[slot];
+                  return (
+                    <div
+                      key={slot}
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--terracotta)]">
+                            {slot} · {meal.cuisine.replace(/_/g, " ")} ·{" "}
+                            {meal.budget}
+                          </span>
+                          <h3 className="font-display text-lg font-semibold">
+                            {meal.name}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSwapSlot(slot)}
+                          className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
+                        >
+                          <Repeat className="h-3.5 w-3.5" />
+                          Swap Meal
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap gap-3 font-mono text-xs bg-[var(--bg)] rounded px-3 py-2 border border-[var(--border)]">
+                        <span>
+                          {Math.round(
+                            meal.nutrition.calories * portionMultiplier
+                          )}{" "}
+                          kcal
+                        </span>
+                        <span>
+                          P:{" "}
+                          {Math.round(
+                            meal.nutrition.proteinG * portionMultiplier
+                          )}
+                          g
+                        </span>
+                        <span>
+                          C:{" "}
+                          {Math.round(
+                            meal.nutrition.carbsG * portionMultiplier
+                          )}
+                          g
+                        </span>
+                        <span>
+                          F:{" "}
+                          {Math.round(meal.nutrition.fatG * portionMultiplier)}g
+                        </span>
+                        <span className="text-[var(--muted)] ml-auto">
+                          Source: {meal.nutrition.source}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-[var(--muted)]">
+                        Ingredients: {meal.ingredients.join(", ")}
+                      </p>
+                    </div>
+                  );
+                }
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Grocery List */}
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 h-fit">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <h2 className="font-display text-xl font-semibold flex items-center gap-2">
+              <ShoppingBasket className="h-4 w-4 text-[var(--terracotta)]" />
+              Grocery List
+            </h2>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded border border-[var(--border)] overflow-hidden text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => setGroceryScope("day")}
+                  className={`px-2 py-0.5 cursor-pointer ${
+                    groceryScope === "day"
+                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      : "bg-[var(--bg)]"
+                  }`}
+                >
+                  Day
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGroceryScope("week")}
+                  className={`px-2 py-0.5 cursor-pointer ${
+                    groceryScope === "week"
+                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      : "bg-[var(--bg)]"
+                  }`}
+                >
+                  Week
+                </button>
+              </div>
+              <span className="font-mono text-xs text-[var(--muted)]">
+                {groceries.length} items
+              </span>
+            </div>
+          </div>
+
+          {groceries.length === 0 ? (
+            <p className="text-xs text-[var(--muted)]">
+              Generate a meal plan to build your grocery list.
+            </p>
+          ) : (
+            <ul className="space-y-1.5 max-h-[420px] overflow-y-auto">
+              {groceries.map((item) => {
+                const checked = checkedGroceries.includes(item);
+                return (
+                  <li key={item}>
+                    <button
+                      type="button"
+                      aria-pressed={checked}
+                      onClick={() =>
+                        setCheckedGroceries((prev) =>
+                          prev.includes(item)
+                            ? prev.filter((x) => x !== item)
+                            : [...prev, item]
+                        )
+                      }
+                      className="w-full flex items-center gap-2 text-left text-xs py-1 hover:text-[var(--terracotta)] cursor-pointer"
+                    >
+                      {checked ? (
+                        <CheckSquare className="h-4 w-4 text-[var(--olive)] shrink-0" />
+                      ) : (
+                        <Square className="h-4 w-4 text-[var(--muted)] shrink-0" />
+                      )}
+                      <span
+                        className={
+                          checked
+                            ? "line-through text-[var(--muted)]"
+                            : "text-[var(--ink)]"
+                        }
+                      >
+                        {item}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {/* Nutrition Data Cross-Referencing */}
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 className="font-display text-xl font-semibold flex items-center gap-2">
+            <Database className="h-4 w-4 text-[var(--olive)]" />
+            Nutrition Data Cross-Referencer
+          </h2>
+          <p className="text-xs text-[var(--muted)] mt-0.5">
+            Compare per-100g figures across USDA FoodData Central, Open Food
+            Facts, and IFCT 2017 (ICMR-NIN) for Indian foods.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 max-w-lg">
+          <input
+            type="text"
+            value={foodQuery}
+            onChange={(e) => setFoodQuery(e.target.value)}
+            placeholder="Search food (e.g. paneer, moong dal, oats)..."
+            className="flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs"
+          />
+          <button
+            type="button"
+            onClick={handleLookupFood}
+            disabled={crossRefLoading}
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--ink)] text-[var(--bg)] px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
+          >
+            <Search className="h-3.5 w-3.5" />
+            {crossRefLoading ? "Checking..." : "Cross-Reference"}
+          </button>
+        </div>
+
+        {crossRef && (
+          <div className="space-y-3">
+            <div
+              className={`rounded-md border px-3.5 py-2 text-xs ${
+                crossRef.flag === "conflicting"
+                  ? "border-[var(--terracotta)] bg-[var(--surface-alt)]"
+                  : crossRef.flag === "missing"
+                  ? "border-[var(--border)] bg-[var(--surface-alt)]"
+                  : "border-[var(--olive)] bg-[var(--bg)]"
+              }`}
+            >
+              <strong className="uppercase font-mono">{crossRef.flag}:</strong>{" "}
+              {crossRef.flagReason}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {crossRef.results.map((r) => (
+                <div
+                  key={r.source}
+                  className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs space-y-1.5"
+                >
+                  <div className="font-mono font-semibold">{r.source}</div>
+                  {r.status === "missing" ? (
+                    <p className="text-[var(--muted)]">
+                      No matching entry returned.
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-[var(--muted)] truncate">
+                        {r.matchedName}
+                      </p>
+                      <p className="font-mono">
+                        {r.caloriesPer100g ?? "—"} kcal · P{" "}
+                        {r.proteinPer100g ?? "—"}g · C {r.carbsPer100g ?? "—"}g
+                        · F {r.fatPer100g ?? "—"}g
+                      </p>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Meal Swap Modal */}
+      {swapSlot && mealPlan && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-semibold capitalize">
+                Swap {swapSlot}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSwapSlot(null)}
+                className="text-xs text-[var(--muted)] underline cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="space-y-2 max-h-72 overflow-y-auto">
+              {getFilteredMealsForSlot(swapSlot, profile).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleSwapMeal(swapSlot, opt)}
+                  className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-left hover:border-[var(--terracotta)] cursor-pointer space-y-1"
+                >
+                  <div className="text-sm font-medium">{opt.name}</div>
+                  <div className="text-[11px] font-mono text-[var(--muted)]">
+                    {opt.nutrition.calories} kcal · P {opt.nutrition.proteinG}g ·{" "}
+                    {opt.cuisine.replace(/_/g, " ")}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
