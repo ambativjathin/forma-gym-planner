@@ -175,6 +175,19 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
                 if (active) setCloudSyncStatus("local");
               });
           } else {
+            // Neither cloud nor google scope has a profile yet — transfer guest data if present
+            const guestProfile = fitnessRepo.getProfile("guest");
+            if (guestProfile?.onboardingCompleted) {
+              const guestBundle = fitnessRepo.exportBundle("guest");
+              fitnessRepo.importBundle(scope, guestBundle);
+              window.dispatchEvent(new Event("forma-profile-updated"));
+              window.dispatchEvent(new Event("forma-cloud-synced"));
+              fetch("/api/sync", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(fitnessRepo.exportBundle(scope)),
+              }).catch(() => {});
+            }
             setCloudSyncStatus("synced");
           }
         })

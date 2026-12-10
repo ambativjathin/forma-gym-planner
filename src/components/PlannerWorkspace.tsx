@@ -498,6 +498,7 @@ export function PlannerWorkspace() {
             return (
               <div
                 key={d.value}
+                data-drop-day={d.value}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
@@ -528,6 +529,24 @@ export function PlannerWorkspace() {
                         key={item.id}
                         draggable
                         onDragStart={() => setDraggedId(item.id)}
+                        onTouchStart={() => setDraggedId(item.id)}
+                        onTouchEnd={(e) => {
+                          const touch = e.changedTouches[0];
+                          if (touch && draggedId) {
+                            const target = document.elementFromPoint(
+                              touch.clientX,
+                              touch.clientY
+                            );
+                            const dayCol = target?.closest("[data-drop-day]");
+                            const dropDay = dayCol?.getAttribute(
+                              "data-drop-day"
+                            ) as DayOfWeek | null;
+                            if (dropDay && dropDay !== item.day) {
+                              moveEntryToDay(draggedId, dropDay, true);
+                            }
+                          }
+                          setDraggedId(null);
+                        }}
                         className={`rounded-md border p-2.5 text-xs space-y-2 cursor-grab active:cursor-grabbing ${
                           item.completed
                             ? "border-[var(--olive)] bg-[var(--surface-alt)] opacity-85"

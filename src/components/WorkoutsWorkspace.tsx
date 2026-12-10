@@ -171,9 +171,14 @@ export function WorkoutsWorkspace() {
 
   useEffect(() => {
     const savedProfile = fitnessRepo.getProfile(userScope);
-    const activeProf = savedProfile ?? FALLBACK_PROFILE;
+    if (!savedProfile?.onboardingCompleted) {
+      setHasSavedProfile(false);
+      setHydrated(true);
+      return;
+    }
+    const activeProf = savedProfile;
     setProfile(activeProf);
-    setHasSavedProfile(Boolean(savedProfile?.onboardingCompleted));
+    setHasSavedProfile(true);
     setTrainingDays(activeProf.trainingDaysPerWeek);
 
     const rec = recommendSplits({
@@ -576,6 +581,27 @@ export function WorkoutsWorkspace() {
       <div className="space-y-4 animate-pulse">
         <div className="h-8 w-72 rounded bg-[var(--surface-alt)]" />
         <div className="h-64 rounded-lg bg-[var(--surface-alt)]" />
+      </div>
+    );
+  }
+
+  if (!hasSavedProfile) {
+    return (
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-4 max-w-xl mx-auto my-8">
+        <h1 className="font-display text-2xl font-semibold">
+          Complete your profile first
+        </h1>
+        <p className="text-sm text-[var(--muted)]">
+          Forma never guesses your age, height, weight, injuries, or equipment.
+          Enter your details in the 4-step builder to generate your split and
+          workouts.
+        </p>
+        <Link
+          href="/#plan-builder"
+          className="inline-flex items-center rounded-md bg-[var(--terracotta)] hover:bg-[var(--terracotta-hover)] text-white px-5 py-2.5 text-sm font-semibold transition-colors"
+        >
+          Build my plan
+        </Link>
       </div>
     );
   }

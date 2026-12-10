@@ -120,9 +120,14 @@ export function DietWorkspace() {
 
   useEffect(() => {
     const savedProfile = fitnessRepo.getProfile(userScope);
-    const activeProf = savedProfile ?? FALLBACK_PROFILE;
+    if (!savedProfile?.onboardingCompleted) {
+      setHasSavedProfile(false);
+      setHydrated(true);
+      return;
+    }
+    const activeProf = savedProfile;
     setProfile(activeProf);
-    setHasSavedProfile(Boolean(savedProfile?.onboardingCompleted));
+    setHasSavedProfile(true);
 
     const savedWeekly = fitnessRepo.getWeeklyMealPlan(userScope);
     if (savedWeekly) {
@@ -256,6 +261,27 @@ export function DietWorkspace() {
       <div className="space-y-4 animate-pulse">
         <div className="h-8 w-64 rounded bg-[var(--surface-alt)]" />
         <div className="h-64 rounded-lg bg-[var(--surface-alt)]" />
+      </div>
+    );
+  }
+
+  if (!hasSavedProfile) {
+    return (
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-4 max-w-xl mx-auto my-8">
+        <h1 className="font-display text-2xl font-semibold">
+          Enter your details to calculate nutrition targets
+        </h1>
+        <p className="text-sm text-[var(--muted)]">
+          Forma never estimates calories or meals from default age, height, or
+          weight. Complete your profile to see safe calorie targets, recipes,
+          and diet-filtered meals.
+        </p>
+        <Link
+          href="/#plan-builder"
+          className="inline-flex items-center rounded-md bg-[var(--terracotta)] hover:bg-[var(--terracotta-hover)] text-white px-5 py-2.5 text-sm font-semibold transition-colors"
+        >
+          Build my plan
+        </Link>
       </div>
     );
   }
