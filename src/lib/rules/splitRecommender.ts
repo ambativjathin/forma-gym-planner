@@ -133,12 +133,11 @@ export function recommendSplits(
     summaryReason =
       "At 5 days/week, Upper/Lower + Push/Pull/Legs hits every muscle ~2x/week while giving extra room for your priority muscles.";
   } else {
+    recommendedSplitId = "ppl_twice";
     if (input.experience === "beginner") {
-      recommendedSplitId = "upper_lower";
       summaryReason =
-        "6-day Push/Pull/Legs (2x) is reserved for Intermediate or Advanced lifters. Since your experience is set to Beginner, Upper/Lower (4 days) is recommended for recovery—switch Experience to Intermediate or Advanced to unlock 6-day PPL.";
+        "At 6 days/week, Push/Pull/Legs twice/week fits a 6-day schedule. Note: 6-day PPL is demanding for Beginners—consider Upper/Lower (4 days) if recovery feels taxed.";
     } else {
-      recommendedSplitId = "ppl_twice";
       summaryReason =
         "At 6 days/week for intermediate/advanced lifters, Push/Pull/Legs twice/week delivers high weekly volume with focused sessions.";
     }

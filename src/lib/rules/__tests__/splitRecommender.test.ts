@@ -67,7 +67,7 @@ describe("recommendSplits", () => {
     expect(res.recommendedSplitId).toBe("upper_lower_ppl");
   });
 
-  it("recommends PPL twice for 6-day intermediate/advanced, but not for beginners", () => {
+  it("recommends PPL twice for 6 days and flags beginner recovery caution", () => {
     const adv = recommendSplits({
       trainingDaysPerWeek: 6,
       experience: "advanced",
@@ -84,7 +84,8 @@ describe("recommendSplits", () => {
       minutesPerSession: 60,
       priorityMuscles: [],
     });
-    expect(beg.recommendedSplitId).not.toBe("ppl_twice");
+    expect(beg.recommendedSplitId).toBe("ppl_twice");
+    expect(beg.summaryReason).toContain("Beginner");
     expect(beg.comparisons.find((c) => c.id === "ppl_twice")?.suitable).toBe(
       false
     );
