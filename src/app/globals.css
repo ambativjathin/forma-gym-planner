@@ -21,11 +21,11 @@
   --accent-ink: #141414;
 
   /* Dock glass variables */
-  --dock-bg: rgba(255, 253, 247, 0.58);
-  --dock-bg-scrolled: rgba(255, 253, 247, 0.84);
+  --dock-bg: rgba(255, 253, 247, 0.14);
+  --dock-bg-scrolled: rgba(255, 253, 247, 0.42);
   --dock-ink: #141414;
-  --dock-border: #141414;
-  --dock-tooltip-bg: #FFFDF7;
+  --dock-border: rgba(20, 20, 20, 0.16);
+  --dock-tooltip-bg: rgba(255, 253, 247, 0.92);
 }
 
 .dark {
@@ -47,11 +47,11 @@
   --dusty-blue: #7C9CBF;
   --accent-ink: #141414;
 
-  --dock-bg: rgba(34, 34, 31, 0.58);
-  --dock-bg-scrolled: rgba(23, 23, 21, 0.86);
+  --dock-bg: rgba(34, 34, 31, 0.16);
+  --dock-bg-scrolled: rgba(23, 23, 21, 0.48);
   --dock-ink: #F4EFE4;
-  --dock-border: #F4EFE4;
-  --dock-tooltip-bg: #22221F;
+  --dock-border: rgba(244, 239, 228, 0.24);
+  --dock-tooltip-bg: rgba(34, 34, 31, 0.92);
 }
 
 @theme inline {
@@ -149,32 +149,32 @@ h1, h2, h3, .font-display {
   }
 }
 
-/* Prism Wrap Glass ONLY on the dock, paired with Neo-Brutalist 3px border & hard shadow */
+/* Clear Prism Glass ONLY on the dock — rest of app stays Neo-Brutalist */
 .forma-glass-dock {
   position: relative;
   background-color: var(--dock-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-  border: 3px solid var(--dock-border);
-  border-radius: 6px;
+  -webkit-backdrop-filter: blur(4px) saturate(135%);
+  backdrop-filter: blur(4px) saturate(135%);
+  border: 1px solid var(--dock-border);
+  border-radius: 20px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -2px 0 rgba(20, 20, 20, 0.22),
-    5px 5px 0 var(--shadow-color);
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(20, 20, 20, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.18);
 }
 
-/* Crisp prismatic wrap band inside the dock rim (muted palette, no neon/glow) */
+/* Prismatic wrap band inside the glass dock rim */
 .forma-prism-wrap {
   position: absolute;
   inset: 0;
-  border-radius: 3px;
+  border-radius: 20px;
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(217, 102, 63, 0.24) 0%,
-    rgba(227, 178, 60, 0.22) 33%,
-    rgba(138, 154, 91, 0.22) 66%,
-    rgba(124, 156, 191, 0.26) 100%
+    rgba(217, 102, 63, 0.32) 0%,
+    rgba(227, 178, 60, 0.28) 33%,
+    rgba(138, 154, 91, 0.28) 66%,
+    rgba(124, 156, 191, 0.34) 100%
   );
   mask:
     linear-gradient(#fff 0 0) content-box,
@@ -184,7 +184,7 @@ h1, h2, h3, .font-display {
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
   -webkit-mask-composite: xor;
-  padding: 3px;
+  padding: 1.5px;
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

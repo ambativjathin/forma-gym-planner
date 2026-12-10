@@ -113,10 +113,10 @@ function DockItem({
       style={{
         width: size,
         height: size,
-        boxShadow: "3px 3px 0 var(--shadow-color)",
+        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.16)",
       }}
-      whileHover={reducedMotion ? undefined : { y: -3 }}
-      whileTap={reducedMotion ? undefined : { x: 2, y: 2 }}
+      whileHover={reducedMotion ? undefined : { y: -2 }}
+      whileTap={reducedMotion ? undefined : { scale: 0.94 }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}
       onFocus={() => isHovered.set(1)}
@@ -128,10 +128,10 @@ function DockItem({
           onClick?.();
         }
       }}
-      className={`relative inline-flex items-center justify-center rounded-[4px] border-[3px] border-[var(--border)] cursor-pointer transition-colors ${
+      className={`relative inline-flex items-center justify-center rounded-full border cursor-pointer transition-colors ${
         active
-          ? "bg-[var(--terracotta)] text-[#141414]"
-          : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--mustard)] hover:text-[#141414]"
+          ? "bg-[var(--terracotta)] border-[var(--terracotta)] text-[#141414]"
+          : "bg-[var(--surface)]/55 border-[var(--dock-border)] text-[var(--dock-ink)] hover:bg-[var(--surface)]/85"
       } ${className}`}
       tabIndex={0}
       role="button"
@@ -200,9 +200,9 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
           animate={{ opacity: 1, y: -10 }}
           exit={{ opacity: 0, y: 0 }}
           transition={{ duration: 0.14 }}
-          className={`${className} absolute -top-10 left-1/2 w-fit whitespace-pre rounded-[4px] border-[3px] border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-mono font-bold uppercase text-[var(--ink)] pointer-events-none`}
+          className={`${className} absolute -top-10 left-1/2 w-fit whitespace-pre rounded-lg border border-[var(--dock-border)] bg-[var(--dock-tooltip-bg)] px-2.5 py-1 text-xs font-medium text-[var(--dock-ink)] backdrop-blur-md pointer-events-none`}
           role="tooltip"
-          style={{ x: "-50%", boxShadow: "3px 3px 0 var(--shadow-color)" }}
+          style={{ x: "-50%", boxShadow: "0 6px 16px rgba(0, 0, 0, 0.18)" }}
         >
           {children}
         </motion.div>
