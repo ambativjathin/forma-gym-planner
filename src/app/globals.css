@@ -3,30 +3,55 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #F5F2EC;
-  --surface: #FAF8F4;
-  --surface-alt: #EFEAE0;
-  --ink: #1F1F1D;
-  --muted: #5E5C56;
-  --border: #D8D2C6;
-  --terracotta: #B5563A;
-  --terracotta-hover: #9E482E;
-  --olive: #5F6B4E;
-  --olive-hover: #4E5840;
+  --bg: #F4EFE4;
+  --surface: #FFFDF7;
+  --surface-alt: #EAE3D3;
+  --ink: #141414;
+  --muted: #4A4842;
+  --border: #141414;
+  --shadow-color: #141414;
+
+  /* Flat muted Neo-Brutalist accents (always paired with dark text #141414) */
+  --terracotta: #D9663F;
+  --terracotta-hover: #C65732;
+  --mustard: #E3B23C;
+  --olive: #8A9A5B;
+  --olive-hover: #79894C;
+  --dusty-blue: #7C9CBF;
+  --accent-ink: #141414;
+
+  /* Dock glass variables */
+  --dock-bg: rgba(255, 253, 247, 0.58);
+  --dock-bg-scrolled: rgba(255, 253, 247, 0.84);
+  --dock-ink: #141414;
+  --dock-border: #141414;
+  --dock-tooltip-bg: #FFFDF7;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #161614;
-  --surface: #1F1F1D;
-  --surface-alt: #282724;
-  --ink: #F5F2EC;
-  --muted: #A9A398;
-  --border: #36342F;
-  --terracotta: #C96B4F;
-  --terracotta-hover: #D87A5E;
-  --olive: #7B8A66;
-  --olive-hover: #8C9B76;
+  --bg: #171715;
+  --surface: #22221F;
+  --surface-alt: #2D2D29;
+  --ink: #F4EFE4;
+  --muted: #B8B2A6;
+  --border: #F4EFE4;
+  --shadow-color: #F4EFE4;
+
+  /* Flat muted accents stay identical; text on accent fills stays #141414 */
+  --terracotta: #D9663F;
+  --terracotta-hover: #E07550;
+  --mustard: #E3B23C;
+  --olive: #8A9A5B;
+  --olive-hover: #99A96A;
+  --dusty-blue: #7C9CBF;
+  --accent-ink: #141414;
+
+  --dock-bg: rgba(34, 34, 31, 0.58);
+  --dock-bg-scrolled: rgba(23, 23, 21, 0.86);
+  --dock-ink: #F4EFE4;
+  --dock-border: #F4EFE4;
+  --dock-tooltip-bg: #22221F;
 }
 
 @theme inline {
@@ -40,7 +65,10 @@
   --color-terracotta-hover: var(--terracotta-hover);
   --color-olive: var(--olive);
   --color-olive-hover: var(--olive-hover);
-  --font-display: var(--font-fraunces);
+  --color-mustard: var(--mustard);
+  --color-dusty-blue: var(--dusty-blue);
+  --font-display: var(--font-space);
+  --font-archivo: var(--font-archivo);
   --font-sans: var(--font-jakarta);
   --font-mono: var(--font-jetbrains);
 }
@@ -63,7 +91,52 @@ body {
 }
 
 h1, h2, h3, .font-display {
-  font-family: var(--font-fraunces), Georgia, serif;
+  font-family: var(--font-space), var(--font-archivo), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* Neo-Brutalist Surface & Interactive Primitives */
+@layer components {
+  .nb-card {
+    background-color: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 5px 5px 0 var(--shadow-color);
+  }
+}
+
+.nb-btn {
+  border: 3px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 var(--shadow-color);
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--shadow-color);
+}
+
+.nb-btn:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 2px;
+}
+
+.nb-input {
+  border: 3px solid var(--border);
+  border-radius: 4px;
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+.nb-input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 var(--terracotta);
 }
 
 @media print {
@@ -76,46 +149,58 @@ h1, h2, h3, .font-display {
   }
 }
 
-/* 2D-rendered 3D Liquid Glass styling exclusively for the floating navigation dock (no CSS backdrop-filter blur) */
-:root {
-  --dock-bg: rgba(245, 242, 236, 0.12);
-  --dock-bg-scrolled: rgba(245, 242, 236, 0.24);
-  --dock-ink: #1F1F1D;
-  --dock-border: rgba(31, 31, 29, 0.18);
-  --dock-tooltip-bg: #FAF8F4;
-}
-
-.dark {
-  --dock-bg: rgba(31, 31, 29, 0.10);
-  --dock-bg-scrolled: rgba(22, 22, 20, 0.28);
-  --dock-ink: #F5F2EC;
-  --dock-border: rgba(245, 242, 236, 0.22);
-  --dock-tooltip-bg: #1F1F1D;
-}
-
+/* Prism Wrap Glass ONLY on the dock, paired with Neo-Brutalist 3px border & hard shadow */
 .forma-glass-dock {
   position: relative;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    var(--dock-bg) 55%,
-    var(--dock-bg-scrolled) 100%
-  );
-  border: 1px solid var(--dock-border);
+  background-color: var(--dock-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 3px solid var(--dock-border);
+  border-radius: 6px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1.5px 3px rgba(0, 0, 0, 0.18),
-    0 12px 28px rgba(0, 0, 0, 0.24);
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(20, 20, 20, 0.22),
+    5px 5px 0 var(--shadow-color);
+}
+
+/* Crisp prismatic wrap band inside the dock rim (muted palette, no neon/glow) */
+.forma-prism-wrap {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(217, 102, 63, 0.24) 0%,
+    rgba(227, 178, 60, 0.22) 33%,
+    rgba(138, 154, 91, 0.22) 66%,
+    rgba(124, 156, 191, 0.26) 100%
+  );
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 3px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .forma-glass-dock {
+    background-color: var(--surface);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .forma-glass-dock {
-    background: var(--surface);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--surface);
   }
 }
 
 .forma-dock-wrap {
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
-

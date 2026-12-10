@@ -100,24 +100,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
-      <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]">
+      <header className="no-print sticky top-0 z-40 border-b-[3px] border-[var(--border)] bg-[var(--bg)]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-[var(--ink)] hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2.5 text-[var(--ink)] hover:opacity-85 transition-opacity"
           >
-            <FormaLogo className="h-8 w-8 shrink-0" />
-            <span className="font-display text-lg font-semibold tracking-tight">
+            <FormaLogo className="h-9 w-9 shrink-0" />
+            <span className="font-display text-xl font-bold tracking-tight">
               Forma
             </span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-alt)] transition-colors cursor-pointer"
+              className="nb-btn inline-flex h-9 w-9 items-center justify-center bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
             >
               {theme === "light" ? (
                 <Moon className="h-4 w-4" />
@@ -127,15 +127,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
 
             {isGoogleSignedIn ? (
-              <div className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
-                <span className="text-xs font-medium truncate max-w-[96px] sm:max-w-[140px]">
+              <div className="nb-btn flex items-center gap-2 bg-[var(--mustard)] text-[#141414] px-2.5 py-1.5">
+                <span className="text-xs font-bold truncate max-w-[96px] sm:max-w-[140px]">
                   {displayName}
                 </span>
                 <button
                   type="button"
                   onClick={signOutUser}
                   aria-label="Sign out"
-                  className="text-[var(--muted)] hover:text-[var(--terracotta)] transition-colors cursor-pointer"
+                  className="hover:opacity-70 transition-opacity cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={signInWithGoogle}
-                className="inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+                className="nb-btn inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap bg-[var(--surface)] px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[var(--ink)] cursor-pointer"
               >
                 <GoogleLogo className="h-3.5 w-3.5 shrink-0" />
                 <span>Sign in with Google</span>
@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
+              className="nb-btn md:hidden inline-flex h-9 w-9 items-center justify-center bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" />
@@ -216,7 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="no-print border-t border-[var(--border)] bg-[var(--surface)] pb-32">
+      <footer className="no-print border-t-[3px] border-[var(--border)] bg-[var(--surface)] pb-32">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--muted)]">
           <div className="flex items-start sm:items-center gap-2">
             <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--terracotta)] mt-0.5 sm:mt-0" />

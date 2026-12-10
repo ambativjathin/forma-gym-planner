@@ -360,13 +360,13 @@ export function PlannerWorkspace() {
   return (
     <div ref={rootRef} className="space-y-10">
       {/* Header */}
-      <section className="border-b border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <section className="border-b-[3px] border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-xs font-mono uppercase tracking-widest text-[var(--olive)]">
-            Weekly Execution & Tracking
-          </p>
-          <h1 className="font-display text-3xl font-semibold">
-            Weekly Planner & Progress
+          <span className="inline-block px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--dusty-blue)] text-[#141414] rounded-[2px]">
+            Weekly Execution &amp; Tracking
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            Weekly Planner &amp; Progress
           </h1>
           <p className="text-sm text-[var(--muted)]">
             Drag and drop workouts, meals, and rest days. Reschedule missed
@@ -374,11 +374,11 @@ export function PlannerWorkspace() {
           </p>
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={handleSyncFromSchedule}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Sync Schedule
@@ -386,7 +386,7 @@ export function PlannerWorkspace() {
           <button
             type="button"
             onClick={handleRepeatWeekly}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
           >
             <Repeat className="h-3.5 w-3.5" />
             Repeat Weekly
@@ -394,15 +394,15 @@ export function PlannerWorkspace() {
           <button
             type="button"
             onClick={handleExportIcs}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:border-[var(--terracotta)] cursor-pointer"
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--mustard)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer"
           >
-            <Download className="h-3.5 w-3.5 text-[var(--terracotta)]" />
+            <Download className="h-3.5 w-3.5" />
             Export .ics
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--ink)] text-[var(--bg)] px-3 py-1.5 text-xs font-medium hover:opacity-90 cursor-pointer"
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" />
             Print / PDF
@@ -430,18 +430,18 @@ export function PlannerWorkspace() {
             <button
               type="button"
               onClick={() => setWeekOffset((w) => w - 1)}
-              className="whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs cursor-pointer"
+              className="nb-btn whitespace-nowrap bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
             >
               Prev Week
             </button>
-            <span className="whitespace-nowrap inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)]">
+            <span className="whitespace-nowrap inline-flex items-center gap-1.5 font-mono text-xs font-bold px-3 py-1.5 rounded-[4px] border-[3px] border-[var(--border)] bg-[var(--surface)]">
               <Calendar className="h-3.5 w-3.5 text-[var(--terracotta)] shrink-0" />
               Week of {weekStartIso}
             </span>
             <button
               type="button"
               onClick={() => setWeekOffset((w) => w + 1)}
-              className="whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs cursor-pointer"
+              className="nb-btn whitespace-nowrap bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
             >
               Next Week
             </button>
@@ -452,7 +452,7 @@ export function PlannerWorkspace() {
               aria-label="Target day"
               value={newDay}
               onChange={(e) => setNewDay(e.target.value as DayOfWeek)}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs"
+              className="nb-input px-2.5 py-1.5 text-xs font-medium"
             >
               {DAYS.map((d) => (
                 <option key={d.value} value={d.value}>
@@ -466,7 +466,7 @@ export function PlannerWorkspace() {
               onChange={(e) =>
                 setNewKind(e.target.value as "workout" | "meal" | "rest")
               }
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs"
+              className="nb-input px-2.5 py-1.5 text-xs font-medium"
             >
               <option value="workout">Workout</option>
               <option value="meal">Meal</option>
@@ -477,12 +477,12 @@ export function PlannerWorkspace() {
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Title (optional)..."
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs w-44"
+              className="nb-input px-3 py-1.5 text-xs w-44"
             />
             <button
               type="button"
               onClick={handleAddEntry}
-              className="inline-flex items-center gap-1 rounded-md bg-[var(--terracotta)] text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+              className="nb-btn inline-flex items-center gap-1 bg-[var(--olive)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Add
@@ -506,19 +506,19 @@ export function PlannerWorkspace() {
                     setDraggedId(null);
                   }
                 }}
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 min-h-[180px] flex flex-col gap-2"
+                className="nb-card p-3 min-h-[190px] flex flex-col gap-2.5"
               >
-                <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
-                  <span className="text-xs font-mono uppercase font-semibold">
+                <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-1.5">
+                  <span className="text-xs font-mono uppercase font-bold">
                     {d.label.slice(0, 3)}
                   </span>
-                  <span className="text-[10px] font-mono text-[var(--muted)]">
+                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] bg-[var(--surface-alt)]">
                     {dayItems.length}
                   </span>
                 </div>
 
                 {dayItems.length === 0 ? (
-                  <div className="flex-1 flex items-center justify-center text-[11px] text-[var(--muted)] border border-dashed border-[var(--border)] rounded p-2 text-center">
+                  <div className="flex-1 flex items-center justify-center text-[11px] text-[var(--muted)] bg-[var(--surface-alt)] rounded-[4px] p-2 text-center">
                     Drop item here
                   </div>
                 ) : (
@@ -546,10 +546,14 @@ export function PlannerWorkspace() {
                           }
                           setDraggedId(null);
                         }}
-                        className={`rounded-md border p-2.5 text-xs space-y-2 cursor-grab active:cursor-grabbing ${
+                        className={`rounded-[4px] p-2.5 text-xs space-y-2 cursor-grab active:cursor-grabbing ${
                           item.completed
-                            ? "border-[var(--olive)] bg-[var(--surface-alt)] opacity-85"
-                            : "border-[var(--border)] bg-[var(--bg)]"
+                            ? "bg-[var(--olive)] text-[#141414]"
+                            : item.kind === "workout"
+                            ? "bg-[var(--surface-alt)] text-[var(--ink)] border-l-4 border-[var(--terracotta)]"
+                            : item.kind === "meal"
+                            ? "bg-[var(--surface-alt)] text-[var(--ink)] border-l-4 border-[var(--mustard)]"
+                            : "bg-[var(--surface-alt)] text-[var(--ink)] border-l-4 border-[var(--dusty-blue)]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-1.5">
@@ -639,13 +643,13 @@ export function PlannerWorkspace() {
       {/* Body Weight & Lift Tracking */}
       <section className="scroll-reveal grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Body Weight Tracker */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold flex items-center gap-2">
+        <div className="nb-card p-5 space-y-4">
+          <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-3">
+            <h2 className="font-display text-xl font-bold flex items-center gap-2">
               <Scale className="h-4 w-4 text-[var(--terracotta)]" />
               Body Weight Log
             </h2>
-            <span className="text-xs font-mono text-[var(--muted)]">
+            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-[2px] bg-[var(--surface-alt)]">
               {weightLogs.length} {weightLogs.length === 1 ? "entry" : "entries"}
             </span>
           </div>
@@ -686,7 +690,7 @@ export function PlannerWorkspace() {
             <button
               type="button"
               onClick={handleAddWeight}
-              className="rounded bg-[var(--ink)] text-[var(--bg)] px-3 py-1.5 text-xs font-medium cursor-pointer h-[32px]"
+              className="nb-btn bg-[var(--terracotta)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer h-[34px]"
             >
               Log Weight
             </button>
@@ -750,13 +754,13 @@ export function PlannerWorkspace() {
         </div>
 
         {/* Lift Tracker */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold flex items-center gap-2">
+        <div className="nb-card p-5 space-y-4">
+          <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-3">
+            <h2 className="font-display text-xl font-bold flex items-center gap-2">
               <Dumbbell className="h-4 w-4 text-[var(--olive)]" />
               Lift Performance Log
             </h2>
-            <span className="text-xs font-mono text-[var(--muted)]">
+            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-[2px] bg-[var(--surface-alt)]">
               {liftLogs.length} {liftLogs.length === 1 ? "entry" : "entries"}
             </span>
           </div>
@@ -822,7 +826,7 @@ export function PlannerWorkspace() {
             <button
               type="button"
               onClick={handleAddLift}
-              className="col-span-1 sm:col-span-3 rounded bg-[var(--olive)] text-white px-3 py-1.5 text-xs font-medium cursor-pointer h-[32px]"
+              className="nb-btn col-span-1 sm:col-span-3 bg-[var(--olive)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer h-[34px]"
             >
               Log Lift
             </button>

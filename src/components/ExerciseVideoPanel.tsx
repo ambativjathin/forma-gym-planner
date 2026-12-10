@@ -53,13 +53,13 @@ export function ExerciseVideoPanel({
       aria-modal="true"
       aria-label={`${exercise.name} demo and form cues`}
     >
-      <div className="w-full max-w-2xl rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <div className="nb-card w-full max-w-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-start justify-between gap-3 border-b-2 border-[var(--border)] pb-3">
           <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-[var(--terracotta)]">
+            <span className="inline-block px-1.5 py-0.5 rounded-[2px] bg-[var(--mustard)] text-[#141414] text-xs font-mono font-bold uppercase tracking-wider">
               {exercise.primaryMuscle}
             </span>
-            <h3 className="font-display text-xl font-semibold mt-0.5">
+            <h3 className="font-display text-xl font-bold mt-1">
               {exercise.name}
             </h3>
           </div>
@@ -67,7 +67,7 @@ export function ExerciseVideoPanel({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-md border border-[var(--border)] p-1.5 hover:bg-[var(--surface-alt)] cursor-pointer"
+            className="nb-btn bg-[var(--surface)] p-1.5 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>

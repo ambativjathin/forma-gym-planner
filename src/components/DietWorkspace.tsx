@@ -288,13 +288,13 @@ export function DietWorkspace() {
   return (
     <div ref={rootRef} className="space-y-10">
       {/* Header */}
-      <section className="border-b border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <section className="border-b-[3px] border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-xs font-mono uppercase tracking-widest text-[var(--terracotta)]">
-            Nutrition & Cultural Filtering
-          </p>
-          <h1 className="font-display text-3xl font-semibold">
-            Diet & Macro Planner
+          <span className="inline-block px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--olive)] text-[#141414] rounded-[2px]">
+            Nutrition &amp; Cultural Filtering
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            Diet &amp; Macro Planner
           </h1>
           <p className="text-sm text-[var(--muted)]">
             <strong className="text-[var(--ink)] capitalize">
@@ -312,32 +312,24 @@ export function DietWorkspace() {
           <button
             type="button"
             onClick={handleRegeneratePlan}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--mustard)] text-[#141414] px-3.5 py-2 text-xs font-bold cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh Meals from Profile
           </button>
-          {!hasSavedProfile && (
-            <Link
-              href="/"
-              className="rounded-md bg-[var(--terracotta)] text-white px-3 py-1.5 text-xs font-medium"
-            >
-              Complete Onboarding
-            </Link>
-          )}
         </div>
       </section>
 
       {/* Safety Guardrail Notice */}
       {targets.deficitBlocked && (
-        <div className="rounded-lg border border-[var(--terracotta)] bg-[var(--surface-alt)] p-4 flex items-start gap-3 text-xs">
-          <AlertTriangle className="h-5 w-5 text-[var(--terracotta)] shrink-0 mt-0.5" />
+        <div className="nb-card bg-[var(--terracotta)] text-[#141414] p-4 flex items-start gap-3 text-xs">
+          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-semibold text-sm">
+            <p className="font-bold text-sm">
               Safety Guardrail Active — Calorie Deficit Disabled
             </p>
             <p>{targets.professionalAdviceNotice}</p>
-            <p className="text-[var(--muted)] font-mono">
+            <p className="font-mono font-bold">
               Trigger(s): {targets.safetyReasons.join(" · ")}
             </p>
           </div>
@@ -365,39 +357,37 @@ export function DietWorkspace() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="text-xs text-[var(--muted)]">Target Calories</p>
-            <p className="font-mono text-2xl font-semibold mt-1 text-[var(--terracotta)]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="nb-card bg-[var(--terracotta)] text-[#141414] p-4">
+            <p className="text-xs font-mono font-bold uppercase">Target Calories</p>
+            <p className="font-mono text-2xl font-bold mt-1">
               <span data-animate-num={targets.targetCalories}>
                 {targets.targetCalories}
               </span>{" "}
-              <span className="text-xs font-normal text-[var(--muted)]">
-                kcal
-              </span>
+              <span className="text-xs font-normal">kcal</span>
             </p>
           </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="text-xs text-[var(--muted)]">Protein</p>
-            <p className="font-mono text-2xl font-semibold mt-1">
+          <div className="nb-card bg-[var(--mustard)] text-[#141414] p-4">
+            <p className="text-xs font-mono font-bold uppercase">Protein</p>
+            <p className="font-mono text-2xl font-bold mt-1">
               <span data-animate-num={targets.proteinG}>
                 {targets.proteinG}
               </span>{" "}
-              <span className="text-xs font-normal text-[var(--muted)]">g</span>
+              <span className="text-xs font-normal">g</span>
             </p>
           </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="text-xs text-[var(--muted)]">Carbohydrates</p>
-            <p className="font-mono text-2xl font-semibold mt-1">
+          <div className="nb-card bg-[var(--dusty-blue)] text-[#141414] p-4">
+            <p className="text-xs font-mono font-bold uppercase">Carbohydrates</p>
+            <p className="font-mono text-2xl font-bold mt-1">
               <span data-animate-num={targets.carbsG}>{targets.carbsG}</span>{" "}
-              <span className="text-xs font-normal text-[var(--muted)]">g</span>
+              <span className="text-xs font-normal">g</span>
             </p>
           </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="text-xs text-[var(--muted)]">Fats</p>
-            <p className="font-mono text-2xl font-semibold mt-1">
+          <div className="nb-card bg-[var(--olive)] text-[#141414] p-4">
+            <p className="text-xs font-mono font-bold uppercase">Fats</p>
+            <p className="font-mono text-2xl font-bold mt-1">
               <span data-animate-num={targets.fatG}>{targets.fatG}</span>{" "}
-              <span className="text-xs font-normal text-[var(--muted)]">g</span>
+              <span className="text-xs font-normal">g</span>
             </p>
           </div>
         </div>
@@ -420,13 +410,13 @@ export function DietWorkspace() {
               Weekly Meal Rotation (Week {weekNumber})
             </h2>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-md border border-[var(--border)] overflow-hidden text-xs">
+              <div className="inline-flex rounded-[4px] border-[3px] border-[var(--border)] overflow-hidden text-xs">
                 <button
                   type="button"
                   onClick={() => setDietViewMode("day")}
-                  className={`px-2.5 py-1 font-medium cursor-pointer ${
+                  className={`px-3 py-1 font-bold cursor-pointer ${
                     dietViewMode === "day"
-                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      ? "bg-[var(--terracotta)] text-[#141414]"
                       : "bg-[var(--surface)]"
                   }`}
                 >
@@ -435,9 +425,9 @@ export function DietWorkspace() {
                 <button
                   type="button"
                   onClick={() => setDietViewMode("week")}
-                  className={`px-2.5 py-1 font-medium cursor-pointer ${
+                  className={`px-3 py-1 font-bold border-l-[3px] border-[var(--border)] cursor-pointer ${
                     dietViewMode === "week"
-                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      ? "bg-[var(--terracotta)] text-[#141414]"
                       : "bg-[var(--surface)]"
                   }`}
                 >
@@ -457,9 +447,9 @@ export function DietWorkspace() {
           </div>
 
           {/* Week Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--surface-alt)] rounded-[4px] p-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-[var(--muted)] mr-1">
+              <span className="text-xs font-bold text-[var(--muted)] mr-1">
                 Weekly Menu:
               </span>
               {[1, 2, 3, 4].map((wk) => (
@@ -467,10 +457,10 @@ export function DietWorkspace() {
                   key={wk}
                   type="button"
                   onClick={() => handleSwitchWeek(wk)}
-                  className={`rounded border px-2.5 py-1 font-mono text-xs cursor-pointer ${
+                  className={`nb-btn px-2.5 py-1 font-mono text-xs font-bold cursor-pointer ${
                     weekNumber === wk
-                      ? "border-[var(--terracotta)] bg-[var(--ink)] text-[var(--bg)]"
-                      : "border-[var(--border)] bg-[var(--bg)]"
+                      ? "bg-[var(--mustard)] text-[#141414]"
+                      : "bg-[var(--surface)] text-[var(--ink)]"
                   }`}
                 >
                   Week {wk}
@@ -480,9 +470,9 @@ export function DietWorkspace() {
             <button
               type="button"
               onClick={() => handleSwitchWeek(weekNumber + 1)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-medium hover:border-[var(--terracotta)] cursor-pointer"
+              className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-1 text-xs font-bold cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[var(--terracotta)]" />
+              <RefreshCw className="h-3.5 w-3.5" />
               Next Week Diet
             </button>
           </div>
@@ -496,10 +486,10 @@ export function DietWorkspace() {
                     key={d.value}
                     type="button"
                     onClick={() => setSelectedDay(d.value)}
-                    className={`rounded-md border px-3 py-1.5 font-mono text-xs font-medium cursor-pointer ${
+                    className={`nb-btn px-3 py-1.5 font-mono text-xs font-bold cursor-pointer ${
                       selectedDay === d.value
-                        ? "border-[var(--terracotta)] bg-[var(--terracotta)] text-white"
-                        : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--ink)]"
+                        ? "bg-[var(--terracotta)] text-[#141414]"
+                        : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--mustard)] hover:text-[#141414]"
                     }`}
                   >
                     {d.label}
@@ -572,19 +562,19 @@ export function DietWorkspace() {
                   return (
                     <div
                       key={slot}
-                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5"
+                      className="nb-card p-4 space-y-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--terracotta)]">
+                          <span className="inline-block px-1.5 py-0.5 rounded-[2px] bg-[var(--mustard)] text-[#141414] text-[10px] font-mono font-bold uppercase tracking-wider mb-1">
                             {slot} · {meal.cuisine.replace(/_/g, " ")} ·{" "}
                             {meal.budget}
                           </span>
-                          <h3 className="font-display text-lg font-semibold">
+                          <h3 className="font-display text-lg font-bold">
                             {meal.name}
                           </h3>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() =>
@@ -592,10 +582,10 @@ export function DietWorkspace() {
                                 prev === slot ? null : slot
                               )
                             }
-                            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                            className={`nb-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold cursor-pointer ${
                               openRecipeSlot === slot
-                                ? "border-[var(--olive)] bg-[var(--olive)] text-white"
-                                : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--ink)]"
+                                ? "bg-[var(--olive)] text-[#141414]"
+                                : "bg-[var(--surface)] text-[var(--ink)]"
                             }`}
                           >
                             <BookOpen className="h-3.5 w-3.5" />
@@ -604,7 +594,7 @@ export function DietWorkspace() {
                           <button
                             type="button"
                             onClick={() => setSwapSlot(slot)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium hover:border-[var(--ink)] cursor-pointer"
+                            className="nb-btn inline-flex items-center gap-1 bg-[var(--surface)] px-2.5 py-1 text-xs font-bold cursor-pointer"
                           >
                             <Repeat className="h-3.5 w-3.5" />
                             Swap Meal
@@ -612,7 +602,7 @@ export function DietWorkspace() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap gap-3 font-mono text-xs bg-[var(--bg)] rounded px-3 py-2 border border-[var(--border)]">
+                      <div className="flex flex-wrap gap-3 font-mono text-xs bg-[var(--surface-alt)] rounded-[4px] px-3 py-2">
                         <span>
                           {Math.round(
                             meal.nutrition.calories * portionMultiplier
@@ -647,9 +637,9 @@ export function DietWorkspace() {
                       </p>
 
                       {openRecipeSlot === slot && MEAL_RECIPES[meal.id] && (
-                        <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-2">
+                        <div className="border-t-2 border-[var(--border)] pt-3 space-y-2">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-mono uppercase tracking-wider text-[var(--olive)] font-semibold">
+                            <span className="inline-block px-1.5 py-0.5 rounded-[2px] bg-[var(--olive)] text-[#141414] font-mono uppercase font-bold">
                               Preparation Steps
                             </span>
                             <span className="inline-flex items-center gap-1 font-mono text-[var(--muted)]">
@@ -673,8 +663,8 @@ export function DietWorkspace() {
         </div>
 
         {/* Grocery List */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 h-fit">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div className="nb-card p-5 space-y-4 h-fit">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-3">
             <h2 className="font-display text-xl font-semibold flex items-center gap-2">
               <ShoppingBasket className="h-4 w-4 text-[var(--terracotta)]" />
               Grocery List

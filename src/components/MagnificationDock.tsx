@@ -110,9 +110,13 @@ function DockItem({
   return (
     <motion.div
       ref={ref}
-      style={{ width: size, height: size }}
-      whileHover={reducedMotion ? undefined : { y: -4 }}
-      whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+      style={{
+        width: size,
+        height: size,
+        boxShadow: "3px 3px 0 var(--shadow-color)",
+      }}
+      whileHover={reducedMotion ? undefined : { y: -3 }}
+      whileTap={reducedMotion ? undefined : { x: 2, y: 2 }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}
       onFocus={() => isHovered.set(1)}
@@ -124,50 +128,25 @@ function DockItem({
           onClick?.();
         }
       }}
-      className={`relative inline-flex items-center justify-center rounded-full cursor-pointer transition-colors ${
-        active ? "text-white" : "text-[var(--dock-ink)]"
+      className={`relative inline-flex items-center justify-center rounded-[4px] border-[3px] border-[var(--border)] cursor-pointer transition-colors ${
+        active
+          ? "bg-[var(--terracotta)] text-[#141414]"
+          : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--mustard)] hover:text-[#141414]"
       } ${className}`}
       tabIndex={0}
       role="button"
       aria-label={ariaLabel}
       aria-current={active ? "page" : undefined}
     >
-      {/* 2D-rendered 3D glass bead backing for each dock item */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full"
-        style={{
-          background: active
-            ? "linear-gradient(180deg, #CF6F52 0%, #B5563A 55%, #893B24 100%)"
-            : "var(--surface-alt)",
-          boxShadow: active
-            ? "inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.35)"
-            : "inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1.5px 2px rgba(0,0,0,0.22), 0 2px 6px rgba(0,0,0,0.18)",
-          border: active
-            ? "1px solid rgba(255,255,255,0.32)"
-            : "1px solid var(--dock-border)",
-        }}
-      />
-
-      {/* Top convex glass reflection arc */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[2px] left-[18%] right-[18%] h-[34%] rounded-full"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 100%)",
-        }}
-      />
-
       {active && (
         <motion.span
           layoutId="forma-dock-active-pill"
           transition={
             reducedMotion
               ? { duration: 0 }
-              : { type: "spring", stiffness: 320, damping: 28 }
+              : { type: "spring", stiffness: 360, damping: 28 }
           }
-          className="pointer-events-none absolute -bottom-1.5 h-1 w-4 rounded-full bg-[#F5F2EC]"
+          className="pointer-events-none absolute -bottom-2 h-1 w-5 bg-[var(--ink)]"
           aria-hidden="true"
         />
       )}
@@ -220,10 +199,10 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
           initial={{ opacity: 0, y: 0 }}
           animate={{ opacity: 1, y: -10 }}
           exit={{ opacity: 0, y: 0 }}
-          transition={{ duration: 0.16 }}
-          className={`${className} absolute -top-9 left-1/2 w-fit whitespace-pre rounded-md border border-[var(--dock-border)] bg-[var(--dock-tooltip-bg)] px-2.5 py-1 text-xs font-medium text-[var(--dock-ink)] shadow-md pointer-events-none`}
+          transition={{ duration: 0.14 }}
+          className={`${className} absolute -top-10 left-1/2 w-fit whitespace-pre rounded-[4px] border-[3px] border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-mono font-bold uppercase text-[var(--ink)] pointer-events-none`}
           role="tooltip"
-          style={{ x: "-50%" }}
+          style={{ x: "-50%", boxShadow: "3px 3px 0 var(--shadow-color)" }}
         >
           {children}
         </motion.div>
@@ -239,13 +218,9 @@ type DockIconProps = {
   isHovered?: MotionValue<number>;
 };
 
-function DockIcon({ children, className = "", active }: DockIconProps) {
+function DockIcon({ children, className = "" }: DockIconProps) {
   return (
-    <div
-      className={`flex items-center justify-center ${
-        active ? "text-white" : "text-[var(--dock-ink)]"
-      } ${className}`}
-    >
+    <div className={`flex items-center justify-center ${className}`}>
       {children}
     </div>
   );
@@ -254,11 +229,11 @@ function DockIcon({ children, className = "", active }: DockIconProps) {
 export function MagnificationDock({
   items,
   className = "",
-  spring = { mass: 0.1, stiffness: 150, damping: 12 },
-  magnification = 62,
-  distance = 150,
+  spring = { mass: 0.1, stiffness: 180, damping: 14 },
+  magnification = 58,
+  distance = 140,
   panelHeight = 62,
-  dockHeight = 84,
+  dockHeight = 82,
   baseItemSize = 44,
 }: DockProps) {
   const prefersReduced = Boolean(useReducedMotion());
@@ -266,7 +241,6 @@ export function MagnificationDock({
   const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
   const dockBarRef = useRef<HTMLDivElement>(null);
-  const causticGradRef = useRef<SVGRadialGradientElement>(null);
 
   const maxHeight = useMemo(
     () => Math.max(dockHeight, effectiveMagnification + 18),
@@ -278,14 +252,6 @@ export function MagnificationDock({
   const updatePointer = (clientX: number) => {
     isHovered.set(1);
     mouseX.set(clientX);
-    const rect = dockBarRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0 && causticGradRef.current) {
-      const pct = Math.max(
-        10,
-        Math.min(90, ((clientX - rect.left) / rect.width) * 100)
-      );
-      causticGradRef.current.setAttribute("cx", `${pct}%`);
-    }
   };
 
   useGSAP(
@@ -301,15 +267,17 @@ export function MagnificationDock({
         end: 999999,
         onEnter: () => {
           gsap.to(el, {
+            backgroundColor: "var(--dock-bg-scrolled)",
             scale: reduced ? 1 : 0.96,
-            duration: reduced ? 0 : 0.25,
+            duration: reduced ? 0 : 0.2,
             ease: "power2.out",
           });
         },
         onLeaveBack: () => {
           gsap.to(el, {
+            backgroundColor: "var(--dock-bg)",
             scale: 1,
-            duration: reduced ? 0 : 0.25,
+            duration: reduced ? 0 : 0.2,
             ease: "power2.out",
           });
         },
@@ -325,66 +293,12 @@ export function MagnificationDock({
       style={{ height, scrollbarWidth: "none" }}
       className="relative flex max-w-full items-end justify-center"
     >
-      {/* Hidden 2D SVG Liquid Glass Refraction & Specular Filter */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
-      >
-        <defs>
-          <filter
-            id="forma-liquid-glass-refract"
-            x="-10%"
-            y="-10%"
-            width="120%"
-            height="120%"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.015 0.035"
-              numOctaves="2"
-              seed="7"
-              result="liquidNoise"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="liquidNoise"
-              scale={prefersReduced ? 0 : 3}
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="refracted"
-            />
-            <feSpecularLighting
-              in="liquidNoise"
-              surfaceScale="1.6"
-              specularConstant="0.45"
-              specularExponent="18"
-              lightingColor="#F5F2EC"
-              result="specular"
-            >
-              <feDistantLight azimuth="225" elevation="52" />
-            </feSpecularLighting>
-            <feComposite
-              in="specular"
-              in2="SourceAlpha"
-              operator="in"
-              result="clippedSpec"
-            />
-            <feComposite
-              in="refracted"
-              in2="clippedSpec"
-              operator="over"
-            />
-          </filter>
-        </defs>
-      </svg>
-
       <motion.div
         ref={dockBarRef}
         onPointerMove={(e) => updatePointer(e.clientX)}
         onPointerLeave={() => {
           isHovered.set(0);
           mouseX.set(Infinity);
-          causticGradRef.current?.setAttribute("cx", "50%");
         }}
         onTouchStart={(e) => {
           if (e.touches[0]) updatePointer(e.touches[0].clientX);
@@ -395,74 +309,13 @@ export function MagnificationDock({
         onTouchEnd={() => {
           isHovered.set(0);
           mouseX.set(Infinity);
-          causticGradRef.current?.setAttribute("cx", "50%");
         }}
-        className={`${className} forma-glass-dock flex items-end w-fit gap-3 rounded-2xl pb-2 px-4 touch-none overflow-visible`}
+        className={`${className} forma-glass-dock flex items-end w-fit gap-3 pb-2 px-4 touch-none overflow-visible`}
         style={{ height: panelHeight }}
         role="toolbar"
         aria-label="Forma navigation dock"
       >
-        {/* 2D SVG Liquid Glass Meniscus & Specular Overlay */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 320 64"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full rounded-2xl"
-          style={{
-            filter: prefersReduced
-              ? undefined
-              : "url(#forma-liquid-glass-refract)",
-          }}
-        >
-          <defs>
-            <linearGradient
-              id="forma-meniscus-sheen"
-              x1="0%"
-              y1="0%"
-              x2="0%"
-              y2="100%"
-            >
-              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.06" />
-              <stop offset="40%" stopColor="#F5F2EC" stopOpacity="0" />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0.10" />
-            </linearGradient>
-            <radialGradient
-              ref={causticGradRef}
-              id="forma-cursor-caustic"
-              cx="50%"
-              cy="12%"
-              r="48%"
-            >
-              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.14" />
-              <stop offset="55%" stopColor="#B5563A" stopOpacity="0.05" />
-              <stop offset="100%" stopColor="#F5F2EC" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect
-            x="0"
-            y="0"
-            width="320"
-            height="64"
-            rx="16"
-            fill="url(#forma-meniscus-sheen)"
-          />
-          <rect
-            x="0"
-            y="0"
-            width="320"
-            height="64"
-            rx="16"
-            fill="url(#forma-cursor-caustic)"
-          />
-          <path
-            d="M 16 2.5 Q 160 5 304 2.5"
-            stroke="#F5F2EC"
-            strokeOpacity="0.35"
-            strokeWidth="1.2"
-            fill="none"
-          />
-        </svg>
-
+        <span className="forma-prism-wrap" aria-hidden="true" />
         {items.map((item, index) => (
           <DockItem
             key={index}

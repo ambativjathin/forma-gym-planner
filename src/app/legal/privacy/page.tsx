@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export default function PrivacyPolicyPage() {
   return (
-    <article className="mx-auto max-w-3xl space-y-6 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-      <header className="border-b border-[var(--border)] pb-4 space-y-1">
+    <article className="nb-card mx-auto max-w-3xl space-y-6 p-6 sm:p-8">
+      <header className="border-b-2 border-[var(--border)] pb-4 space-y-1">
         <p className="text-xs font-mono uppercase tracking-widest text-[var(--terracotta)]">
           Legal
         </p>
