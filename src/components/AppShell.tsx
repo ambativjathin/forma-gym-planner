@@ -62,6 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     userScope,
     isGoogleSignedIn,
+    googleConfigured,
     cloudSyncStatus,
     user,
     authNotice,
@@ -139,7 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
               </div>
-            ) : (
+            ) : googleConfigured ? (
               <button
                 type="button"
                 onClick={signInWithGoogle}
@@ -148,7 +149,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <GoogleLogo className="h-3.5 w-3.5 shrink-0" />
                 <span>Sign in with Google</span>
               </button>
-            )}
+            ) : null}
 
             <button
               type="button"

@@ -320,19 +320,28 @@ export function DietWorkspace() {
       )}
 
       {/* Mifflin-St Jeor Targets */}
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-2xl font-semibold">
-            Daily Energy & Macro Targets
-          </h2>
-          <span className="text-xs font-mono text-[var(--muted)]">
-            BMI: {targets.bmi} · Resting Burn (BMR): {targets.bmr} kcal · Daily
-            Burn (TDEE): {targets.tdee} kcal
-          </span>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">
+              Daily Energy & Macro Targets
+            </h2>
+            <p className="text-xs text-[var(--muted)] mt-0.5">
+              Resting Burn (BMR = calories burned at complete rest):{" "}
+              <strong className="font-mono text-[var(--ink)]">
+                {targets.bmr} kcal
+              </strong>{" "}
+              · Daily Burn (TDEE = resting burn + daily activity):{" "}
+              <strong className="font-mono text-[var(--ink)]">
+                {targets.tdee} kcal
+              </strong>{" "}
+              · BMI: <strong className="font-mono text-[var(--ink)]">{targets.bmi}</strong>
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
             <p className="text-xs text-[var(--muted)]">Target Calories</p>
             <p className="font-mono text-2xl font-semibold mt-1 text-[var(--terracotta)]">
               <span data-animate-num={targets.targetCalories}>
@@ -343,7 +352,7 @@ export function DietWorkspace() {
               </span>
             </p>
           </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
             <p className="text-xs text-[var(--muted)]">Protein</p>
             <p className="font-mono text-2xl font-semibold mt-1">
               <span data-animate-num={targets.proteinG}>
@@ -352,14 +361,14 @@ export function DietWorkspace() {
               <span className="text-xs font-normal text-[var(--muted)]">g</span>
             </p>
           </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
             <p className="text-xs text-[var(--muted)]">Carbohydrates</p>
             <p className="font-mono text-2xl font-semibold mt-1">
               <span data-animate-num={targets.carbsG}>{targets.carbsG}</span>{" "}
               <span className="text-xs font-normal text-[var(--muted)]">g</span>
             </p>
           </div>
-          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
             <p className="text-xs text-[var(--muted)]">Fats</p>
             <p className="font-mono text-2xl font-semibold mt-1">
               <span data-animate-num={targets.fatG}>{targets.fatG}</span>{" "}
@@ -722,7 +731,7 @@ export function DietWorkspace() {
       </section>
 
       {/* Nutrition Data Cross-Referencing */}
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
+      <section className="border-t border-[var(--border)] pt-8 space-y-4">
         <div>
           <h2 className="font-display text-xl font-semibold flex items-center gap-2">
             <Database className="h-4 w-4 text-[var(--olive)]" />

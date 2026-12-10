@@ -125,9 +125,8 @@ function DockItem({
         }
       }}
       className={`relative inline-flex items-center justify-center rounded-full cursor-pointer transition-colors ${
-        active ? "text-white" : "text-[#F5F2EC]"
+        active ? "text-white" : "text-[var(--dock-ink)]"
       } ${className}`}
-      style-reset="true"
       tabIndex={0}
       role="button"
       aria-label={ariaLabel}
@@ -140,13 +139,13 @@ function DockItem({
         style={{
           background: active
             ? "linear-gradient(180deg, #CF6F52 0%, #B5563A 55%, #893B24 100%)"
-            : "linear-gradient(180deg, rgba(245,242,236,0.16) 0%, rgba(40,39,36,0.82) 48%, rgba(20,20,18,0.92) 100%)",
+            : "var(--surface-alt)",
           boxShadow: active
-            ? "inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.4)"
-            : "inset 0 1px 0 rgba(245,242,236,0.28), inset 0 -1.5px 2px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.35)",
+            ? "inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.35)"
+            : "inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1.5px 2px rgba(0,0,0,0.22), 0 2px 6px rgba(0,0,0,0.18)",
           border: active
             ? "1px solid rgba(255,255,255,0.32)"
-            : "1px solid rgba(245,242,236,0.16)",
+            : "1px solid var(--dock-border)",
         }}
       />
 
@@ -222,7 +221,7 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
           animate={{ opacity: 1, y: -10 }}
           exit={{ opacity: 0, y: 0 }}
           transition={{ duration: 0.16 }}
-          className={`${className} absolute -top-9 left-1/2 w-fit whitespace-pre rounded-md border border-white/20 bg-[#1F1F1D] px-2.5 py-1 text-xs font-medium text-[#F5F2EC] shadow-md pointer-events-none`}
+          className={`${className} absolute -top-9 left-1/2 w-fit whitespace-pre rounded-md border border-[var(--dock-border)] bg-[var(--dock-tooltip-bg)] px-2.5 py-1 text-xs font-medium text-[var(--dock-ink)] shadow-md pointer-events-none`}
           role="tooltip"
           style={{ x: "-50%" }}
         >
@@ -244,7 +243,7 @@ function DockIcon({ children, className = "", active }: DockIconProps) {
   return (
     <div
       className={`flex items-center justify-center ${
-        active ? "text-white" : "text-[#F5F2EC]"
+        active ? "text-white" : "text-[var(--dock-ink)]"
       } ${className}`}
     >
       {children}
@@ -302,7 +301,6 @@ export function MagnificationDock({
         end: 999999,
         onEnter: () => {
           gsap.to(el, {
-            "--dock-bg": "rgba(22, 22, 20, 0.84)",
             scale: reduced ? 1 : 0.96,
             duration: reduced ? 0 : 0.25,
             ease: "power2.out",
@@ -310,7 +308,6 @@ export function MagnificationDock({
         },
         onLeaveBack: () => {
           gsap.to(el, {
-            "--dock-bg": "rgba(31, 31, 29, 0.56)",
             scale: 1,
             duration: reduced ? 0 : 0.25,
             ease: "power2.out",

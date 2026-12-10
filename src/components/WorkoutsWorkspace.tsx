@@ -697,51 +697,58 @@ export function WorkoutsWorkspace() {
                     days/wk
                   </div>
 
-                  <div className="space-y-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--olive)]">
-                      Pros
-                    </p>
-                    <ul className="text-xs text-[var(--muted)] list-disc list-inside space-y-0.5">
-                      {split.pros.map((p, i) => (
-                        <li key={i}>{p}</li>
-                      ))}
-                    </ul>
-                  </div>
+                  <details className="group text-xs">
+                    <summary className="cursor-pointer font-medium text-[var(--muted)] hover:text-[var(--ink)] select-none">
+                      View pros, cons &amp; weekly sets
+                    </summary>
+                    <div className="mt-2.5 space-y-2.5">
+                      <div className="space-y-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--olive)]">
+                          Pros
+                        </p>
+                        <ul className="text-xs text-[var(--muted)] list-disc list-inside space-y-0.5">
+                          {split.pros.map((p, i) => (
+                            <li key={i}>{p}</li>
+                          ))}
+                        </ul>
+                      </div>
 
-                  <div className="space-y-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--terracotta)]">
-                      Cons
-                    </p>
-                    <ul className="text-xs text-[var(--muted)] list-disc list-inside space-y-0.5">
-                      {split.cons.map((c, i) => (
-                        <li key={i}>{c}</li>
-                      ))}
-                    </ul>
-                  </div>
+                      <div className="space-y-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--terracotta)]">
+                          Cons
+                        </p>
+                        <ul className="text-xs text-[var(--muted)] list-disc list-inside space-y-0.5">
+                          {split.cons.map((c, i) => (
+                            <li key={i}>{c}</li>
+                          ))}
+                        </ul>
+                      </div>
 
-                  <div className="pt-1">
-                    <p className="text-[11px] font-mono text-[var(--muted)] mb-1">
-                      Est. Weekly Sets:
-                    </p>
-                    <div className="flex flex-wrap gap-1">
-                      {(
-                        [
-                          "chest",
-                          "back",
-                          "shoulders",
-                          "quads",
-                          "hamstrings",
-                        ] as MuscleGroup[]
-                      ).map((m) => (
-                        <span
-                          key={m}
-                          className="capitalize rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-mono"
-                        >
-                          {m}: {split.weeklySetsPerMuscle[m]}
-                        </span>
-                      ))}
+                      <div>
+                        <p className="text-[11px] font-mono text-[var(--muted)] mb-1">
+                          Est. Weekly Sets:
+                        </p>
+                        <div className="flex flex-wrap gap-1">
+                          {(
+                            [
+                              "chest",
+                              "back",
+                              "shoulders",
+                              "quads",
+                              "hamstrings",
+                            ] as MuscleGroup[]
+                          ).map((m) => (
+                            <span
+                              key={m}
+                              className="capitalize rounded bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-mono"
+                            >
+                              {m}: {split.weeklySetsPerMuscle[m]}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  </details>
                 </div>
 
                 <div className="space-y-2 pt-2 border-t border-[var(--border)]">
@@ -774,7 +781,7 @@ export function WorkoutsWorkspace() {
       </section>
 
       {/* 2. Interactive Body Diagram */}
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
+      <section className="border-t border-[var(--border)] pt-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-semibold">
@@ -807,7 +814,7 @@ export function WorkoutsWorkspace() {
       </section>
 
       {/* 3. Weekly Schedules & Non-Blocking Warnings */}
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
+      <section className="border-t border-[var(--border)] pt-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-semibold">
