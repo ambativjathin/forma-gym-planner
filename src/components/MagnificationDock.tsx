@@ -132,30 +132,30 @@ function DockItem({
       aria-label={ariaLabel}
       aria-current={active ? "page" : undefined}
     >
-      {/* 2D-rendered 3D glossy frosted green-blue glass bead */}
+      {/* 2D-rendered 3D glass bead backing for each dock item */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-full"
         style={{
           background: active
-            ? "linear-gradient(145deg, rgba(52, 211, 153, 0.94) 0%, rgba(14, 165, 233, 0.90) 100%)"
-            : "linear-gradient(155deg, rgba(255, 255, 255, 0.30) 0%, rgba(56, 189, 248, 0.16) 55%, rgba(16, 185, 129, 0.16) 100%)",
+            ? "linear-gradient(180deg, #CF6F52 0%, #B5563A 55%, #893B24 100%)"
+            : "var(--surface-alt)",
           boxShadow: active
-            ? "inset 0 1.5px 0 rgba(255,255,255,0.65), inset 0 -2px 4px rgba(12,74,110,0.35), 0 6px 16px rgba(14,165,233,0.28)"
-            : "inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -1.5px 3px rgba(15,118,110,0.18), 0 3px 10px rgba(14,116,144,0.14)",
+            ? "inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.35)"
+            : "inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1.5px 2px rgba(0,0,0,0.22), 0 2px 6px rgba(0,0,0,0.18)",
           border: active
-            ? "1px solid rgba(255,255,255,0.55)"
-            : "1px solid rgba(255,255,255,0.28)",
+            ? "1px solid rgba(255,255,255,0.32)"
+            : "1px solid var(--dock-border)",
         }}
       />
 
-      {/* Glossy top highlight arc */}
+      {/* Top convex glass reflection arc */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-[2px] left-[16%] right-[16%] h-[36%] rounded-full"
+        className="pointer-events-none absolute top-[2px] left-[18%] right-[18%] h-[34%] rounded-full"
         style={{
           background:
-            "linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0) 100%)",
+            "linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 100%)",
         }}
       />
 
@@ -167,7 +167,7 @@ function DockItem({
               ? { duration: 0 }
               : { type: "spring", stiffness: 320, damping: 28 }
           }
-          className="pointer-events-none absolute -bottom-1.5 h-1 w-4 rounded-full bg-[#A7F3D0]"
+          className="pointer-events-none absolute -bottom-1.5 h-1 w-4 rounded-full bg-[#F5F2EC]"
           aria-hidden="true"
         />
       )}
@@ -397,7 +397,7 @@ export function MagnificationDock({
           mouseX.set(Infinity);
           causticGradRef.current?.setAttribute("cx", "50%");
         }}
-        className={`${className} forma-glass-dock flex items-end w-fit gap-3 rounded-3xl pb-2 px-4 touch-none overflow-visible`}
+        className={`${className} forma-glass-dock flex items-end w-fit gap-3 rounded-2xl pb-2 px-4 touch-none overflow-visible`}
         style={{ height: panelHeight }}
         role="toolbar"
         aria-label="Forma navigation dock"
@@ -407,7 +407,7 @@ export function MagnificationDock({
           aria-hidden="true"
           viewBox="0 0 320 64"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full rounded-3xl"
+          className="pointer-events-none absolute inset-0 h-full w-full rounded-2xl"
           style={{
             filter: prefersReduced
               ? undefined
@@ -419,23 +419,23 @@ export function MagnificationDock({
               id="forma-meniscus-sheen"
               x1="0%"
               y1="0%"
-              x2="100%"
+              x2="0%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#6EE7B7" stopOpacity="0.16" />
-              <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0.14" />
+              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.06" />
+              <stop offset="40%" stopColor="#F5F2EC" stopOpacity="0" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0.10" />
             </linearGradient>
             <radialGradient
               ref={causticGradRef}
               id="forma-cursor-caustic"
               cx="50%"
-              cy="15%"
-              r="52%"
+              cy="12%"
+              r="48%"
             >
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.26" />
-              <stop offset="48%" stopColor="#34D399" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+              <stop offset="0%" stopColor="#F5F2EC" stopOpacity="0.14" />
+              <stop offset="55%" stopColor="#B5563A" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#F5F2EC" stopOpacity="0" />
             </radialGradient>
           </defs>
           <rect
@@ -443,7 +443,7 @@ export function MagnificationDock({
             y="0"
             width="320"
             height="64"
-            rx="24"
+            rx="16"
             fill="url(#forma-meniscus-sheen)"
           />
           <rect
@@ -451,13 +451,13 @@ export function MagnificationDock({
             y="0"
             width="320"
             height="64"
-            rx="24"
+            rx="16"
             fill="url(#forma-cursor-caustic)"
           />
           <path
-            d="M 20 2.5 Q 160 5 300 2.5"
-            stroke="#FFFFFF"
-            strokeOpacity="0.45"
+            d="M 16 2.5 Q 160 5 304 2.5"
+            stroke="#F5F2EC"
+            strokeOpacity="0.35"
             strokeWidth="1.2"
             fill="none"
           />
