@@ -37,6 +37,9 @@ An editorial, evidence-based workout and nutrition planning web application buil
   - Mifflin-St Jeor BMR/TDEE with strict safety guardrails (blocks calorie deficits for under-18, pregnant/nursing, medical conditions, or low BMI).
   - Strict Jain/vegan/allergy/disliked-food filtering, daily variety across Mon–Sun, weekly rotation (Week 1–4+), portion scaling, meal swaps, step-by-step **recipes**, and Day/Week grocery lists.
   - Live cross-referencing across **USDA FoodData Central**, **Open Food Facts**, and **IFCT 2017 (ICMR-NIN)** with conflict/missing data flags.
+- **Food Scanning & Daily Intake Meter**:
+  - Three food logging paths (**Photo Scan**, **Barcode Scan** via Open Food Facts, and **Search / Manual Entry** with Indian dishes, recent, and favourite foods), all passing through a mandatory **Review Screen** with portion sliders, match swapping, and diet/allergy conflict warnings.
+  - Daily Intake Meter with calorie ring, macro/fibre bars, 10 age/sex-adjusted micronutrients (iron, calcium, vitamins A/C/D/B12, folate, potassium, magnesium, zinc), meal timeline, 7-day trend, training-day target boost, allergen-safe gap suggestions, and calorie-hiding mode.
 
 ---
 
@@ -58,7 +61,9 @@ An editorial, evidence-based workout and nutrition planning web application buil
   - `/api/auth/[...nextauth]` & `/api/auth/status`: Google OAuth session handling.
   - `/api/exercises`: `wger.de` REST API v2 with 1-hour server cache and curated NSCA/ACSM fallback.
   - `/api/videos`: YouTube Data API v3 search preferring reputable coaching channels, with safe search-link fallback.
-  - `/api/nutrition`: Cross-references IFCT 2017 (ICMR-NIN), USDA FoodData Central, and Open Food Facts, flagging conflicting (>20% calorie variance) or missing data.
+  - `/api/nutrition`: Cross-references IFCT 2017 (ICMR-NIN), USDA FoodData Central, and Open Food Facts, flagging conflicting (>20% calorie variance) or missing data and returning full macro + micronutrient profiles.
+  - `/api/nutrition/barcode`: Open Food Facts barcode lookup with caching.
+  - `/api/food-scan`: Server-side AI vision route returning structured food item & portion JSON only (rate-limited, discards photos after analysis).
 
 ---
 
@@ -78,10 +83,13 @@ An editorial, evidence-based workout and nutrition planning web application buil
    GOOGLE_CLIENT_SECRET=
    YOUTUBE_API_KEY=
    USDA_API_KEY=
+   GEMINI_API_KEY=
+   OPENAI_API_KEY=
    ```
    - Without `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, the app runs in **Guest (Local Storage)** mode.
    - Without `YOUTUBE_API_KEY`, exercise and warm-up demos provide a direct **YouTube Search** link.
    - Without `USDA_API_KEY`, nutrition lookup uses `DEMO_KEY` alongside Open Food Facts and IFCT 2017.
+   - `GEMINI_API_KEY` (or `OPENAI_API_KEY`) enables server-side photo food recognition in `/api/food-scan`. Without either key, photo scan gracefully prompts the user to search or enter foods manually.
 
 3. **Run development server**:
    ```bash

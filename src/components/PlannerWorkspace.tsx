@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -30,6 +31,8 @@ import type {
 import { fitnessRepo } from "@/lib/storage/repository";
 import { generateWeeklyIcs } from "@/lib/planner/icsExport";
 import { formatLocalIsoDate, getLocalMondayIso } from "@/lib/planner/weekDates";
+import { aggregateDailyIntake } from "@/lib/nutrition/intakeTracker";
+import { getTodayLocalIso } from "./DailyIntakeMeter";
 import { useAuthScope } from "./AuthProvider";
 
 const DAYS: { value: DayOfWeek; label: string }[] = [
@@ -53,6 +56,10 @@ export function PlannerWorkspace() {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [weightLogs, setWeightLogs] = useState<WeightLog[]>([]);
   const [liftLogs, setLiftLogs] = useState<LiftLog[]>([]);
+  const [todayCalories, setTodayCalories] = useState<number | null>(null);
+  const [todayProtein, setTodayProtein] = useState<number | null>(null);
+  const [todayEntriesCount, setTodayEntriesCount] = useState(0);
+  const [hideCaloriesPref, setHideCaloriesPref] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -83,6 +90,13 @@ export function PlannerWorkspace() {
     setSessions(savedSessions);
     setWeightLogs(fitnessRepo.getWeightLogs(userScope));
     setLiftLogs(fitnessRepo.getLiftLogs(userScope));
+    const foodLogs = fitnessRepo.getFoodLogs(userScope);
+    const prefs = fitnessRepo.getTrackerPreferences(userScope);
+    const agg = aggregateDailyIntake(foodLogs, getTodayLocalIso());
+    setTodayCalories(agg.totals.calories);
+    setTodayProtein(agg.totals.proteinG);
+    setTodayEntriesCount(agg.entries.length);
+    setHideCaloriesPref(prefs.hideCalories);
 
     let savedEntries = fitnessRepo.getPlannerEntries(userScope);
     const currentMon = getLocalMondayIso(0);
@@ -422,6 +436,40 @@ export function PlannerWorkspace() {
           </button>
         </div>
       )}
+
+      {/* Connected Daily Intake & Training-Day Fuel Summary */}
+      <section className="no-print nb-card bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5 text-xs">
+          <p className="font-mono font-bold uppercase text-[var(--muted)]">
+            Today&apos;s Intake &amp; Training-Day Fuel
+          </p>
+          <p className="text-sm font-bold">
+            {todayEntriesCount === 0
+              ? "No meals logged today yet."
+              : `${todayEntriesCount} ${
+                  todayEntriesCount === 1 ? "entry" : "entries"
+                } logged · ${
+                  !hideCaloriesPref && todayCalories !== null
+                    ? `${todayCalories} kcal · `
+                    : ""
+                }${todayProtein !== null ? `${todayProtein}g protein` : "Protein —"}`}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/diet#intake-meter"
+            className="nb-btn bg-[var(--bg)] px-3 py-1.5 text-xs font-bold text-[var(--ink)]"
+          >
+            Open Intake Meter
+          </Link>
+          <Link
+            href="/diet?log=1#intake-meter"
+            className="nb-btn bg-[var(--terracotta)] px-3 py-1.5 text-xs font-bold text-[#141414]"
+          >
+            Scan / Log Food
+          </Link>
+        </div>
+      </section>
 
       {/* Week Navigation + Add Item */}
       <section className="space-y-4">

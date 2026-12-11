@@ -9,7 +9,7 @@ export default function PrivacyPolicyPage() {
         </p>
         <h1 className="font-display text-3xl font-semibold">Privacy Policy</h1>
         <p className="text-xs text-[var(--muted)]">
-          Last updated: December 10, 2026
+          Last updated: December 12, 2026
         </p>
       </header>
 
@@ -42,20 +42,41 @@ export default function PrivacyPolicyPage() {
           3. Third-Party API Requests
         </h2>
         <p className="text-[var(--muted)]">
-          When you look up exercise videos or food nutrition details, Forma
-          queries public nutrition and exercise services using only the
-          exercise or food name—never your personal biometrics or account
-          details.
+          When you look up exercise videos, scan barcodes, or search food
+          nutrition details, Forma queries public nutrition and exercise
+          services using only the food name, barcode, or exercise query—never
+          your personal biometrics or account details.
         </p>
       </section>
 
       <section className="space-y-2 text-sm text-[var(--ink)] leading-relaxed">
         <h2 className="font-display text-lg font-semibold">
-          4. Your Controls & Data Deletion
+          4. Food Photos, Meal Logs &amp; AI Vision Processing
         </h2>
         <p className="text-[var(--muted)]">
-          You can edit or clear your saved data at any time via your
-          browser&apos;s site data settings or by signing out.
+          When you scan a meal photo, the image is resized in your browser and
+          sent to our server-side route solely to detect food items and
+          approximate portions via the configured AI vision model. Uploaded
+          photos are discarded immediately after analysis and are not stored on
+          our servers. By default, photos are not saved on your device either
+          unless you explicitly turn on local photo retention in Tracker
+          Settings. Your confirmed daily meal logs are stored in your browser
+          (and synced to your private account storage only if you sign in with
+          Google and cloud sync is enabled).
+        </p>
+      </section>
+
+      <section className="space-y-2 text-sm text-[var(--ink)] leading-relaxed">
+        <h2 className="font-display text-lg font-semibold">
+          5. Your Controls, Export &amp; Data Deletion
+        </h2>
+        <p className="text-[var(--muted)]">
+          You can export all of your saved profile, workout, and food log data
+          as JSON or delete all saved data at any time from{" "}
+          <strong className="text-[var(--ink)]">
+            Diet → Tracker Settings &amp; Data
+          </strong>
+          , or via your browser&apos;s site data settings.
         </p>
       </section>
 

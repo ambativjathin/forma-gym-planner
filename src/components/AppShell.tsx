@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDays,
+  Camera,
   Dumbbell,
   LogOut,
   Menu,
@@ -93,18 +94,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const displayName = customName || user?.name || "Member";
 
-  const dockItems: DockItemData[] = NAV_ITEMS.map((item) => {
-    const Icon = item.icon;
-    const active =
-      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-    return {
-      icon: <Icon className="h-5 w-5" />,
-      label: item.label,
-      ariaLabel: `Go to ${item.label}`,
-      active,
-      onClick: () => router.push(item.href),
-    };
-  });
+  const dockItems: DockItemData[] = [
+    ...NAV_ITEMS.map((item) => {
+      const Icon = item.icon;
+      const active =
+        item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+      return {
+        icon: <Icon className="h-5 w-5" />,
+        label: item.label,
+        ariaLabel: `Go to ${item.label}`,
+        active,
+        onClick: () => router.push(item.href),
+      };
+    }),
+    {
+      icon: <Camera className="h-5 w-5" />,
+      label: "Log Food",
+      ariaLabel: "Quick add or scan food",
+      active: false,
+      onClick: () => {
+        if (pathname.startsWith("/diet")) {
+          window.dispatchEvent(new CustomEvent("forma-open-food-logger"));
+        } else {
+          router.push("/diet?log=1#intake-meter");
+        }
+      },
+    },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">

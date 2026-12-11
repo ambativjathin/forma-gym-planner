@@ -1,4 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { FoodDatabaseMatch, NutrientValues } from "@/types/fitness";
+import { searchIndianCatalog } from "@/lib/nutrition/indianFoodCatalog";
+import {
+  extractOffNutrients,
+  extractUsdaNutrients,
+} from "@/lib/nutrition/apiParsers";
 
 interface SourceNutritionResult {
   source: string;
@@ -9,19 +15,6 @@ interface SourceNutritionResult {
   fatPer100g: number | null;
   status: "verified" | "missing";
 }
-
-const IFCT_2017_REFERENCE: Record<
-  string,
-  { name: string; calories: number; protein: number; carbs: number; fat: number }
-> = {
-  "moong dal": { name: "Green gram dal (IFCT 2017)", calories: 325, protein: 24.5, carbs: 52.6, fat: 1.2 },
-  "toor dal": { name: "Red gram dal / Toor (IFCT 2017)", calories: 330, protein: 22.3, carbs: 55.2, fat: 1.4 },
-  "paneer": { name: "Paneer, cow milk (IFCT 2017)", calories: 265, protein: 18.3, carbs: 1.2, fat: 20.8 },
-  "rajma": { name: "Kidney beans, red (IFCT 2017)", calories: 299, protein: 22.9, carbs: 48.6, fat: 1.3 },
-  "chana": { name: "Bengal gram / Chickpea (IFCT 2017)", calories: 328, protein: 18.8, carbs: 51.8, fat: 5.1 },
-  "rice": { name: "Rice, raw milled (IFCT 2017)", calories: 356, protein: 7.9, carbs: 78.2, fat: 0.5 },
-  "roti": { name: "Whole wheat flour / Atta (IFCT 2017)", calories: 320, protein: 10.6, carbs: 64.2, fat: 1.5 },
-};
 
 const nutritionCache = new Map<string, { timestamp: number; payload: unknown }>();
 const CACHE_TTL_MS = 60 * 60 * 1000;
@@ -42,20 +35,20 @@ export async function GET(req: NextRequest) {
   }
 
   const results: SourceNutritionResult[] = [];
+  const matches: FoodDatabaseMatch[] = [];
 
   // 1. IFCT 2017 (ICMR-NIN) Indian food lookup
-  const ifctKey = Object.keys(IFCT_2017_REFERENCE).find((k) =>
-    key.includes(k)
-  );
-  if (ifctKey) {
-    const ref = IFCT_2017_REFERENCE[ifctKey];
+  const ifctMatches = searchIndianCatalog(query);
+  if (ifctMatches.length > 0) {
+    const primary = ifctMatches[0];
+    matches.push(...ifctMatches.slice(0, 4));
     results.push({
       source: "IFCT 2017 (ICMR-NIN)",
-      matchedName: ref.name,
-      caloriesPer100g: ref.calories,
-      proteinPer100g: ref.protein,
-      carbsPer100g: ref.carbs,
-      fatPer100g: ref.fat,
+      matchedName: primary.name,
+      caloriesPer100g: primary.per100g.calories,
+      proteinPer100g: primary.per100g.proteinG,
+      carbsPer100g: primary.per100g.carbsG,
+      fatPer100g: primary.per100g.fatG,
       status: "verified",
     });
   } else {
@@ -78,7 +71,7 @@ export async function GET(req: NextRequest) {
     const usdaRes = await fetch(
       `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(
         query
-      )}&pageSize=1&api_key=${encodeURIComponent(usdaKey)}`,
+      )}&pageSize=3&api_key=${encodeURIComponent(usdaKey)}`,
       { signal: controller.signal }
     );
     clearTimeout(timeout);
@@ -86,24 +79,34 @@ export async function GET(req: NextRequest) {
     if (usdaRes.ok) {
       const usdaJson = (await usdaRes.json()) as {
         foods?: {
+          fdcId?: number;
           description?: string;
-          foodNutrients?: { nutrientName?: string; value?: number }[];
+          foodNutrients?: { nutrientName?: string; unitName?: string; value?: number }[];
         }[];
       };
-      const food = usdaJson.foods?.[0];
-      if (food) {
-        const findNut = (name: string) =>
-          food.foodNutrients?.find((n) =>
-            (n.nutrientName || "").toLowerCase().includes(name)
-          )?.value ?? null;
+      const foods = usdaJson.foods ?? [];
+      if (foods.length > 0) {
+        for (const food of foods.slice(0, 2)) {
+          const per100g = extractUsdaNutrients(food.foodNutrients);
+          matches.push({
+            id: `usda-${food.fdcId ?? Math.random().toString(36).slice(2, 7)}`,
+            name: food.description ?? query,
+            source: "USDA FoodData Central",
+            sourceDetail: food.fdcId ? `FDC ID ${food.fdcId}` : undefined,
+            per100g,
+            defaultServingGrams: 100,
+            householdUnit: "100g",
+          });
+        }
+        const first = extractUsdaNutrients(foods[0].foodNutrients);
         results.push({
           source: "USDA FoodData Central",
-          matchedName: food.description ?? query,
-          caloriesPer100g: findNut("energy"),
-          proteinPer100g: findNut("protein"),
-          carbsPer100g: findNut("carbohydrate"),
-          fatPer100g: findNut("total lipid"),
-          status: "verified",
+          matchedName: foods[0].description ?? query,
+          caloriesPer100g: first.calories,
+          proteinPer100g: first.proteinG,
+          carbsPer100g: first.carbsG,
+          fatPer100g: first.fatG,
+          status: first.calories !== null ? "verified" : "missing",
         });
       } else {
         results.push({
@@ -138,7 +141,7 @@ export async function GET(req: NextRequest) {
     const offRes = await fetch(
       `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(
         query
-      )}&search_simple=1&action=process&json=1&page_size=1`,
+      )}&search_simple=1&action=process&json=1&page_size=2`,
       { signal: controller.signal }
     );
     clearTimeout(timeout);
@@ -146,22 +149,35 @@ export async function GET(req: NextRequest) {
     if (offRes.ok) {
       const offJson = (await offRes.json()) as {
         products?: {
+          code?: string;
           product_name?: string;
+          brands?: string;
           nutriments?: Record<string, number | undefined>;
         }[];
       };
-      const prod = offJson.products?.[0];
-      const nutr = prod?.nutriments;
-      if (prod && nutr) {
+      const products = offJson.products ?? [];
+      if (products.length > 0 && products[0].nutriments) {
+        const prod = products[0];
+        const per100g = extractOffNutrients(prod.nutriments);
+        matches.push({
+          id: `off-${prod.code ?? Math.random().toString(36).slice(2, 7)}`,
+          name: prod.product_name || query,
+          brand: prod.brands,
+          barcode: prod.code,
+          source: "Open Food Facts",
+          sourceDetail: prod.brands || undefined,
+          per100g,
+          defaultServingGrams: 100,
+          householdUnit: "100g",
+        });
         results.push({
           source: "Open Food Facts",
           matchedName: prod.product_name || query,
-          caloriesPer100g: nutr["energy-kcal_100g"] ?? null,
-          proteinPer100g: nutr["proteins_100g"] ?? null,
-          carbsPer100g: nutr["carbohydrates_100g"] ?? null,
-          fatPer100g: nutr["fat_100g"] ?? null,
-          status:
-            nutr["energy-kcal_100g"] != null ? "verified" : "missing",
+          caloriesPer100g: per100g.calories,
+          proteinPer100g: per100g.proteinG,
+          carbsPer100g: per100g.carbsG,
+          fatPer100g: per100g.fatG,
+          status: per100g.calories !== null ? "verified" : "missing",
         });
       } else {
         results.push({
@@ -189,7 +205,6 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  // Detect conflicting calorie figures (>20% variance across verified sources)
   const validCals = results
     .map((r) => r.caloriesPer100g)
     .filter((c): c is number => typeof c === "number" && c > 0);
@@ -209,7 +224,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const payload = { query, flag, flagReason, results };
+  const payload = { query, flag, flagReason, results, matches };
   nutritionCache.set(key, { timestamp: Date.now(), payload });
   return NextResponse.json({ ...payload, cached: false });
 }

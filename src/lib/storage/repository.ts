@@ -1,8 +1,11 @@
 import type {
   DailyMealPlan,
+  FoodDatabaseMatch,
+  FoodLogEntry,
   LiftLog,
   PlannerEntry,
   SplitId,
+  TrackerPreferences,
   UserProfile,
   WeeklyMealPlan,
   WeeklySchedule,
@@ -22,6 +25,10 @@ const KEYS = {
   MEAL_PLAN: "meal_plan",
   WEEKLY_MEAL_PLAN: "weekly_meal_plan",
   WORKOUT_HISTORY: "workout_history",
+  FOOD_LOGS: "food_logs",
+  FAVORITE_FOODS: "favorite_foods",
+  RECENT_FOODS: "recent_foods",
+  TRACKER_PREFS: "tracker_prefs",
 } as const;
 
 export interface WorkoutHistoryRecord {
@@ -43,6 +50,10 @@ export interface AccountBundle {
   mealPlan: DailyMealPlan | null;
   weeklyMealPlan: WeeklyMealPlan | null;
   workoutHistory: WorkoutHistoryRecord[];
+  foodLogs?: FoodLogEntry[];
+  favoriteFoods?: FoodDatabaseMatch[];
+  recentFoods?: FoodDatabaseMatch[];
+  trackerPrefs?: TrackerPreferences;
   updatedAt: string;
 }
 
@@ -155,6 +166,53 @@ export class FitnessRepository {
     this.adapter.setItem(userScope, KEYS.WORKOUT_HISTORY, history);
   }
 
+  getFoodLogs(userScope: string): FoodLogEntry[] {
+    return this.adapter.getItem<FoodLogEntry[]>(userScope, KEYS.FOOD_LOGS) ?? [];
+  }
+
+  saveFoodLogs(userScope: string, logs: FoodLogEntry[]): void {
+    this.adapter.setItem(userScope, KEYS.FOOD_LOGS, logs);
+    this.notifyUpdated(userScope);
+  }
+
+  getFavoriteFoods(userScope: string): FoodDatabaseMatch[] {
+    return (
+      this.adapter.getItem<FoodDatabaseMatch[]>(userScope, KEYS.FAVORITE_FOODS) ??
+      []
+    );
+  }
+
+  saveFavoriteFoods(userScope: string, foods: FoodDatabaseMatch[]): void {
+    this.adapter.setItem(userScope, KEYS.FAVORITE_FOODS, foods);
+    this.notifyUpdated(userScope);
+  }
+
+  getRecentFoods(userScope: string): FoodDatabaseMatch[] {
+    return (
+      this.adapter.getItem<FoodDatabaseMatch[]>(userScope, KEYS.RECENT_FOODS) ??
+      []
+    );
+  }
+
+  saveRecentFoods(userScope: string, foods: FoodDatabaseMatch[]): void {
+    this.adapter.setItem(userScope, KEYS.RECENT_FOODS, foods.slice(0, 20));
+    this.notifyUpdated(userScope);
+  }
+
+  getTrackerPreferences(userScope: string): TrackerPreferences {
+    return (
+      this.adapter.getItem<TrackerPreferences>(userScope, KEYS.TRACKER_PREFS) ?? {
+        hideCalories: false,
+        keepScannedPhotos: false,
+      }
+    );
+  }
+
+  saveTrackerPreferences(userScope: string, prefs: TrackerPreferences): void {
+    this.adapter.setItem(userScope, KEYS.TRACKER_PREFS, prefs);
+    this.notifyUpdated(userScope);
+  }
+
   exportBundle(userScope: string): AccountBundle {
     return {
       profile: this.getProfile(userScope),
@@ -167,6 +225,10 @@ export class FitnessRepository {
       mealPlan: this.getMealPlan(userScope),
       weeklyMealPlan: this.getWeeklyMealPlan(userScope),
       workoutHistory: this.getWorkoutHistory(userScope),
+      foodLogs: this.getFoodLogs(userScope),
+      favoriteFoods: this.getFavoriteFoods(userScope),
+      recentFoods: this.getRecentFoods(userScope),
+      trackerPrefs: this.getTrackerPreferences(userScope),
       updatedAt: new Date().toISOString(),
     };
   }
@@ -182,6 +244,10 @@ export class FitnessRepository {
     if (bundle.mealPlan) this.adapter.setItem(userScope, KEYS.MEAL_PLAN, bundle.mealPlan);
     if (bundle.weeklyMealPlan) this.adapter.setItem(userScope, KEYS.WEEKLY_MEAL_PLAN, bundle.weeklyMealPlan);
     if (bundle.workoutHistory) this.adapter.setItem(userScope, KEYS.WORKOUT_HISTORY, bundle.workoutHistory);
+    if (bundle.foodLogs) this.adapter.setItem(userScope, KEYS.FOOD_LOGS, bundle.foodLogs);
+    if (bundle.favoriteFoods) this.adapter.setItem(userScope, KEYS.FAVORITE_FOODS, bundle.favoriteFoods);
+    if (bundle.recentFoods) this.adapter.setItem(userScope, KEYS.RECENT_FOODS, bundle.recentFoods);
+    if (bundle.trackerPrefs) this.adapter.setItem(userScope, KEYS.TRACKER_PREFS, bundle.trackerPrefs);
   }
 
   clearAll(userScope: string): void {

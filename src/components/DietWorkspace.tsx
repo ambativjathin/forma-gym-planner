@@ -2,12 +2,14 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
   AlertTriangle,
   BookOpen,
+  Camera,
   CheckSquare,
   Clock,
   Database,
@@ -22,7 +24,10 @@ import { MEAL_RECIPES } from "@/lib/nutrition/recipes";
 import type {
   DailyMealPlan,
   DayOfWeek,
+  FoodLogEntry,
   MealOption,
+  MealSlot,
+  TrackerPreferences,
   UserProfile,
   WeeklyMealPlan,
 } from "@/types/fitness";
@@ -35,6 +40,8 @@ import {
   getFilteredMealsForSlot,
 } from "@/lib/nutrition/dietFilter";
 import { useAuthScope } from "./AuthProvider";
+import { DailyIntakeMeter, getTodayLocalIso } from "./DailyIntakeMeter";
+import { FoodLoggerModal } from "./FoodLoggerModal";
 
 const FALLBACK_PROFILE: UserProfile = {
   id: "guest",
@@ -117,6 +124,57 @@ export function DietWorkspace() {
   const [foodQuery, setFoodQuery] = useState("paneer");
   const [crossRef, setCrossRef] = useState<CrossRefResponse | null>(null);
   const [crossRefLoading, setCrossRefLoading] = useState(false);
+
+  // Daily intake meter & food logger
+  const searchParams = useSearchParams();
+  const [selectedDate, setSelectedDate] = useState<string>(() => getTodayLocalIso());
+  const [foodLogs, setFoodLogs] = useState<FoodLogEntry[]>([]);
+  const [trackerPrefs, setTrackerPrefs] = useState<TrackerPreferences>({
+    hideCalories: false,
+    keepScannedPhotos: false,
+  });
+  const [hasWorkoutToday, setHasWorkoutToday] = useState(false);
+  const [loggerOpen, setLoggerOpen] = useState(false);
+  const [loggerTab, setLoggerTab] = useState<"photo" | "barcode" | "search">("photo");
+  const [loggerMeal, setLoggerMeal] = useState<MealSlot>("lunch");
+  const [editingLogEntry, setEditingLogEntry] = useState<FoodLogEntry | null>(null);
+
+  useEffect(() => {
+    setFoodLogs(fitnessRepo.getFoodLogs(userScope));
+    setTrackerPrefs(fitnessRepo.getTrackerPreferences(userScope));
+
+    const openListener = () => {
+      setEditingLogEntry(null);
+      setLoggerTab("photo");
+      setLoggerOpen(true);
+    };
+    window.addEventListener("forma-open-food-logger", openListener);
+    return () => window.removeEventListener("forma-open-food-logger", openListener);
+  }, [userScope]);
+
+  useEffect(() => {
+    if (searchParams.get("log") === "1") {
+      setEditingLogEntry(null);
+      setLoggerTab("photo");
+      setLoggerOpen(true);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const [y, m, d] = selectedDate.split("-").map(Number);
+    const dt = new Date(y, (m || 1) - 1, d || 1);
+    const dayMap: DayOfWeek[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const dow = dayMap[dt.getDay()] ?? "mon";
+    const activeSchedule = fitnessRepo
+      .getSchedules(userScope)
+      .find((s) => s.isActive);
+    const plannerEntries = fitnessRepo.getPlannerEntries(userScope);
+    const scheduledWorkout = activeSchedule?.days[dow]?.type === "workout";
+    const plannerWorkout = plannerEntries.some(
+      (e) => e.day === dow && e.kind === "workout"
+    );
+    setHasWorkoutToday(Boolean(scheduledWorkout || plannerWorkout));
+  }, [selectedDate, userScope]);
 
   useEffect(() => {
     const savedProfile = fitnessRepo.getProfile(userScope);
@@ -311,6 +369,18 @@ export function DietWorkspace() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => {
+              setEditingLogEntry(null);
+              setLoggerTab("photo");
+              setLoggerOpen(true);
+            }}
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-3.5 py-2 text-xs font-bold cursor-pointer"
+          >
+            <Camera className="h-3.5 w-3.5" />
+            Scan / Log Food
+          </button>
+          <button
+            type="button"
             onClick={handleRegeneratePlan}
             className="nb-btn inline-flex items-center gap-1.5 bg-[var(--mustard)] text-[#141414] px-3.5 py-2 text-xs font-bold cursor-pointer"
           >
@@ -319,6 +389,50 @@ export function DietWorkspace() {
           </button>
         </div>
       </section>
+
+      <DailyIntakeMeter
+        userScope={userScope}
+        profile={profile}
+        baseTargets={{
+          calories: targets.targetCalories,
+          proteinG: targets.proteinG,
+          carbsG: targets.carbsG,
+          fatG: targets.fatG,
+        }}
+        hasWorkoutToday={hasWorkoutToday}
+        selectedDate={selectedDate}
+        onChangeDate={setSelectedDate}
+        foodLogs={foodLogs}
+        trackerPrefs={trackerPrefs}
+        onUpdatePrefs={(next) => {
+          setTrackerPrefs(next);
+          fitnessRepo.saveTrackerPreferences(userScope, next);
+        }}
+        onDeleteEntry={(entryId) => {
+          const next = foodLogs.filter((l) => l.id !== entryId);
+          setFoodLogs(next);
+          fitnessRepo.saveFoodLogs(userScope, next);
+        }}
+        onEditEntry={(entry) => {
+          setEditingLogEntry(entry);
+          setLoggerOpen(true);
+        }}
+        onOpenLogger={(t = "search", meal = "lunch") => {
+          setEditingLogEntry(null);
+          setLoggerTab(t);
+          setLoggerMeal(meal);
+          setLoggerOpen(true);
+        }}
+        onQuickLogFood={(entry) => {
+          setFoodLogs((prev) => [entry, ...prev]);
+        }}
+        onClearAllData={() => {
+          fitnessRepo.clearAll(userScope);
+          setFoodLogs([]);
+          setTrackerPrefs({ hideCalories: false, keepScannedPhotos: false });
+          setHasSavedProfile(false);
+        }}
+      />
 
       {/* Safety Guardrail Notice */}
       {targets.deficitBlocked && (
@@ -861,6 +975,24 @@ export function DietWorkspace() {
           </div>
         </div>
       )}
+
+      <FoodLoggerModal
+        open={loggerOpen}
+        onClose={() => {
+          setLoggerOpen(false);
+          setEditingLogEntry(null);
+        }}
+        userScope={userScope}
+        profile={profile}
+        selectedDate={selectedDate}
+        defaultMeal={loggerMeal}
+        initialTab={loggerTab}
+        editingEntry={editingLogEntry}
+        trackerPrefs={trackerPrefs}
+        onSaved={() => {
+          setFoodLogs(fitnessRepo.getFoodLogs(userScope));
+        }}
+      />
     </div>
   );
 }

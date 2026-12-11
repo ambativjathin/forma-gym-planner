@@ -226,3 +226,80 @@ export interface WeeklyMealPlan {
   days: Record<DayOfWeek, DailyMealPlan>;
   updatedAt: string;
 }
+
+export type MealSlot = "breakfast" | "lunch" | "snack" | "dinner";
+
+export type NutrientKey =
+  | "calories"
+  | "proteinG"
+  | "carbsG"
+  | "fatG"
+  | "fibreG"
+  | "sugarG"
+  | "sodiumMg"
+  | "ironMg"
+  | "calciumMg"
+  | "vitaminAMcg"
+  | "vitaminCMg"
+  | "vitaminDMcg"
+  | "vitaminB12Mcg"
+  | "folateMcg"
+  | "potassiumMg"
+  | "magnesiumMg"
+  | "zincMg";
+
+export type NutrientValues = Record<NutrientKey, number | null>;
+
+export type NutritionSourceName =
+  | "IFCT 2017 (ICMR-NIN)"
+  | "USDA FoodData Central"
+  | "Open Food Facts"
+  | "Manual";
+
+export interface FoodDatabaseMatch {
+  id: string;
+  name: string;
+  brand?: string;
+  barcode?: string;
+  source: NutritionSourceName;
+  sourceDetail?: string;
+  per100g: NutrientValues;
+  defaultServingGrams: number;
+  householdUnit?: string;
+  dietTags?: DietType[];
+  allergens?: string[];
+  isIndianDish?: boolean;
+}
+
+export interface FoodLogItem {
+  id: string;
+  name: string;
+  matchedFood: FoodDatabaseMatch;
+  portionGrams: number;
+  householdLabel?: string;
+  confidence?: number;
+  nutrients: NutrientValues;
+  missingNutrients: NutrientKey[];
+  isEstimated: boolean;
+  dietConflicts: string[];
+  allergyConflicts: string[];
+}
+
+export interface FoodLogEntry {
+  id: string;
+  date: string; // YYYY-MM-DD local date
+  meal: MealSlot;
+  loggedAt: string;
+  inputMethod: "photo" | "barcode" | "search" | "manual";
+  items: FoodLogItem[];
+  totals: NutrientValues;
+  missingNutrients: NutrientKey[];
+  hasEstimatedItems: boolean;
+  photoDataUrl?: string;
+  note?: string;
+}
+
+export interface TrackerPreferences {
+  hideCalories: boolean;
+  keepScannedPhotos: boolean;
+}

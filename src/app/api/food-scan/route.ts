@@ -1,0 +1,279 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export interface ScannedFoodDetection {
+  name: string;
+  grams: number;
+  householdUnit: string;
+  confidence: number;
+}
+
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+const MAX_BASE64_BYTES = 4 * 1024 * 1024; // ~4 MB base64 limit
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX = 12;
+const ipRequests = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const timestamps = (ipRequests.get(ip) ?? []).filter(
+    (t) => now - t < RATE_LIMIT_WINDOW_MS
+  );
+  if (timestamps.length >= RATE_LIMIT_MAX) {
+    ipRequests.set(ip, timestamps);
+    return true;
+  }
+  timestamps.push(now);
+  ipRequests.set(ip, timestamps);
+  return false;
+}
+
+const SYSTEM_PROMPT = `You are a food recognition parser. Inspect the image and return ONLY valid JSON with no markdown or extra text:
+{
+  "isFood": boolean,
+  "reason": string,
+  "items": [
+    {
+      "name": string,
+      "grams": number,
+      "householdUnit": string,
+      "confidence": number
+    }
+  ]
+}
+Rules:
+- If the image does not show food/drink or is too blurry to identify, set "isFood": false and "items": [].
+- Identify Indian dishes accurately (e.g., "moong dal", "white rice", "whole wheat roti", "palak paneer", "mixed vegetable sabzi", "poha", "idli").
+- Do NOT include calories or macros. Only item name, estimated grams, household unit (e.g. "1 katori", "2 rotis"), and confidence between 0 and 1.`;
+
+function parseStructuredOutput(rawText: string): {
+  isFood: boolean;
+  reason?: string;
+  items: ScannedFoodDetection[];
+} | null {
+  const cleaned = rawText
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
+  const jsonStart = cleaned.indexOf("{");
+  const jsonEnd = cleaned.lastIndexOf("}");
+  if (jsonStart === -1 || jsonEnd === -1) return null;
+
+  try {
+    const parsed = JSON.parse(cleaned.slice(jsonStart, jsonEnd + 1)) as {
+      isFood?: boolean;
+      reason?: string;
+      items?: {
+        name?: unknown;
+        grams?: unknown;
+        householdUnit?: unknown;
+        confidence?: unknown;
+      }[];
+    };
+    const items: ScannedFoodDetection[] = (parsed.items ?? [])
+      .filter((i) => typeof i.name === "string" && i.name.trim().length > 0)
+      .map((i) => ({
+        name: String(i.name).trim(),
+        grams:
+          typeof i.grams === "number" && Number.isFinite(i.grams) && i.grams > 0
+            ? Math.min(2000, Math.round(i.grams))
+            : 100,
+        householdUnit:
+          typeof i.householdUnit === "string" && i.householdUnit.trim()
+            ? i.householdUnit.trim()
+            : "1 serving",
+        confidence:
+          typeof i.confidence === "number" && Number.isFinite(i.confidence)
+            ? Math.max(0, Math.min(1, Number(i.confidence.toFixed(2))))
+            : 0.5,
+      }));
+    return {
+      isFood: Boolean(parsed.isFood) && items.length > 0,
+      reason: typeof parsed.reason === "string" ? parsed.reason : undefined,
+      items,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (isRateLimited(ip)) {
+    return NextResponse.json(
+      {
+        error: "Too many photo scans in a short time. Please wait a minute or enter food manually.",
+        fallbackToManual: true,
+      },
+      { status: 429 }
+    );
+  }
+
+  let body: { imageBase64?: unknown; mimeType?: unknown };
+  try {
+    body = (await req.json()) as { imageBase64?: unknown; mimeType?: unknown };
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
+  const rawBase64 =
+    typeof body.imageBase64 === "string"
+      ? body.imageBase64.replace(/^data:[^;]+;base64,/, "").trim()
+      : "";
+
+  if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+    return NextResponse.json(
+      { error: "Unsupported file type. Please upload a JPEG, PNG, or WebP photo." },
+      { status: 400 }
+    );
+  }
+
+  if (!rawBase64 || rawBase64.length > MAX_BASE64_BYTES) {
+    return NextResponse.json(
+      { error: "Image is empty or exceeds the 4 MB upload limit." },
+      { status: 400 }
+    );
+  }
+
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+
+  if (!geminiKey && !openaiKey) {
+    return NextResponse.json(
+      {
+        configured: false,
+        fallbackToManual: true,
+        isFood: false,
+        items: [],
+        message:
+          "Photo recognition is unavailable right now. Please search or enter your food manually.",
+      },
+      { status: 200 }
+    );
+  }
+
+  try {
+    let rawOutput = "";
+
+    if (geminiKey) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+          geminiKey
+        )}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: SYSTEM_PROMPT },
+                  {
+                    inline_data: {
+                      mime_type: mimeType,
+                      data: rawBase64,
+                    },
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: "application/json",
+            },
+          }),
+        }
+      );
+      clearTimeout(timeout);
+      if (!res.ok) {
+        throw new Error(`Vision API HTTP ${res.status}`);
+      }
+      const json = (await res.json()) as {
+        candidates?: { content?: { parts?: { text?: string }[] } }[];
+      };
+      rawOutput = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    } else if (openaiKey) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${openaiKey}`,
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          temperature: 0.1,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            {
+              role: "user",
+              content: [
+                { type: "text", text: "Identify all food items and approximate portions." },
+                {
+                  type: "image_url",
+                  image_url: { url: `data:${mimeType};base64,${rawBase64}` },
+                },
+              ],
+            },
+          ],
+        }),
+      });
+      clearTimeout(timeout);
+      if (!res.ok) {
+        throw new Error(`Vision API HTTP ${res.status}`);
+      }
+      const json = (await res.json()) as {
+        choices?: { message?: { content?: string } }[];
+      };
+      rawOutput = json.choices?.[0]?.message?.content ?? "";
+    }
+
+    const parsed = parseStructuredOutput(rawOutput);
+    if (!parsed || !parsed.isFood || parsed.items.length === 0) {
+      return NextResponse.json({
+        configured: true,
+        isFood: false,
+        lowConfidence: true,
+        fallbackToManual: true,
+        items: [],
+        message:
+          parsed?.reason ||
+          "Could not clearly detect food in this image. Please search or enter items manually.",
+      });
+    }
+
+    const maxConf = Math.max(...parsed.items.map((i) => i.confidence));
+    return NextResponse.json({
+      configured: true,
+      isFood: true,
+      lowConfidence: maxConf < 0.45,
+      fallbackToManual: maxConf < 0.45,
+      items: parsed.items,
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        configured: true,
+        fallbackToManual: true,
+        isFood: false,
+        items: [],
+        message:
+          "Photo analysis timed out or failed. Please enter or search your food manually.",
+      },
+      { status: 502 }
+    );
+  }
+}
