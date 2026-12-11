@@ -83,6 +83,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("forma-profile-updated", syncName);
   }, [userScope]);
 
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Ignore registration errors in unsupported/restricted contexts
+      });
+    }
+  }, []);
+
   const displayName = customName || user?.name || "Member";
 
   const dockItems: DockItemData[] = NAV_ITEMS.map((item) => {
