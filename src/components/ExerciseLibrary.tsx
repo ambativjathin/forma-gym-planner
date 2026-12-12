@@ -2,10 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Dumbbell, FileText, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Dumbbell, Search } from "lucide-react";
 import {
   DATASET_EXERCISES,
-  EXERCISE_MATCH_REPORT,
   filterDatasetExercises,
   UNIQUE_BODY_PARTS,
   UNIQUE_RAW_EQUIPMENT,
@@ -35,7 +34,6 @@ export function ExerciseLibrary() {
   const [bodyPart, setBodyPart] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
   const [page, setPage] = useState(1);
-  const [showReport, setShowReport] = useState(false);
 
   const filtered = useMemo(
     () =>
@@ -77,14 +75,6 @@ export function ExerciseLibrary() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setShowReport((v) => !v)}
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-2 text-xs font-bold"
-          >
-            <FileText className="h-3.5 w-3.5" />
-            {showReport ? "Hide Match Report" : "Catalog Match Report"}
-          </button>
           <Link
             href="/workouts"
             className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-3 py-2 text-xs font-bold"
@@ -94,45 +84,6 @@ export function ExerciseLibrary() {
           </Link>
         </div>
       </section>
-
-      {showReport && (
-        <section className="nb-card bg-[var(--surface)] p-4 sm:p-5 space-y-3 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold">
-              Forma Catalog Match Report (Exact Name Matching)
-            </h2>
-            <span className="font-mono text-[var(--muted)]">
-              {EXERCISE_MATCH_REPORT.matchedCount} matched ·{" "}
-              {EXERCISE_MATCH_REPORT.unmatchedCount} unmatched
-            </span>
-          </div>
-          <p className="text-[var(--muted)]">{EXERCISE_MATCH_REPORT.licenseNote}</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-            <div>
-              <p className="font-mono font-bold uppercase mb-1">
-                Matched ({EXERCISE_MATCH_REPORT.matchedCount})
-              </p>
-              <ul className="space-y-1 max-h-40 overflow-y-auto border border-[var(--border)] bg-[var(--bg)] p-2">
-                {EXERCISE_MATCH_REPORT.matched.map((m) => (
-                  <li key={m.formaId}>
-                    {m.formaName} → <span className="font-mono">{m.datasetId}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="font-mono font-bold uppercase mb-1">
-                Unmatched in Dataset ({EXERCISE_MATCH_REPORT.unmatchedCount})
-              </p>
-              <ul className="space-y-1 max-h-40 overflow-y-auto border border-[var(--border)] bg-[var(--bg)] p-2">
-                {EXERCISE_MATCH_REPORT.unmatched.map((u) => (
-                  <li key={u.formaId}>{u.formaName}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Search & Filters */}
       <section className="nb-card bg-[var(--surface)] p-4 space-y-3">
