@@ -301,6 +301,18 @@ export function PlannerWorkspace() {
     persistEntries(entries.filter((e) => e.id !== entryId));
   };
 
+  const deleteWeightLog = (id: string) => {
+    const next = weightLogs.filter((w) => w.id !== id);
+    setWeightLogs(next);
+    fitnessRepo.saveWeightLogs(userScope, next);
+  };
+
+  const deleteLiftLog = (id: string) => {
+    const next = liftLogs.filter((l) => l.id !== id);
+    setLiftLogs(next);
+    fitnessRepo.saveLiftLogs(userScope, next);
+  };
+
   const handleExportIcs = () => {
     const ics = generateWeeklyIcs(weekEntries, weekStartIso);
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
@@ -824,15 +836,23 @@ export function PlannerWorkspace() {
               weightLogs.map((w) => (
                 <div
                   key={w.id}
-                  className="flex items-center justify-between rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs"
                 >
                   <span className="font-mono">{w.date}</span>
                   <span className="font-mono font-semibold">
                     {w.weightKg} kg
                   </span>
-                  <span className="text-[var(--muted)] truncate max-w-[120px]">
+                  <span className="text-[var(--muted)] truncate max-w-[100px]">
                     {w.note || "—"}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => deleteWeightLog(w.id)}
+                    aria-label={`Delete weight log ${w.date}`}
+                    className="p-1 text-[var(--muted)] hover:text-[var(--terracotta)] cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               ))
             )}
@@ -932,19 +952,31 @@ export function PlannerWorkspace() {
                     key={l.id}
                     className="flex items-center justify-between rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs gap-2"
                   >
-                    <div>
-                      <span className="font-medium">{l.exerciseName}</span>
+                    <div className="min-w-0">
+                      <span className="font-medium block truncate">
+                        {l.exerciseName}
+                      </span>
                       <span className="block font-mono text-[10px] text-[var(--muted)]">
                         {l.date}
                       </span>
                     </div>
-                    <div className="text-right font-mono">
-                      <span>
-                        {l.weightKg} kg × {l.sets}×{l.reps}
-                      </span>
-                      <span className="block text-[10px] text-[var(--olive)]">
-                        Est. Max (1RM): {est1RM} kg
-                      </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="text-right font-mono">
+                        <span>
+                          {l.weightKg} kg × {l.sets}×{l.reps}
+                        </span>
+                        <span className="block text-[10px] text-[var(--olive)]">
+                          Est. Max (1RM): {est1RM} kg
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteLiftLog(l.id)}
+                        aria-label={`Delete lift log ${l.exerciseName} ${l.date}`}
+                        className="p-1 text-[var(--muted)] hover:text-[var(--terracotta)] cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
                 );
