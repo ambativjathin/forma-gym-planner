@@ -126,7 +126,7 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const syncedScopeRef = useRef<string | null>(null);
 
-  // Pull cloud account data on Google sign-in, and push local changes automatically
+  // Pull cloud account data on Google sign-in & tab focus, and push local changes automatically
   useEffect(() => {
     if (!value.isGoogleSignedIn) {
       syncedScopeRef.current = null;
@@ -134,10 +134,29 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
       return;
     }
     const scope = value.userScope;
+    const localTsKey = `forma_bundle_ts_${scope}`;
     let active = true;
 
-    if (syncedScopeRef.current !== scope) {
-      syncedScopeRef.current = scope;
+    const getLocalBundleTs = () => {
+      try {
+        const stored = localStorage.getItem(localTsKey);
+        if (stored) return Date.parse(stored) || 0;
+      } catch {
+        // ignore
+      }
+      const lp = fitnessRepo.getProfile(scope);
+      return lp?.updatedAt ? Date.parse(lp.updatedAt) || 0 : 0;
+    };
+
+    const setLocalBundleTs = (iso: string) => {
+      try {
+        localStorage.setItem(localTsKey, iso);
+      } catch {
+        // ignore
+      }
+    };
+
+    const pullFromCloud = () => {
       setCloudSyncStatus("syncing");
       fetch("/api/sync", { cache: "no-store" })
         .then((r) => r.json())
@@ -148,24 +167,26 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
             return;
           }
           const localProfile = fitnessRepo.getProfile(scope);
-          const cloudProfile = res.data?.profile;
-          const localUpdated = localProfile?.updatedAt
-            ? Date.parse(localProfile.updatedAt)
-            : 0;
-          const cloudUpdated = cloudProfile?.updatedAt
-            ? Date.parse(cloudProfile.updatedAt)
+          const localUpdated = getLocalBundleTs();
+          const cloudUpdated = res.data?.updatedAt
+            ? Date.parse(res.data.updatedAt)
+            : res.data?.profile?.updatedAt
+            ? Date.parse(res.data.profile.updatedAt)
             : 0;
 
           if (res.data && (!localProfile?.onboardingCompleted || cloudUpdated > localUpdated)) {
             fitnessRepo.importBundle(scope, res.data);
+            if (res.data.updatedAt) setLocalBundleTs(res.data.updatedAt);
             window.dispatchEvent(new Event("forma-profile-updated"));
             window.dispatchEvent(new Event("forma-cloud-synced"));
             setCloudSyncStatus("synced");
-          } else if (localProfile?.onboardingCompleted && (!res.data || localUpdated >= cloudUpdated)) {
+          } else if (localProfile?.onboardingCompleted && (!res.data || localUpdated > cloudUpdated)) {
+            const bundle = fitnessRepo.exportBundle(scope);
+            setLocalBundleTs(bundle.updatedAt);
             fetch("/api/sync", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(fitnessRepo.exportBundle(scope)),
+              body: JSON.stringify(bundle),
             })
               .then((r) => r.json())
               .then((d: { saved?: boolean }) => {
@@ -174,12 +195,13 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
               .catch(() => {
                 if (active) setCloudSyncStatus("local");
               });
-          } else {
+          } else if (!localProfile?.onboardingCompleted && !res.data) {
             // Neither cloud nor google scope has a profile yet — transfer guest data if present
             const guestProfile = fitnessRepo.getProfile("guest");
             if (guestProfile?.onboardingCompleted) {
               const guestBundle = fitnessRepo.exportBundle("guest");
               fitnessRepo.importBundle(scope, guestBundle);
+              setLocalBundleTs(guestBundle.updatedAt);
               window.dispatchEvent(new Event("forma-profile-updated"));
               window.dispatchEvent(new Event("forma-cloud-synced"));
               fetch("/api/sync", {
@@ -189,23 +211,40 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
               }).catch(() => {});
             }
             setCloudSyncStatus("synced");
+          } else {
+            setCloudSyncStatus("synced");
           }
         })
         .catch(() => {
           if (active) setCloudSyncStatus("local");
         });
+    };
+
+    if (syncedScopeRef.current !== scope) {
+      syncedScopeRef.current = scope;
+      pullFromCloud();
     }
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        pullFromCloud();
+      }
+    };
 
     const handleStorageUpdate = (ev: Event) => {
       const detail = (ev as CustomEvent<{ userScope?: string }>).detail;
       if (detail?.userScope !== scope) return;
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
       setCloudSyncStatus("syncing");
+      const nowIso = new Date().toISOString();
+      setLocalBundleTs(nowIso);
       syncTimerRef.current = setTimeout(() => {
+        const bundle = fitnessRepo.exportBundle(scope);
+        bundle.updatedAt = nowIso;
         fetch("/api/sync", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(fitnessRepo.exportBundle(scope)),
+          body: JSON.stringify(bundle),
         })
           .then((r) => r.json())
           .then((d: { saved?: boolean }) => {
@@ -218,9 +257,11 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
     };
 
     window.addEventListener("forma-storage-updated", handleStorageUpdate);
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       active = false;
       window.removeEventListener("forma-storage-updated", handleStorageUpdate);
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
   }, [value.isGoogleSignedIn, value.userScope]);

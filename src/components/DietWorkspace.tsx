@@ -144,8 +144,11 @@ export function DietWorkspace() {
   const [editingLogEntry, setEditingLogEntry] = useState<FoodLogEntry | null>(null);
 
   useEffect(() => {
-    setFoodLogs(fitnessRepo.getFoodLogs(userScope));
-    setTrackerPrefs(fitnessRepo.getTrackerPreferences(userScope));
+    const syncFoodState = () => {
+      setFoodLogs(fitnessRepo.getFoodLogs(userScope));
+      setTrackerPrefs(fitnessRepo.getTrackerPreferences(userScope));
+    };
+    syncFoodState();
 
     const openListener = () => {
       setEditingLogEntry(null);
@@ -153,7 +156,13 @@ export function DietWorkspace() {
       setLoggerOpen(true);
     };
     window.addEventListener("forma-open-food-logger", openListener);
-    return () => window.removeEventListener("forma-open-food-logger", openListener);
+    window.addEventListener("forma-cloud-synced", syncFoodState);
+    window.addEventListener("forma-storage-updated", syncFoodState);
+    return () => {
+      window.removeEventListener("forma-open-food-logger", openListener);
+      window.removeEventListener("forma-cloud-synced", syncFoodState);
+      window.removeEventListener("forma-storage-updated", syncFoodState);
+    };
   }, [userScope]);
 
   useEffect(() => {
