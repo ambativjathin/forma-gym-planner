@@ -163,45 +163,60 @@ export async function POST(req: NextRequest) {
     let rawOutput = "";
 
     if (geminiKey) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-          geminiKey
-        )}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  { text: SYSTEM_PROMPT },
+      const models = ["gemini-flash-latest", "gemini-3.5-flash-lite"];
+      let lastError = "";
+      for (const model of models) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 25000);
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+              geminiKey
+            )}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: JSON.stringify({
+                contents: [
                   {
-                    inline_data: {
-                      mime_type: mimeType,
-                      data: rawBase64,
-                    },
+                    parts: [
+                      { text: SYSTEM_PROMPT },
+                      {
+                        inline_data: {
+                          mime_type: mimeType,
+                          data: rawBase64,
+                        },
+                      },
+                    ],
                   },
                 ],
-              },
-            ],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: "application/json",
-            },
-          }),
+                generationConfig: {
+                  temperature: 0.1,
+                  responseMimeType: "application/json",
+                },
+              }),
+            }
+          );
+          clearTimeout(timeout);
+          if (!res.ok) {
+            lastError = `Vision API HTTP ${res.status}`;
+            if (res.status === 404 || res.status === 429) continue;
+            throw new Error(lastError);
+          }
+          const json = (await res.json()) as {
+            candidates?: { content?: { parts?: { text?: string }[] } }[];
+          };
+          rawOutput = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+          if (rawOutput) break;
+        } catch (err) {
+          clearTimeout(timeout);
+          lastError = err instanceof Error ? err.message : "Vision API error";
         }
-      );
-      clearTimeout(timeout);
-      if (!res.ok) {
-        throw new Error(`Vision API HTTP ${res.status}`);
       }
-      const json = (await res.json()) as {
-        candidates?: { content?: { parts?: { text?: string }[] } }[];
-      };
-      rawOutput = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+      if (!rawOutput) {
+        throw new Error(lastError || "Vision API failed");
+      }
     } else if (openaiKey) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
