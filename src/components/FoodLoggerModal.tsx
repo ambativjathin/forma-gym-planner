@@ -82,17 +82,21 @@ export function FoodLoggerModal({
   // Photo scan state
   const [scanLoading, setScanLoading] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [photoCameraActive, setPhotoCameraActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const photoVideoRef = useRef<HTMLVideoElement>(null);
+  const photoStreamRef = useRef<MediaStream | null>(null);
 
   // Barcode state
   const [barcodeInput, setBarcodeInput] = useState("");
   const [barcodeLoading, setBarcodeLoading] = useState(false);
   const [barcodeError, setBarcodeError] = useState<string | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
-  const [barcodeSupported, setBarcodeSupported] = useState(false);
+  const [cameraSupported, setCameraSupported] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const zxingControlsRef = useRef<{ stop: () => void } | null>(null);
 
   // Search / manual / recent / favourites
   const [searchQuery, setSearchQuery] = useState("");
@@ -115,8 +119,8 @@ export function FoodLoggerModal({
 
   useEffect(() => {
     if (!open) return;
-    setBarcodeSupported(
-      typeof window !== "undefined" && "BarcodeDetector" in window
+    setCameraSupported(
+      typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)
     );
     setRecentFoods(fitnessRepo.getRecentFoods(userScope));
     setFavoriteFoods(fitnessRepo.getFavoriteFoods(userScope));
@@ -140,19 +144,87 @@ export function FoodLoggerModal({
     }
   }, [open, editingEntry, initialTab, defaultMeal, userScope]);
 
-  // Cleanup camera stream when modal closes or tab switches
+  // Cleanup camera streams when modal closes or tab switches
   useEffect(() => {
     if (!open || tab !== "barcode") {
       stopBarcodeCamera();
     }
+    if (!open || tab !== "photo") {
+      stopPhotoCamera();
+    }
   }, [open, tab]);
 
+  function stopPhotoCamera() {
+    if (photoStreamRef.current) {
+      photoStreamRef.current.getTracks().forEach((t) => t.stop());
+      photoStreamRef.current = null;
+    }
+    if (photoVideoRef.current) {
+      photoVideoRef.current.srcObject = null;
+    }
+    setPhotoCameraActive(false);
+  }
+
   function stopBarcodeCamera() {
+    if (zxingControlsRef.current) {
+      try {
+        zxingControlsRef.current.stop();
+      } catch {
+        // ignore stop errors
+      }
+      zxingControlsRef.current = null;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setCameraActive(false);
+  }
+
+  async function startPhotoCamera() {
+    setScanError(null);
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      cameraInputRef.current?.click();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+      });
+      photoStreamRef.current = stream;
+      setPhotoCameraActive(true);
+      if (photoVideoRef.current) {
+        photoVideoRef.current.srcObject = stream;
+        await photoVideoRef.current.play();
+      }
+    } catch {
+      stopPhotoCamera();
+      cameraInputRef.current?.click();
+    }
+  }
+
+  async function capturePhotoFromCamera() {
+    const video = photoVideoRef.current;
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    stopPhotoCamera();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.9)
+    );
+    if (blob) {
+      const file = new File([blob], `meal-${Date.now()}.jpg`, {
+        type: "image/jpeg",
+      });
+      await handlePhotoSelected(file);
+    }
   }
 
   async function lookupFoods(query: string): Promise<FoodDatabaseMatch[]> {
@@ -378,7 +450,7 @@ export function FoodLoggerModal({
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
+        video: { facingMode: { ideal: "environment" } },
       });
       streamRef.current = stream;
       setCameraActive(true);
@@ -389,34 +461,49 @@ export function FoodLoggerModal({
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const DetectorCtor = (window as any).BarcodeDetector;
-      if (!DetectorCtor) {
-        setBarcodeError("Live barcode scanning is unsupported in this browser. Enter the barcode below.");
+      if (DetectorCtor) {
+        const detector = new DetectorCtor({
+          formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"],
+        });
+
+        const scanFrame = async () => {
+          if (!streamRef.current || !videoRef.current) return;
+          try {
+            const codes = (await detector.detect(videoRef.current)) as {
+              rawValue?: string;
+            }[];
+            if (codes.length > 0 && codes[0].rawValue) {
+              setBarcodeInput(codes[0].rawValue);
+              await lookupBarcode(codes[0].rawValue);
+              return;
+            }
+          } catch {
+            // ignore transient detection frame errors
+          }
+          if (streamRef.current) {
+            requestAnimationFrame(scanFrame);
+          }
+        };
+        requestAnimationFrame(scanFrame);
         return;
       }
 
-      const detector = new DetectorCtor({
-        formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"],
-      });
-
-      const scanFrame = async () => {
-        if (!streamRef.current || !videoRef.current) return;
-        try {
-          const codes = (await detector.detect(videoRef.current)) as {
-            rawValue?: string;
-          }[];
-          if (codes.length > 0 && codes[0].rawValue) {
-            setBarcodeInput(codes[0].rawValue);
-            await lookupBarcode(codes[0].rawValue);
-            return;
+      // Fallback for desktop Chrome, Firefox, and iOS Safari using @zxing/browser
+      const { BrowserMultiFormatReader } = await import("@zxing/browser");
+      const reader = new BrowserMultiFormatReader();
+      if (!videoRef.current) return;
+      const controls = await reader.decodeFromStream(
+        stream,
+        videoRef.current,
+        (result) => {
+          const text = result?.getText();
+          if (text && streamRef.current) {
+            setBarcodeInput(text);
+            void lookupBarcode(text);
           }
-        } catch {
-          // ignore transient detection frame errors
         }
-        if (streamRef.current) {
-          requestAnimationFrame(scanFrame);
-        }
-      };
-      requestAnimationFrame(scanFrame);
+      );
+      zxingControlsRef.current = controls;
     } catch {
       setBarcodeError("Camera permission denied or unavailable. Enter the barcode manually below.");
       stopBarcodeCamera();
@@ -592,7 +679,7 @@ export function FoodLoggerModal({
                   <button
                     type="button"
                     disabled={scanLoading}
-                    onClick={() => cameraInputRef.current?.click()}
+                    onClick={startPhotoCamera}
                     className="nb-btn flex items-center justify-center gap-2 bg-[var(--terracotta)] px-4 py-3 text-sm font-bold text-[#141414] disabled:opacity-60"
                   >
                     <Camera className="h-4 w-4" />
@@ -607,6 +694,33 @@ export function FoodLoggerModal({
                     <Upload className="h-4 w-4" />
                     Upload Photo
                   </button>
+                </div>
+
+                <div className={photoCameraActive ? "space-y-2" : "hidden"}>
+                  <video
+                    ref={photoVideoRef}
+                    playsInline
+                    muted
+                    autoPlay
+                    className="w-full max-h-64 border-[3px] border-[var(--border)] bg-black object-cover"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={capturePhotoFromCamera}
+                      className="nb-btn flex items-center gap-1.5 bg-[var(--terracotta)] px-4 py-2 text-xs font-bold text-[#141414]"
+                    >
+                      <Camera className="h-4 w-4" />
+                      Capture Photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={stopPhotoCamera}
+                      className="nb-btn bg-[var(--bg)] px-3 py-2 text-xs font-bold text-[var(--ink)]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
 
                 <input
@@ -653,9 +767,9 @@ export function FoodLoggerModal({
                   Scan a packaged food barcode or enter the digits manually to look up Open Food Facts nutrition data.
                 </p>
 
-                {barcodeSupported && (
+                {cameraSupported && (
                   <div className="space-y-2">
-                    {!cameraActive ? (
+                    {!cameraActive && (
                       <button
                         type="button"
                         onClick={startBarcodeCamera}
@@ -664,23 +778,23 @@ export function FoodLoggerModal({
                         <Camera className="h-4 w-4" />
                         Open Barcode Camera
                       </button>
-                    ) : (
-                      <div className="space-y-2">
-                        <video
-                          ref={videoRef}
-                          playsInline
-                          muted
-                          className="w-full max-h-56 border-[3px] border-[var(--border)] bg-black object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={stopBarcodeCamera}
-                          className="nb-btn bg-[var(--bg)] px-3 py-1.5 text-xs font-bold text-[var(--ink)]"
-                        >
-                          Stop Camera
-                        </button>
-                      </div>
                     )}
+                    <div className={cameraActive ? "space-y-2" : "hidden"}>
+                      <video
+                        ref={videoRef}
+                        playsInline
+                        muted
+                        autoPlay
+                        className="w-full max-h-56 border-[3px] border-[var(--border)] bg-black object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={stopBarcodeCamera}
+                        className="nb-btn bg-[var(--bg)] px-3 py-1.5 text-xs font-bold text-[var(--ink)]"
+                      >
+                        Stop Camera
+                      </button>
+                    </div>
                   </div>
                 )}
 
