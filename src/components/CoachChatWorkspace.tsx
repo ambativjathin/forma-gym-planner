@@ -256,6 +256,7 @@ export function CoachChatWorkspace() {
         >
           <input
             type="text"
+            maxLength={600}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about your split, progression, readiness, or diet..."

@@ -257,10 +257,10 @@ const AGE_PRESETS = [
 function createDefaultProfile(userScope: string): UserProfile {
   return {
     id: userScope,
-    age: 26,
+    age: 0,
     sex: "male",
-    heightCm: 175,
-    weightKg: 72,
+    heightCm: 0,
+    weightKg: 0,
     activityLevel: "moderately_active",
     isPregnantOrNursing: false,
     goal: "muscle_gain",
@@ -288,6 +288,8 @@ export function OnboardingWizard() {
     createDefaultProfile(userScope)
   );
   const [step, setStep] = useState(1);
+  const [quickMode, setQuickMode] = useState(true);
+  const [healthAcknowledged, setHealthAcknowledged] = useState(false);
   const [isEditing, setIsEditing] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
@@ -307,9 +309,11 @@ export function OnboardingWizard() {
       if (saved) {
         setProfile(saved);
         setIsEditing(!saved.onboardingCompleted);
+        if (saved.onboardingCompleted) setHealthAcknowledged(true);
       } else {
         setProfile(createDefaultProfile(userScope));
         setIsEditing(true);
+        setHealthAcknowledged(false);
       }
       setHydrated(true);
     };
@@ -366,6 +370,30 @@ export function OnboardingWizard() {
 
   const validateStep = (currentStep: number): boolean => {
     setErrorMsg(null);
+    if (quickMode) {
+      if (currentStep === 2) {
+        if (profile.age < 13 || profile.age > 100) {
+          setErrorMsg("Please enter your real age (13–100 years).");
+          return false;
+        }
+        if (profile.heightCm < 100 || profile.heightCm > 250) {
+          setErrorMsg("Please enter your height (100–250 cm).");
+          return false;
+        }
+        if (profile.weightKg < 30 || profile.weightKg > 250) {
+          setErrorMsg("Please enter your weight (30–250 kg).");
+          return false;
+        }
+        if (!healthAcknowledged) {
+          setErrorMsg(
+            "Please acknowledge the not-medical-advice notice before generating your plan."
+          );
+          return false;
+        }
+      }
+      return true;
+    }
+
     if (currentStep === 1) {
       if (profile.age < 13 || profile.age > 100) {
         setErrorMsg("Please enter a valid age between 13 and 100.");
@@ -397,7 +425,8 @@ export function OnboardingWizard() {
 
   const handleNext = () => {
     if (!validateStep(step)) return;
-    if (step < 4) {
+    const totalSteps = quickMode ? 2 : 4;
+    if (step < totalSteps) {
       setStep((s) => s + 1);
     } else {
       const completed: UserProfile = {
@@ -455,7 +484,7 @@ export function OnboardingWizard() {
         <span className="text-xs text-[var(--muted)]">
           {isGoogleSignedIn
             ? `Signed in as ${profile.name?.trim() || user?.email}`
-            : "Guest mode: your data is saved on this device"}
+            : "Local guest profile"}
         </span>
       </div>
 
@@ -470,7 +499,7 @@ export function OnboardingWizard() {
                 <p className="text-xs text-[var(--muted)]">
                   {isGoogleSignedIn
                     ? `Synced account: ${user?.email}`
-                    : "Guest mode: your data is saved on this device"}
+                    : "Saved locally on this device"}
                 </p>
               </div>
               <button
@@ -587,14 +616,43 @@ export function OnboardingWizard() {
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Stepper */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {[
-              { n: 1, label: "1. Biometrics" },
-              { n: 2, label: "2. Goals & Gear" },
-              { n: 3, label: "3. Schedule & Focus" },
-              { n: 4, label: "4. Diet & Budget" },
-            ].map((item) => (
+          {/* Mode toggle + Stepper */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-mono font-bold uppercase text-[var(--muted)]">
+              {quickMode ? "Quick Plan Setup (< 1 min)" : "Full Preferences"}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setQuickMode((q) => !q);
+                setStep(1);
+                setErrorMsg(null);
+              }}
+              className="nb-btn bg-[var(--surface)] px-3 py-1 text-xs font-bold"
+            >
+              {quickMode
+                ? "Switch to Full 4-Step Preferences"
+                : "Switch to Quick 2-Step Setup"}
+            </button>
+          </div>
+
+          <div
+            className={`grid gap-3 ${
+              quickMode ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"
+            }`}
+          >
+            {(quickMode
+              ? [
+                  { n: 1, label: "1. Goal, Days, Gear & Diet" },
+                  { n: 2, label: "2. Health Check & Metrics" },
+                ]
+              : [
+                  { n: 1, label: "1. Biometrics" },
+                  { n: 2, label: "2. Goals & Gear" },
+                  { n: 3, label: "3. Schedule & Focus" },
+                  { n: 4, label: "4. Diet & Budget" },
+                ]
+            ).map((item) => (
               <button
                 key={item.n}
                 type="button"
@@ -618,7 +676,283 @@ export function OnboardingWizard() {
             ref={stepRef}
             className="nb-card p-5 sm:p-7 space-y-6"
           >
-            {step === 1 && (
+            {quickMode && step === 1 && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="font-display text-xl font-semibold">
+                    Quick Setup: Goal, Days, Equipment &amp; Diet
+                  </h2>
+                  <p className="text-xs text-[var(--muted)] mt-1">
+                    Get your plan in under a minute. You can fine-tune muscles, cuisines, and allergies later.
+                  </p>
+                </div>
+
+                {/* Goal */}
+                <div className="space-y-2">
+                  <span className="text-sm font-medium block">Primary Goal</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {GOAL_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setProfile((p) => ({ ...p, goal: opt.value }))}
+                        className={`nb-btn p-3 text-left ${
+                          profile.goal === opt.value
+                            ? "bg-[var(--terracotta)] text-[#141414]"
+                            : "bg-[var(--bg)] text-[var(--ink)]"
+                        }`}
+                      >
+                        <div className="text-sm font-bold">{opt.label}</div>
+                        <div className="text-xs opacity-80">{opt.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Training Days */}
+                <div className="space-y-2">
+                  <span className="text-sm font-medium block">
+                    Training Days per Week
+                  </span>
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {[1, 2, 3, 4, 5, 6].map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() =>
+                          setProfile((p) => ({
+                            ...p,
+                            trainingDaysPerWeek: d,
+                            preferredDays: DAYS.slice(0, d).map((x) => x.value),
+                          }))
+                        }
+                        className={`nb-btn py-2 text-xs font-mono font-bold ${
+                          profile.trainingDaysPerWeek === d
+                            ? "bg-[var(--mustard)] text-[#141414]"
+                            : "bg-[var(--bg)] text-[var(--ink)]"
+                        }`}
+                      >
+                        {d} {d === 1 ? "day" : "days"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Equipment */}
+                <div className="space-y-2">
+                  <span className="text-sm font-medium block">Equipment</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {EQUIPMENT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          setProfile((p) => ({ ...p, equipment: opt.value }))
+                        }
+                        className={`nb-btn p-3 text-left ${
+                          profile.equipment === opt.value
+                            ? "bg-[var(--olive)] text-[#141414]"
+                            : "bg-[var(--bg)] text-[var(--ink)]"
+                        }`}
+                      >
+                        <div className="text-sm font-bold">{opt.label}</div>
+                        <div className="text-xs opacity-80">{opt.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Diet */}
+                <div className="space-y-2">
+                  <span className="text-sm font-medium block">
+                    Diet Preference (veg, non-veg, eggetarian, vegan or Jain)
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {DIET_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          setProfile((p) => ({ ...p, dietType: opt.value }))
+                        }
+                        className={`nb-btn px-2.5 py-2 text-xs font-bold ${
+                          profile.dietType === opt.value
+                            ? "bg-[var(--terracotta)] text-[#141414]"
+                            : "bg-[var(--bg)] text-[var(--ink)]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {quickMode && step === 2 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="font-display text-xl font-semibold">
+                    Quick Health Check &amp; Body Metrics
+                  </h2>
+                  <p className="text-xs text-[var(--muted)] mt-1">
+                    Enter your real age, height, and weight—Forma never generates plans from hidden defaults.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                  <label className="space-y-1">
+                    <span className="font-mono font-bold">Age (years)</span>
+                    <input
+                      type="number"
+                      min={13}
+                      max={100}
+                      value={profile.age || ""}
+                      placeholder="e.g. 26"
+                      onChange={(e) =>
+                        setProfile((p) => ({
+                          ...p,
+                          age: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="nb-input w-full px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono font-bold">Sex</span>
+                    <select
+                      value={profile.sex}
+                      onChange={(e) =>
+                        setProfile((p) => ({
+                          ...p,
+                          sex: e.target.value as SexOption,
+                        }))
+                      }
+                      className="nb-input w-full px-3 py-2 text-sm"
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono font-bold">Height (cm)</span>
+                    <input
+                      type="number"
+                      min={100}
+                      max={250}
+                      value={profile.heightCm || ""}
+                      placeholder="e.g. 175"
+                      onChange={(e) =>
+                        setProfile((p) => ({
+                          ...p,
+                          heightCm: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="nb-input w-full px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono font-bold">Weight (kg)</span>
+                    <input
+                      type="number"
+                      min={30}
+                      max={250}
+                      value={profile.weightKg || ""}
+                      placeholder="e.g. 72"
+                      onChange={(e) =>
+                        setProfile((p) => ({
+                          ...p,
+                          weightKg: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="nb-input w-full px-3 py-2 text-sm"
+                    />
+                  </label>
+                </div>
+
+                <label className="flex items-center gap-2 text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={profile.isPregnantOrNursing}
+                    onChange={(e) =>
+                      setProfile((p) => ({
+                        ...p,
+                        isPregnantOrNursing: e.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 accent-[var(--terracotta)]"
+                  />
+                  <span>Currently pregnant or nursing</span>
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <label className="space-y-1">
+                    <span className="font-mono font-bold">
+                      Injuries to skip (optional, comma-separated)
+                    </span>
+                    <input
+                      type="text"
+                      value={profile.injuries.join(", ")}
+                      onChange={(e) =>
+                        setProfile((p) => ({
+                          ...p,
+                          injuries: e.target.value
+                            .split(",")
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        }))
+                      }
+                      placeholder="e.g. Shoulder, Lower Back, Knee"
+                      className="nb-input w-full px-3 py-2 text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-mono font-bold">
+                      Medical Conditions (optional, comma-separated)
+                    </span>
+                    <input
+                      type="text"
+                      value={profile.medicalConditions.join(", ")}
+                      onChange={(e) =>
+                        setProfile((p) => ({
+                          ...p,
+                          medicalConditions: e.target.value
+                            .split(",")
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        }))
+                      }
+                      placeholder="e.g. Diabetes, Hypertension"
+                      className="nb-input w-full px-3 py-2 text-sm"
+                    />
+                  </label>
+                </div>
+
+                {((profile.age > 0 && profile.age < 18) ||
+                  profile.isPregnantOrNursing ||
+                  profile.medicalConditions.length > 0) && (
+                  <div className="border-[2px] border-[var(--border)] bg-[var(--mustard)]/30 p-3 text-xs font-medium">
+                    <strong>Safety Guardrail:</strong> No calorie deficit will be applied for under-18, pregnant/nursing, or medical-condition profiles. Please speak to a qualified healthcare professional before starting.
+                  </div>
+                )}
+
+                <label className="flex items-start gap-2.5 border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={healthAcknowledged}
+                    onChange={(e) => setHealthAcknowledged(e.target.checked)}
+                    className="h-4 w-4 mt-0.5 accent-[var(--terracotta)]"
+                  />
+                  <span>
+                    <strong>Not medical advice:</strong> I understand Forma provides educational workout and nutrition planning tools only, and I will consult a qualified clinician for any medical or injury concerns.
+                  </span>
+                </label>
+              </div>
+            )}
+
+            {!quickMode && step === 1 && (
               <div className="space-y-6">
                 <div>
                   <h2 className="font-display text-xl font-semibold">
@@ -921,7 +1255,7 @@ export function OnboardingWizard() {
               </div>
             )}
 
-            {step === 2 && (
+            {!quickMode && step === 2 && (
               <div className="space-y-6">
                 <div>
                   <h2 className="font-display text-xl font-semibold">
@@ -1014,7 +1348,7 @@ export function OnboardingWizard() {
               </div>
             )}
 
-            {step === 3 && (
+            {!quickMode && step === 3 && (
               <div className="space-y-6">
                 <div>
                   <h2 className="font-display text-xl font-semibold">
@@ -1260,7 +1594,7 @@ export function OnboardingWizard() {
               </div>
             )}
 
-            {step === 4 && (
+            {!quickMode && step === 4 && (
               <div className="space-y-6">
                 <div>
                   <h2 className="font-display text-xl font-semibold">
@@ -1479,7 +1813,7 @@ export function OnboardingWizard() {
                 onClick={handleNext}
                 className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-5 py-2 text-xs font-bold cursor-pointer"
               >
-                {step < 4 ? (
+                {step < (quickMode ? 2 : 4) ? (
                   <>
                     Continue
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1487,7 +1821,7 @@ export function OnboardingWizard() {
                 ) : (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    Save Profile
+                    Generate My Plan
                   </>
                 )}
               </button>

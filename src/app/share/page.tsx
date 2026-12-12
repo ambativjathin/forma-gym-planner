@@ -12,11 +12,27 @@ interface SharedPlanPayload {
   days?: { day: string; kind: string; title: string }[];
 }
 
+const SAMPLE_PLAN: SharedPlanPayload = {
+  title: "Sample 4-Day Upper / Lower Plan",
+  weekStartIso: "Example Week (Mon–Sun)",
+  days: [
+    { day: "MON", kind: "workout", title: "Upper Body A (Bench Press, Row, OHP, Curls)" },
+    { day: "TUE", kind: "workout", title: "Lower Body A (Squat, RDL, Split Squat, Calves)" },
+    { day: "WED", kind: "rest", title: "Rest & Light Mobility (15 min)" },
+    { day: "THU", kind: "workout", title: "Upper Body B (Incline DB Press, Pulldown, Lateral Raise)" },
+    { day: "FRI", kind: "workout", title: "Lower Body B (Leg Press, Hamstring Curl, Glute Bridge)" },
+    { day: "SAT", kind: "meal", title: "Batch-Cook Prep + Walk" },
+    { day: "SUN", kind: "rest", title: "Rest Day" },
+  ],
+};
+
 function SharedPlanView() {
   const params = useSearchParams();
   const raw = params.get("plan");
+  const isSample = params.get("sample") === "1";
 
   const payload = useMemo<SharedPlanPayload | null>(() => {
+    if (isSample) return SAMPLE_PLAN;
     if (!raw) return null;
     try {
       const jsonStr = decodeURIComponent(escape(atob(raw)));
@@ -24,7 +40,7 @@ function SharedPlanView() {
     } catch {
       return null;
     }
-  }, [raw]);
+  }, [raw, isSample]);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">

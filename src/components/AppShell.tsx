@@ -4,11 +4,13 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BookOpen,
   CalendarDays,
   Camera,
   Dumbbell,
   LogOut,
   Menu,
+  MessageSquare,
   Moon,
   ShieldAlert,
   Sun,
@@ -55,6 +57,11 @@ const NAV_ITEMS = [
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/planner", label: "Planner", icon: CalendarDays },
   { href: "/diet", label: "Diet", icon: Utensils },
+] as const;
+
+const HEADER_NAV_ITEMS = [
+  { href: "/exercises", label: "Exercise Library", icon: BookOpen },
+  { href: "/coach", label: "Coach Chat", icon: MessageSquare },
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -153,6 +160,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
+          <nav
+            aria-label="Main navigation"
+            className="hidden md:flex items-center gap-2"
+          >
+            {HEADER_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`nb-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${
+                    active
+                      ? "bg-[var(--mustard)] text-[#141414]"
+                      : "bg-[var(--surface)] text-[var(--ink)]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -210,7 +241,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 space-y-2">
             <div className="grid grid-cols-2 gap-2">
-              {NAV_ITEMS.map((item) => {
+              {[...NAV_ITEMS, ...HEADER_NAV_ITEMS].map((item) => {
                 const Icon = item.icon;
                 const active =
                   item.href === "/"
@@ -270,28 +301,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3 font-mono min-w-0">
-            <Link href="/exercises" className="underline hover:text-[var(--ink)]">
-              Exercise Library
-            </Link>
-            <Link href="/coach" className="underline hover:text-[var(--ink)]">
-              Coach Chat
-            </Link>
             <Link href="/legal/privacy" className="underline hover:text-[var(--ink)]">
               Privacy Policy
             </Link>
             <Link href="/legal/terms" className="underline hover:text-[var(--ink)]">
               Terms & Disclaimer
             </Link>
-            <span>Exercise data: exercises-dataset (MIT)</span>
             <span>
-              {isGoogleSignedIn
-                ? cloudSyncStatus === "synced"
+              Exercise metadata &amp; instructions (MIT):{" "}
+              <a
+                href="https://github.com/hasaneyldrm/exercises-dataset"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[var(--ink)]"
+              >
+                exercises-dataset
+              </a>{" "}
+              (media excluded)
+            </span>
+            {isGoogleSignedIn && (
+              <span>
+                {cloudSyncStatus === "synced"
                   ? "Cloud synced"
                   : cloudSyncStatus === "syncing"
                   ? "Syncing..."
-                  : "Signed in: saved on this device"
-                : "Guest mode: your data is saved on this device"}
-            </span>
+                  : "Signed in: saved on this device"}
+              </span>
+            )}
           </div>
         </div>
       </footer>

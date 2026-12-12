@@ -25,7 +25,7 @@ An editorial, evidence-based workout and nutrition planning web application buil
 ## Features
 
 - **Google OAuth + Guest Mode & Custom Display Name**: Sign in with Google via NextAuth.js (or continue immediately as Guest) with user-scoped persistence in `localStorage` and a custom Display Name option.
-- **4-Step Onboarding**: Collects display name, age (with under-18 safety detection), sex, height/weight (`cm`/`ft-in` & `kg`/`lbs` toggles), activity level, pregnancy/nursing & medical flags, goal, experience, equipment, training days/preferred days/session duration, priority muscles, injuries, diet type (`Vegetarian`, `Non-Vegetarian`, `Eggetarian`, `Vegan`, `Jain`), allergies, disliked foods, Indian & international cuisines, and budget.
+- **Quick 2-Step Onboarding + Health Check**: Starts with Goal, Training Days, Equipment, and Diet (`veg, non-veg, eggetarian, vegan or Jain`), followed by a short health check (real age, height, weight, pregnancy/nursing, injuries, medical conditions) and an explicit not-medical-advice acknowledgement before generating any plan (full 4-step preferences remain available anytime).
 - **Smart Split Recommender (`src/lib/rules/splitRecommender.ts`)**: Day-, experience-, and recovery-aware split recommendations with side-by-side comparison, pros/cons, weekly sets per muscle, and WHO/ACSM/Schoenfeld citations.
 - **Interactive Anatomical Body Diagram**: Clickable front and back SVG muscle selector for all 11 muscle groups (`chest`, `back`, `shoulders`, `biceps`, `triceps`, `forearms`, `core`, `glutes`, `quads`, `hamstrings`, `calves`).
 - **Daily Workout Planner, Warm-Ups, Recovery & Downloads**:

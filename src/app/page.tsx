@@ -19,8 +19,9 @@ export default function HomePage() {
               Train with structure. Eat with clarity.
             </h1>
             <p className="text-base sm:text-lg text-[var(--muted)] max-w-xl">
-              Build injury-aware workout splits and personalized vegetarian,
-              eggetarian, vegan, or Jain meal plans—no sign-in required.
+              Build injury-aware workout splits (skips exercises you flag) and
+              personalized veg, non-veg, eggetarian, vegan or Jain meal
+              plans—no sign-in required.
             </p>
           </div>
 
@@ -32,6 +33,12 @@ export default function HomePage() {
               Build my plan
               <ArrowDownRight className="h-4 w-4" />
             </a>
+            <Link
+              href="/share?sample=1"
+              className="nb-btn inline-flex items-center bg-[var(--mustard)] text-[#141414] px-5 py-3 text-sm font-bold"
+            >
+              View a sample plan
+            </Link>
             <Link
               href="/workouts"
               className="nb-btn inline-flex items-center bg-[var(--surface)] text-[var(--ink)] px-5 py-3 text-sm font-bold hover:bg-[var(--mustard)] hover:text-[#141414]"
@@ -54,7 +61,12 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="py-2.5 flex items-center justify-between gap-2 text-xs">
-                <span className="font-bold">Injury-Safe Workouts</span>
+                <div>
+                  <span className="font-bold">Injury-Aware Workouts</span>
+                  <span className="block text-[11px] text-[var(--muted)]">
+                    Skips exercises you flag
+                  </span>
+                </div>
                 <span className="font-mono bg-[var(--surface-alt)] px-2 py-0.5 rounded-[2px]">
                   11 Muscles
                 </span>
@@ -62,7 +74,7 @@ export default function HomePage() {
               <div className="py-2.5 flex items-center justify-between gap-2 text-xs">
                 <span className="font-bold">Weekly Meal Rotation</span>
                 <span className="font-mono bg-[var(--surface-alt)] px-2 py-0.5 rounded-[2px]">
-                  Veg · Vegan · Jain
+                  Veg · Non-Veg · Egg · Vegan · Jain
                 </span>
               </div>
             </div>
@@ -70,6 +82,33 @@ export default function HomePage() {
           <p className="text-xs font-mono text-[var(--muted)]">
             Guest mode: your data is saved on this device.
           </p>
+        </div>
+      </section>
+
+      {/* Product Preview */}
+      <section
+        aria-label="Forma weekly plan preview"
+        className="nb-card bg-[var(--surface)] p-4 sm:p-5 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-mono font-bold uppercase text-[var(--muted)]">
+            Product Preview — Generated Weekly Split &amp; Daily Intake
+          </span>
+          <Link
+            href="/share?sample=1"
+            className="text-xs font-mono font-bold underline text-[var(--terracotta)]"
+          >
+            Open read-only sample plan →
+          </Link>
+        </div>
+        <div className="border-[2px] border-[var(--border)] overflow-hidden">
+          <img
+            src="/forma-preview.png"
+            width={1200}
+            height={630}
+            alt="Forma generated weekly Upper/Lower workout split and daily nutrition intake preview"
+            className="w-full h-auto block"
+          />
         </div>
       </section>
 

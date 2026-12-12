@@ -1598,7 +1598,7 @@ export function WorkoutsWorkspace() {
               </button>
             </div>
             <p className="text-xs text-[var(--muted)]">
-              Injury-safe alternatives for{" "}
+              Injury-aware alternatives (skipping flagged exercises) for{" "}
               <span className="font-mono">
                 {swapTarget.exercise.primaryMuscle}
               </span>

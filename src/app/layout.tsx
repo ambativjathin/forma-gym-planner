@@ -35,9 +35,33 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://forma-gym-planner.vercel.app"),
   title: "Forma: Workout & Diet Planner",
   description:
-    "Build injury-aware workout splits, weekly schedules, and personalized vegetarian, eggetarian, and vegan meal plans.",
+    "Build injury-aware workout splits (skips exercises you flag), weekly schedules, and personalized veg, non-veg, eggetarian, vegan or Jain meal plans.",
+  openGraph: {
+    title: "Forma: Workout & Diet Planner",
+    description:
+      "Build injury-aware workout splits (skips exercises you flag), weekly schedules, and personalized veg, non-veg, eggetarian, vegan or Jain meal plans.",
+    url: "https://forma-gym-planner.vercel.app",
+    siteName: "Forma",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Forma Workout and Diet Planner preview",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Forma: Workout & Diet Planner",
+    description:
+      "Build injury-aware workout splits (skips exercises you flag) and personalized veg, non-veg, eggetarian, vegan or Jain meal plans.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

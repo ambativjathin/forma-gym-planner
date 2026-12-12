@@ -128,6 +128,7 @@ export function ExerciseDetailView({
               <iframe
                 src={`https://www.youtube.com/embed/${videoId}`}
                 title={videoTitle || `${exercise.name} demo`}
+                loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 className="h-full w-full"

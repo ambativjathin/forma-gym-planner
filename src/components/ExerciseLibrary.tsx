@@ -317,7 +317,7 @@ export function ExerciseLibrary() {
       )}
 
       <p className="text-xs text-[var(--muted)] text-center">
-        Exercise metadata &amp; instructions sourced from{" "}
+        Exercise JSON metadata &amp; instructions (MIT License) sourced from{" "}
         <a
           href="https://github.com/hasaneyldrm/exercises-dataset"
           target="_blank"
@@ -325,8 +325,8 @@ export function ExerciseLibrary() {
           className="underline"
         >
           hasaneyldrm/exercises-dataset
-        </a>{" "}
-        (MIT License). Video demos load via YouTube Data API v3 or YouTube Search.
+        </a>
+        . Gym visual images/GIFs are excluded per their media licence exception; video demos use YouTube Data API v3 or YouTube Search.
       </p>
     </div>
   );

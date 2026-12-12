@@ -1,25 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { evaluateCoachGuardrails } from "@/lib/coach/coachGuardrails";
 
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX = 15;
-const ipHits = new Map<string, number[]>();
+const RATE_LIMIT_MAX_PER_MIN = 15;
+const DAILY_LIMIT_MAX = 30;
+const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const keyHits = new Map<string, number[]>();
+const dailyHits = new Map<string, number[]>();
 
-function isRateLimited(ip: string): boolean {
+function checkRateAndDailyLimit(rateKey: string): string | null {
   const now = Date.now();
-  const hits = (ipHits.get(ip) ?? []).filter(
+  const minuteHits = (keyHits.get(rateKey) ?? []).filter(
     (t) => now - t < RATE_LIMIT_WINDOW_MS
   );
-  if (hits.length >= RATE_LIMIT_MAX) {
-    ipHits.set(ip, hits);
-    return true;
+  if (minuteHits.length >= RATE_LIMIT_MAX_PER_MIN) {
+    keyHits.set(rateKey, minuteHits);
+    return "Too many messages in a short time. Please wait a minute and try again.";
   }
-  hits.push(now);
-  ipHits.set(ip, hits);
-  return false;
-}
 
-const MEDICAL_SYMPTOM_REGEX =
-  /\b(pain|sharp pain|dizzy|dizziness|faint|chest pain|numb|tingling|diagnose|treat|injury|torn|fracture|sprain|shortness of breath|medical condition)\b/i;
+  const dayHits = (dailyHits.get(rateKey) ?? []).filter(
+    (t) => now - t < DAILY_WINDOW_MS
+  );
+  if (dayHits.length >= DAILY_LIMIT_MAX) {
+    dailyHits.set(rateKey, dayHits);
+    return `Daily coach limit (${DAILY_LIMIT_MAX} messages/day) reached. Please try again tomorrow.`;
+  }
+
+  minuteHits.push(now);
+  dayHits.push(now);
+  keyHits.set(rateKey, minuteHits);
+  dailyHits.set(rateKey, dayHits);
+  return null;
+}
 
 const SYSTEM_PROMPT = `You are Forma Coach, an evidence-based fitness and nutrition assistant.
 You can see the user's profile, workout plan, recent lifts, readiness score, and today's food intake.
@@ -85,11 +99,14 @@ function parseCoachJson(raw: string): {
 export async function POST(req: NextRequest) {
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      { error: "Rate limit reached. Please wait a minute before sending another message." },
-      { status: 429 }
-    );
+  const session = await getServerSession(authOptions).catch(() => null);
+  const sessionKey = session?.user?.email
+    ? `user:${session.user.email.toLowerCase()}`
+    : `ip:${ip}`;
+  const limitErr =
+    checkRateAndDailyLimit(sessionKey) ?? checkRateAndDailyLimit(`ip:${ip}`);
+  if (limitErr) {
+    return NextResponse.json({ error: limitErr }, { status: 429 });
   }
 
   let body: { message?: unknown; context?: Record<string, unknown> };
@@ -107,14 +124,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Message is required." }, { status: 400 });
   }
 
-  // Deterministic medical safety guardrail
-  if (MEDICAL_SYMPTOM_REGEX.test(message)) {
-    return NextResponse.json({
-      reply:
-        "I cannot diagnose or treat pain, dizziness, injuries, or medical conditions. Please stop any movement that causes discomfort and consult a qualified healthcare professional or physiotherapist before continuing.",
-      proposedAction: null,
-      safetyTriggered: true,
-    });
+  const guardrail = evaluateCoachGuardrails(message);
+  if (guardrail.blocked) {
+    return NextResponse.json(
+      {
+        reply: guardrail.reply,
+        proposedAction: null,
+        safetyTriggered: true,
+      },
+      { status: guardrail.reason === "too_long" ? 400 : 200 }
+    );
   }
 
   const contextJson = JSON.stringify(body.context ?? {});

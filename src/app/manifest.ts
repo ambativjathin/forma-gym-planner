@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Forma: Workout & Diet Planner",
     short_name: "Forma",
     description:
-      "Build injury-aware workout splits, weekly schedules, and personalized vegetarian, eggetarian, and vegan meal plans.",
+      "Build injury-aware workout splits (skips exercises you flag), weekly schedules, and personalized veg, non-veg, eggetarian, vegan or Jain meal plans.",
     start_url: "/",
     display: "standalone",
     background_color: "#171715",
