@@ -67,16 +67,16 @@ describe("exercises-dataset import and mapping", () => {
     expect(res.unmatched[0].formaId).toBe("custom_ex");
   });
 
-  it("filters imported 1,324-exercise library by muscle, equipment, bodyPart, and difficulty", () => {
-    expect(DATASET_EXERCISES.length).toBe(1324);
+  it("filters imported 1,316-exercise library by muscle, equipment, bodyPart, and difficulty", () => {
+    expect(DATASET_EXERCISES.length).toBe(1316);
     const chestBodyweight = filterDatasetExercises(DATASET_EXERCISES, {
       muscle: "chest",
-      equipment: "bodyweight",
+      equipment: "Bodyweight",
     });
     expect(chestBodyweight.length).toBeGreaterThan(0);
     expect(
       chestBodyweight.every(
-        (e) => e.primaryMuscle === "chest" && e.formaEquipment === "bodyweight"
+        (e) => e.primaryMuscle === "chest" && e.equipmentGroup === "Bodyweight"
       )
     ).toBe(true);
   });

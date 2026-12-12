@@ -1,4 +1,18 @@
 import type { EquipmentType, MuscleGroup } from "@/types/fitness";
+import {
+  deriveExerciseDifficulty,
+  type ExerciseDifficulty,
+} from "./difficultyRules";
+import {
+  inferExerciseType,
+  mapEquipmentGroupToForma,
+  normalizeEquipmentGroup,
+  normalizeMuscleTerm,
+  normalizeSecondaryMuscles,
+  stripGenderVariant,
+  type EquipmentGroup,
+  type ExerciseType,
+} from "./exerciseNormalization";
 
 export interface RawDatasetExercise {
   id: string;
@@ -26,9 +40,12 @@ export interface DatasetExercise {
   targetMuscle: string;
   primaryMuscle: MuscleGroup | null;
   secondaryMuscles: string[];
+  secondaryFormaMuscles: MuscleGroup[];
   equipmentRaw: string;
+  equipmentGroup: EquipmentGroup;
   formaEquipment: EquipmentType;
-  difficulty: "beginner" | "intermediate" | "advanced";
+  exerciseType: ExerciseType;
+  difficulty: ExerciseDifficulty;
   instructions: string[];
   source: string;
 }
@@ -158,17 +175,27 @@ export function mapDatasetToForma(rec: RawDatasetExercise): DatasetExercise {
           .map((s) => s.trim())
           .filter(Boolean);
 
+  const cleanName = titleCase(stripGenderVariant(rec.name));
+  const equipmentGroup = normalizeEquipmentGroup(rec.equipment);
+  const primaryMuscle = normalizeMuscleTerm(rec.target, rec.body_part);
+  const secondaryFormaMuscles = normalizeSecondaryMuscles(
+    rec.secondary_muscles
+  ).filter((m) => m !== primaryMuscle);
+
   return {
     id: `ds_${rec.id}`,
     datasetId: rec.id,
-    name: titleCase(rec.name),
+    name: cleanName,
     bodyPart: rec.body_part,
-    targetMuscle: rec.target,
-    primaryMuscle: mapTargetToFormaMuscle(rec.target, rec.body_part),
+    targetMuscle: primaryMuscle ?? rec.target,
+    primaryMuscle,
     secondaryMuscles: rec.secondary_muscles,
+    secondaryFormaMuscles,
     equipmentRaw: rec.equipment,
-    formaEquipment: mapEquipmentToForma(rec.equipment),
-    difficulty: inferDifficulty(rec.name, rec.equipment),
+    equipmentGroup,
+    formaEquipment: mapEquipmentGroupToForma(equipmentGroup),
+    exerciseType: inferExerciseType(cleanName, rec.body_part),
+    difficulty: deriveExerciseDifficulty(cleanName, rec.equipment),
     instructions: fallbackSteps,
     source: "hasaneyldrm/exercises-dataset (MIT)",
   };

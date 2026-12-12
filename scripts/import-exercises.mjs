@@ -19,94 +19,137 @@ const VALID_BODY_PARTS = new Set([
   "waist",
 ]);
 
-function validateAgainstSchema(record, schema) {
-  const required = schema?.$defs?.exercise?.required ?? [];
-  for (const field of required) {
-    if (!(field in record)) {
-      return `Missing required field: ${field}`;
+const ADVANCED_PATTERNS = [
+  "archer", "planche", "front lever", "back lever", "human flag", "muscle-up",
+  "muscle up", "handstand", "pistol", "dragon flag", "sissy squat", "nordic",
+  "glute ham", "snatch", "clean", "jerk", "arm slinger", "hanging",
+  "windshield wiper", "l-sit", "v-sit", "one arm", "one-arm", "single arm",
+  "single-arm", "weighted", "plyo", "clap", "explosive", "ring ", "rings",
+  "iron cross", "turkish get-up", "ab wheel", "rollout", "zercher",
+  "jefferson", "overhead squat",
+];
+
+const INTERMEDIATE_PATTERNS = [
+  "barbell", "kettlebell", "ez bar", "ez barbell", "olympic", "trap bar",
+  "pull-up", "pull up", "chin-up", "chin up", "dip", "deadlift", "squat",
+  "lunge", "bulgarian", "romanian", "overhead press", "military press",
+  "cable", "smith machine", "leverage", "sled", "assisted", "decline",
+  "incline", "push-up", "push up", "inverted row", "hip thrust", "bench press",
+];
+
+const BEGINNER_BODYWEIGHT_PATTERNS = [
+  "wall ", "knee ", "kneeling", "incline push", "glute bridge", "bird dog",
+  "dead bug", "plank", "crunch", "march", "step-up", "step up", "calf raise",
+  "jumping jack", "stretch", "cat cow", "child", "seated ", "lying ",
+];
+
+const BEGINNER_ISOLATION_PATTERNS = [
+  "curl", "pushdown", "extension", "raise", "fly", "pulldown", "row",
+  "chest press", "shoulder press", "shrug", "kickback",
+];
+
+function deriveDifficulty(name, equipment) {
+  const n = name.toLowerCase().trim();
+  const eq = equipment.toLowerCase().trim();
+  if (ADVANCED_PATTERNS.some((p) => n.includes(p))) return "advanced";
+  if (
+    eq.includes("barbell") ||
+    eq.includes("kettlebell") ||
+    eq.includes("olympic") ||
+    INTERMEDIATE_PATTERNS.some((p) => n.includes(p))
+  ) {
+    if (
+      (n.includes("wall ") || n.includes("knee ") || n.includes("incline push")) &&
+      !eq.includes("barbell")
+    ) {
+      return "beginner";
     }
+    return "intermediate";
   }
-  if (!/^[0-9]{4}$/.test(record.id)) return `Invalid id: ${record.id}`;
-  if (!VALID_BODY_PARTS.has(record.body_part)) {
-    return `Invalid body_part: ${record.body_part}`;
+  if (BEGINNER_BODYWEIGHT_PATTERNS.some((p) => n.includes(p))) return "beginner";
+  const isBeginnerGear =
+    eq === "body weight" ||
+    eq === "bodyweight" ||
+    eq === "dumbbell" ||
+    eq === "band" ||
+    eq === "resistance band" ||
+    eq.includes("machine");
+  if (isBeginnerGear && BEGINNER_ISOLATION_PATTERNS.some((p) => n.includes(p))) {
+    return "beginner";
   }
-  if (typeof record.instructions?.en !== "string") {
-    return `Missing English instructions for ${record.id}`;
-  }
-  if (!Array.isArray(record.instruction_steps?.en)) {
-    return `Missing English instruction_steps for ${record.id}`;
-  }
-  return null;
+  return "unrated";
 }
 
-function mapTargetToFormaMuscle(target, bodyPart) {
-  const t = String(target).toLowerCase().trim();
-  const bp = String(bodyPart).toLowerCase().trim();
-  if (t.includes("pectoral") || bp === "chest") return "chest";
+function normalizeEquipmentGroup(raw) {
+  const eq = String(raw).toLowerCase().trim();
+  if (eq === "body weight" || eq === "bodyweight") return "Bodyweight";
+  if (eq === "dumbbell" || eq === "dumbbells") return "Dumbbell";
+  if (eq === "barbell" || eq === "olympic barbell" || eq === "ez barbell" || eq === "trap bar") {
+    return "Barbell";
+  }
   if (
-    t.includes("lat") ||
-    t.includes("upper back") ||
-    t.includes("trap") ||
-    t.includes("spine") ||
-    bp === "back"
-  )
-    return "back";
-  if (t.includes("delt") || bp === "shoulders") return "shoulders";
+    eq === "leverage machine" ||
+    eq === "smith machine" ||
+    eq === "sled machine" ||
+    eq === "assisted" ||
+    eq.includes("machine")
+  ) {
+    return "Machine";
+  }
+  if (eq === "cable") return "Cable";
+  if (eq === "band" || eq === "resistance band" || eq.includes("band")) return "Bands";
+  if (eq === "kettlebell") return "Kettlebell";
+  return "Other";
+}
+
+function mapEquipmentGroupToForma(group) {
+  if (group === "Bodyweight" || group === "Bands") return "bodyweight";
+  if (group === "Dumbbell") return "dumbbells_only";
+  return "full_gym";
+}
+
+function normalizeMuscleTerm(term, bodyPart) {
+  const t = String(term).toLowerCase().trim();
+  const bp = String(bodyPart || "").toLowerCase().trim();
+  if (t.includes("pectoral") || t.includes("chest") || bp === "chest") return "chest";
+  if (
+    t.includes("lat") || t.includes("upper back") || t.includes("trap") ||
+    t.includes("spine") || t.includes("rhomboid") || t.includes("levator") ||
+    t.includes("back") || bp === "back"
+  ) return "back";
+  if (t.includes("delt") || t.includes("shoulder") || bp === "shoulders") return "shoulders";
   if (t.includes("bicep")) return "biceps";
   if (t.includes("tricep")) return "triceps";
-  if (t.includes("forearm") || bp === "lower arms") return "forearms";
-  if (t.includes("abs") || t.includes("serratus") || bp === "waist") return "core";
+  if (t.includes("forearm") || t.includes("wrist") || bp === "lower arms") return "forearms";
+  if (t.includes("abs") || t.includes("oblique") || t.includes("serratus") || t.includes("core") || bp === "waist") {
+    return "core";
+  }
   if (t.includes("glute")) return "glutes";
-  if (t.includes("quad") || t.includes("adductor") || t.includes("abductor"))
+  if (t.includes("quad") || t.includes("adductor") || t.includes("abductor") || t.includes("hip flexor")) {
     return "quads";
+  }
   if (t.includes("hamstring")) return "hamstrings";
-  if (t.includes("calv") || bp === "lower legs") return "calves";
+  if (t.includes("calv") || t.includes("calf") || t.includes("soleus") || bp === "lower legs") return "calves";
   if (bp === "upper legs") return "quads";
   return null;
 }
 
-function mapEquipmentToForma(equipment) {
-  const eq = String(equipment).toLowerCase().trim();
+function inferExerciseType(name, bodyPart) {
+  const n = name.toLowerCase();
+  const bp = bodyPart.toLowerCase();
   if (
-    eq === "body weight" ||
-    eq === "assisted" ||
-    eq === "band" ||
-    eq === "resistance band"
+    bp === "cardio" ||
+    /\b(run|sprint|jump|burpee|jack|skipping|mountain climber|cycling|row machine|skierg)\b/.test(n)
   ) {
-    return "bodyweight";
+    return "Cardio";
   }
-  if (eq === "dumbbell") return "dumbbells_only";
-  return "full_gym";
+  if (/\b(stretch|pose|cobra|child|flexor stretch)\b/.test(n)) return "Stretch";
+  if (/\b(mobility|rotation|circle|cat cow|roll|dislocate|windmill|swing)\b/.test(n)) return "Mobility";
+  return "Strength";
 }
 
-function inferDifficulty(name, equipment) {
-  const n = name.toLowerCase();
-  const eq = equipment.toLowerCase();
-  if (
-    n.includes("olympic") ||
-    n.includes("snatch") ||
-    n.includes("clean") ||
-    n.includes("muscle up") ||
-    n.includes("pistol") ||
-    n.includes("handstand") ||
-    n.includes("one arm") ||
-    n.includes("single arm") ||
-    n.includes("dragon flag")
-  ) {
-    return "advanced";
-  }
-  if (
-    eq === "barbell" ||
-    eq === "kettlebell" ||
-    n.includes("deadlift") ||
-    n.includes("squat") ||
-    n.includes("pull-up") ||
-    n.includes("chin-up") ||
-    n.includes("dip")
-  ) {
-    return "intermediate";
-  }
-  return "beginner";
+function stripGenderVariant(name) {
+  return name.replace(/\s*\((male|female)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
 }
 
 function titleCase(str) {
@@ -117,15 +160,27 @@ function titleCase(str) {
     .join(" ");
 }
 
-function normalizeName(name) {
-  return name
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, " ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+function validateAgainstSchema(record, schema) {
+  const required = schema?.$defs?.exercise?.required ?? [];
+  for (const field of required) {
+    if (!(field in record)) return `Missing required field: ${field}`;
+  }
+  if (!/^[0-9]{4}$/.test(record.id)) return `Invalid id: ${record.id}`;
+  if (!VALID_BODY_PARTS.has(record.body_part)) return `Invalid body_part: ${record.body_part}`;
+  if (typeof record.instructions?.en !== "string") return `Missing EN instructions`;
+  if (!Array.isArray(record.instruction_steps?.en)) return `Missing EN steps`;
+  return null;
 }
 
 async function main() {
+  const outDir = path.join(process.cwd(), "src/data");
+  const prevPath = path.join(outDir, "exercisesDataset.json");
+  const prevDiffMap = new Map();
+  if (fs.existsSync(prevPath)) {
+    const prevList = JSON.parse(fs.readFileSync(prevPath, "utf8"));
+    for (const p of prevList) prevDiffMap.set(p.id, p.difficulty);
+  }
+
   console.log("Fetching schema and exercises dataset...");
   const [schemaRes, dataRes] = await Promise.all([
     fetch(SCHEMA_URL),
@@ -136,100 +191,66 @@ async function main() {
 
   const schema = await schemaRes.json();
   const rawList = await dataRes.json();
-  if (!Array.isArray(rawList)) {
-    throw new Error("Expected exercises.json to be an array");
-  }
 
-  let invalidCount = 0;
+  const seenNames = new Set();
   const mapped = [];
+  const changedDiffs = [];
+  let duplicatesMerged = 0;
+
   for (const rec of rawList) {
-    const err = validateAgainstSchema(rec, schema);
-    if (err) {
-      invalidCount++;
+    if (validateAgainstSchema(rec, schema)) continue;
+    const cleanName = titleCase(stripGenderVariant(rec.name));
+    const dedupKey = `${cleanName.toLowerCase()}::${rec.equipment.toLowerCase()}`;
+    if (seenNames.has(dedupKey)) {
+      duplicatesMerged++;
       continue;
     }
-    const steps =
-      rec.instruction_steps.en?.filter((s) => s.trim().length > 0) ?? [];
+    seenNames.add(dedupKey);
+
+    const equipmentGroup = normalizeEquipmentGroup(rec.equipment);
+    const primaryMuscle = normalizeMuscleTerm(rec.target, rec.body_part);
+    const secForma = Array.from(
+      new Set(
+        rec.secondary_muscles
+          .map((s) => normalizeMuscleTerm(s))
+          .filter((m) => m && m !== primaryMuscle)
+      )
+    );
+    const difficulty = deriveDifficulty(cleanName, rec.equipment);
+    const id = `ds_${rec.id}`;
+    const prevDiff = prevDiffMap.get(id);
+    if (prevDiff && prevDiff !== difficulty) {
+      changedDiffs.push({ id, name: cleanName, from: prevDiff, to: difficulty });
+    }
+
     mapped.push({
-      id: `ds_${rec.id}`,
+      id,
       datasetId: rec.id,
-      name: titleCase(rec.name),
+      name: cleanName,
       bodyPart: rec.body_part,
-      targetMuscle: rec.target,
-      primaryMuscle: mapTargetToFormaMuscle(rec.target, rec.body_part),
+      targetMuscle: primaryMuscle ?? rec.target,
+      primaryMuscle,
       secondaryMuscles: rec.secondary_muscles,
+      secondaryFormaMuscles: secForma,
       equipmentRaw: rec.equipment,
-      formaEquipment: mapEquipmentToForma(rec.equipment),
-      difficulty: inferDifficulty(rec.name, rec.equipment),
-      instructions: steps,
+      equipmentGroup,
+      formaEquipment: mapEquipmentGroupToForma(equipmentGroup),
+      exerciseType: inferExerciseType(cleanName, rec.body_part),
+      difficulty,
+      instructions: rec.instruction_steps.en?.filter((s) => s.trim().length > 0) ?? [],
       source: "hasaneyldrm/exercises-dataset (MIT)",
     });
   }
 
-  // Parse existing Forma EXERCISE_CATALOG ids & names without guessing matches
-  const catalogSrc = fs.readFileSync(
-    path.join(process.cwd(), "src/lib/workouts/exerciseCatalog.ts"),
-    "utf8"
-  );
-  const catalogEntries = [];
-  const entryRegex = /id:\s*"([^"]+)"\s*,\s*\n\s*name:\s*"([^"]+)"/g;
-  let m;
-  while ((m = entryRegex.exec(catalogSrc)) !== null) {
-    catalogEntries.push({ id: m[1], name: m[2] });
-  }
-
-  const byNorm = new Map();
-  for (const ex of mapped) {
-    const norm = normalizeName(ex.name);
-    if (!byNorm.has(norm)) byNorm.set(norm, ex);
-  }
-
-  const matched = [];
-  const unmatched = [];
-  for (const cat of catalogEntries) {
-    const hit = byNorm.get(normalizeName(cat.name));
-    if (hit) {
-      matched.push({
-        formaId: cat.id,
-        formaName: cat.name,
-        datasetId: hit.id,
-        datasetName: hit.name,
-      });
-    } else {
-      unmatched.push({ formaId: cat.id, formaName: cat.name });
-    }
-  }
-
-  const outDir = path.join(process.cwd(), "src/data");
   fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(prevPath, JSON.stringify(mapped, null, 2));
   fs.writeFileSync(
-    path.join(outDir, "exercisesDataset.json"),
-    JSON.stringify(mapped, null, 2)
-  );
-  const report = {
-    importedAt: new Date().toISOString(),
-    totalRaw: rawList.length,
-    validImported: mapped.length,
-    invalidSkipped: invalidCount,
-    formaCatalogCount: catalogEntries.length,
-    matchedCount: matched.length,
-    unmatchedCount: unmatched.length,
-    matched,
-    unmatched,
-    licenseNote:
-      "Option A: MIT-licensed metadata and English instructions imported only; Gym visual media excluded.",
-  };
-  fs.writeFileSync(
-    path.join(outDir, "exerciseMatchReport.json"),
-    JSON.stringify(report, null, 2)
+    path.join(outDir, "difficultyChanges50.json"),
+    JSON.stringify(changedDiffs.slice(0, 50), null, 2)
   );
 
-  console.log(
-    `Imported ${mapped.length}/${rawList.length} exercises (${invalidCount} invalid).`
-  );
-  console.log(
-    `Forma catalog match: ${matched.length} matched, ${unmatched.length} unmatched.`
-  );
+  console.log(`Imported ${mapped.length} exercises (merged ${duplicatesMerged} male/female duplicates).`);
+  console.log(`Difficulty changed on ${changedDiffs.length} exercises (saved first 50 to src/data/difficultyChanges50.json).`);
 }
 
 main().catch((err) => {

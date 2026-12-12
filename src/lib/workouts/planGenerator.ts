@@ -9,6 +9,10 @@ import type {
   WorkoutSession,
 } from "@/types/fitness";
 import { EXERCISE_CATALOG, type CatalogExercise } from "./exerciseCatalog";
+import {
+  deriveExerciseDifficulty,
+  isAllowedForExperience,
+} from "./difficultyRules";
 
 function isInjurySafe(exercise: CatalogExercise, injuries: string[]): boolean {
   if (!injuries.length) return true;
@@ -102,6 +106,10 @@ export function pickExercisesForMuscles(
           ex.primaryMuscle === muscle &&
           isEquipmentCompatible(ex, profile.equipment) &&
           isInjurySafe(ex, profile.injuries) &&
+          isAllowedForExperience(
+            deriveExerciseDifficulty(ex.name, ex.equipment[0] ?? "full_gym"),
+            profile.experience
+          ) &&
           !usedNames.has(ex.name)
       );
 
@@ -112,6 +120,10 @@ export function pickExercisesForMuscles(
               (ex) =>
                 ex.primaryMuscle === muscle &&
                 isInjurySafe(ex, profile.injuries) &&
+                isAllowedForExperience(
+                  deriveExerciseDifficulty(ex.name, ex.equipment[0] ?? "full_gym"),
+                  profile.experience
+                ) &&
                 !usedNames.has(ex.name)
             );
 

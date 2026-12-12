@@ -1,16 +1,25 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Dumbbell, Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Dumbbell,
+  Search,
+  X,
+} from "lucide-react";
 import {
   DATASET_EXERCISES,
   filterDatasetExercises,
+  OTHER_RAW_EQUIPMENT,
   UNIQUE_BODY_PARTS,
-  UNIQUE_RAW_EQUIPMENT,
+  type SortOption,
 } from "@/lib/workouts/exerciseLibrary";
-
-const PAGE_SIZE = 24;
+import { EQUIPMENT_GROUPS } from "@/lib/workouts/exerciseNormalization";
 
 const MUSCLE_OPTIONS = [
   "all",
@@ -27,91 +36,255 @@ const MUSCLE_OPTIONS = [
   "calves",
 ];
 
+const TYPE_OPTIONS = ["all", "Strength", "Stretch", "Mobility", "Cardio"] as const;
+const PAGE_SIZES = [24, 48, 96] as const;
+
 export function ExerciseLibrary() {
-  const [query, setQuery] = useState("");
-  const [muscle, setMuscle] = useState("all");
-  const [equipment, setEquipment] = useState("all");
-  const [bodyPart, setBodyPart] = useState("all");
-  const [difficulty, setDifficulty] = useState("all");
-  const [page, setPage] = useState(1);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [queryInput, setQueryInput] = useState(
+    () => searchParams.get("q") ?? ""
+  );
+  const [debouncedQuery, setDebouncedQuery] = useState(
+    () => searchParams.get("q") ?? ""
+  );
+  const [muscle, setMuscle] = useState(
+    () => searchParams.get("muscle") ?? "all"
+  );
+  const [equipment, setEquipment] = useState(
+    () => searchParams.get("equipment") ?? "all"
+  );
+  const [otherRaw, setOtherRaw] = useState(
+    () => searchParams.get("other") ?? "all"
+  );
+  const [showOtherList, setShowOtherList] = useState(false);
+  const [typeFilter, setTypeFilter] = useState(
+    () => searchParams.get("type") ?? "all"
+  );
+  const [bodyPart, setBodyPart] = useState(
+    () => searchParams.get("bodyPart") ?? "all"
+  );
+  const [difficulty, setDifficulty] = useState(
+    () => searchParams.get("difficulty") ?? "all"
+  );
+  const [sort, setSort] = useState<SortOption>(
+    () => (searchParams.get("sort") as SortOption) || "recommended"
+  );
+  const [pageSize, setPageSize] = useState<number>(() => {
+    const n = Number(searchParams.get("size"));
+    return PAGE_SIZES.includes(n as 24 | 48 | 96) ? n : 24;
+  });
+  const [page, setPage] = useState<number>(() => {
+    const p = Number(searchParams.get("page"));
+    return Number.isFinite(p) && p >= 1 ? p : 1;
+  });
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+
+  // Debounce search query (250ms)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedQuery(queryInput);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [queryInput]);
+
+  // Sync filters & page to URL for shareable links
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (debouncedQuery.trim()) params.set("q", debouncedQuery.trim());
+    if (muscle !== "all") params.set("muscle", muscle);
+    if (equipment !== "all") params.set("equipment", equipment);
+    if (equipment === "Other" && otherRaw !== "all") params.set("other", otherRaw);
+    if (typeFilter !== "all") params.set("type", typeFilter);
+    if (bodyPart !== "all") params.set("bodyPart", bodyPart);
+    if (difficulty !== "all") params.set("difficulty", difficulty);
+    if (sort !== "recommended") params.set("sort", sort);
+    if (pageSize !== 24) params.set("size", String(pageSize));
+    if (page > 1) params.set("page", String(page));
+
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [
+    debouncedQuery,
+    muscle,
+    equipment,
+    otherRaw,
+    typeFilter,
+    bodyPart,
+    difficulty,
+    sort,
+    pageSize,
+    page,
+    pathname,
+    router,
+  ]);
 
   const filtered = useMemo(
     () =>
       filterDatasetExercises(DATASET_EXERCISES, {
-        query,
+        query: debouncedQuery,
         muscle,
         equipment,
+        otherEquipmentRaw: otherRaw,
+        type: typeFilter,
         bodyPart,
         difficulty,
+        sort,
       }),
-    [query, muscle, equipment, bodyPart, difficulty]
+    [
+      debouncedQuery,
+      muscle,
+      equipment,
+      otherRaw,
+      typeFilter,
+      bodyPart,
+      difficulty,
+      sort,
+    ]
   );
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const pageItems = filtered.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
+    (safePage - 1) * pageSize,
+    safePage * pageSize
   );
 
-  const resetAndSet = (fn: () => void) => {
+  const resetPageAnd = (fn: () => void) => {
     fn();
     setPage(1);
   };
+
+  const clearAllFilters = () => {
+    setQueryInput("");
+    setDebouncedQuery("");
+    setMuscle("all");
+    setEquipment("all");
+    setOtherRaw("all");
+    setTypeFilter("all");
+    setBodyPart("all");
+    setDifficulty("all");
+    setSort("recommended");
+    setPage(1);
+  };
+
+  const activeChips: { label: string; onRemove: () => void }[] = [];
+  if (debouncedQuery.trim()) {
+    activeChips.push({
+      label: `Search: "${debouncedQuery.trim()}"`,
+      onRemove: () => {
+        setQueryInput("");
+        setDebouncedQuery("");
+        setPage(1);
+      },
+    });
+  }
+  if (muscle !== "all") {
+    activeChips.push({
+      label: `Muscle: ${muscle}`,
+      onRemove: () => resetPageAnd(() => setMuscle("all")),
+    });
+  }
+  if (equipment !== "all") {
+    activeChips.push({
+      label: `Equipment: ${equipment}`,
+      onRemove: () =>
+        resetPageAnd(() => {
+          setEquipment("all");
+          setOtherRaw("all");
+        }),
+    });
+  }
+  if (equipment === "Other" && otherRaw !== "all") {
+    activeChips.push({
+      label: `Other: ${otherRaw}`,
+      onRemove: () => resetPageAnd(() => setOtherRaw("all")),
+    });
+  }
+  if (typeFilter !== "all") {
+    activeChips.push({
+      label: `Type: ${typeFilter}`,
+      onRemove: () => resetPageAnd(() => setTypeFilter("all")),
+    });
+  }
+  if (difficulty !== "all") {
+    activeChips.push({
+      label: `Difficulty: ${difficulty}`,
+      onRemove: () => resetPageAnd(() => setDifficulty("all")),
+    });
+  }
+  if (bodyPart !== "all") {
+    activeChips.push({
+      label: `Body part: ${bodyPart}`,
+      onRemove: () => resetPageAnd(() => setBodyPart("all")),
+    });
+  }
 
   return (
     <div className="space-y-8">
       <section className="border-b-[3px] border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <span className="inline-block px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--olive)] text-[#141414] rounded-[2px]">
-            1,324 Exercises · MIT Metadata &amp; Instructions
+            {DATASET_EXERCISES.length.toLocaleString()} Exercises · Normalized Library
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
             Exercise Library
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            Search and filter by muscle, equipment, body part, and difficulty. Open any exercise for step-by-step instructions, form cues, and demo videos.
+            Search by name or muscle, filter by normalized equipment, type, and estimated difficulty, and add any exercise to your workout.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/workouts"
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-3 py-2 text-xs font-bold"
-          >
-            <Dumbbell className="h-3.5 w-3.5" />
-            Back to Workouts
-          </Link>
-        </div>
+        <Link
+          href="/workouts"
+          className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-3 py-2 text-xs font-bold self-start md:self-auto"
+        >
+          <Dumbbell className="h-3.5 w-3.5" />
+          Back to Workouts
+        </Link>
       </section>
 
       {/* Search & Filters */}
-      <section className="nb-card bg-[var(--surface)] p-4 space-y-3">
-        <div className="relative">
-          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => resetAndSet(() => setQuery(e.target.value))}
-            placeholder="Search exercises (e.g. bench press, squat, pull-up, biceps)..."
-            aria-label="Search exercise library"
-            className="nb-input w-full pl-9 pr-3 py-2 text-sm"
-          />
+      <section
+        aria-label="Exercise search and filters"
+        className="nb-card bg-[var(--surface)] p-4 space-y-4"
+      >
+        <div className="space-y-1">
+          <label
+            htmlFor="exercise-search-input"
+            className="text-xs font-mono font-bold uppercase text-[var(--muted)] block"
+          >
+            Search exercises by name or muscle
+          </label>
+          <div className="relative">
+            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+            <input
+              id="exercise-search-input"
+              type="text"
+              value={queryInput}
+              onChange={(e) => setQueryInput(e.target.value)}
+              placeholder="e.g. bench press, squat, chest, core, dumbbell..."
+              className="nb-input w-full pl-9 pr-3 py-2 text-sm"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <label className="space-y-1 block">
             <span className="font-mono font-bold uppercase text-[var(--muted)]">
-              Muscle
+              Primary Muscle
             </span>
             <select
               value={muscle}
-              onChange={(e) => resetAndSet(() => setMuscle(e.target.value))}
+              onChange={(e) => resetPageAnd(() => setMuscle(e.target.value))}
               className="nb-input w-full px-2.5 py-2 text-sm capitalize"
             >
               {MUSCLE_OPTIONS.map((m) => (
                 <option key={m} value={m}>
-                  {m === "all" ? "All Muscles" : m}
+                  {m === "all" ? "All 11 Muscles" : m}
                 </option>
               ))}
             </select>
@@ -123,14 +296,16 @@ export function ExerciseLibrary() {
             </span>
             <select
               value={equipment}
-              onChange={(e) => resetAndSet(() => setEquipment(e.target.value))}
-              className="nb-input w-full px-2.5 py-2 text-sm capitalize"
+              onChange={(e) =>
+                resetPageAnd(() => {
+                  setEquipment(e.target.value);
+                  if (e.target.value !== "Other") setOtherRaw("all");
+                })
+              }
+              className="nb-input w-full px-2.5 py-2 text-sm"
             >
               <option value="all">All Equipment</option>
-              <option value="bodyweight">Bodyweight</option>
-              <option value="dumbbells_only">Dumbbells</option>
-              <option value="full_gym">Full Gym</option>
-              {UNIQUE_RAW_EQUIPMENT.map((eq) => (
+              {EQUIPMENT_GROUPS.map((eq) => (
                 <option key={eq} value={eq}>
                   {eq}
                 </option>
@@ -140,17 +315,16 @@ export function ExerciseLibrary() {
 
           <label className="space-y-1 block">
             <span className="font-mono font-bold uppercase text-[var(--muted)]">
-              Body Part
+              Type
             </span>
             <select
-              value={bodyPart}
-              onChange={(e) => resetAndSet(() => setBodyPart(e.target.value))}
-              className="nb-input w-full px-2.5 py-2 text-sm capitalize"
+              value={typeFilter}
+              onChange={(e) => resetPageAnd(() => setTypeFilter(e.target.value))}
+              className="nb-input w-full px-2.5 py-2 text-sm"
             >
-              <option value="all">All Body Parts</option>
-              {UNIQUE_BODY_PARTS.map((bp) => (
-                <option key={bp} value={bp}>
-                  {bp}
+              {TYPE_OPTIONS.map((tp) => (
+                <option key={tp} value={tp}>
+                  {tp === "all" ? "All Types" : tp}
                 </option>
               ))}
             </select>
@@ -158,52 +332,195 @@ export function ExerciseLibrary() {
 
           <label className="space-y-1 block">
             <span className="font-mono font-bold uppercase text-[var(--muted)]">
-              Difficulty
+              Difficulty (Estimate)
             </span>
             <select
               value={difficulty}
-              onChange={(e) => resetAndSet(() => setDifficulty(e.target.value))}
+              onChange={(e) => resetPageAnd(() => setDifficulty(e.target.value))}
               className="nb-input w-full px-2.5 py-2 text-sm capitalize"
             >
               <option value="all">All Levels</option>
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
               <option value="advanced">Advanced</option>
+              <option value="unrated">Unrated</option>
             </select>
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--muted)] pt-1">
-          <span>
+        {/* Expandable "Other" equipment rare items */}
+        {equipment === "Other" && (
+          <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-mono font-bold uppercase">
+                Rare Equipment Items ({OTHER_RAW_EQUIPMENT.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowOtherList((v) => !v)}
+                className="underline font-bold"
+              >
+                {showOtherList ? "Hide items" : "Expand Other items"}
+              </button>
+            </div>
+            {showOtherList && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => resetPageAnd(() => setOtherRaw("all"))}
+                  className={`nb-btn px-2 py-1 text-[11px] font-bold ${
+                    otherRaw === "all"
+                      ? "bg-[var(--mustard)] text-[#141414]"
+                      : "bg-[var(--surface)]"
+                  }`}
+                >
+                  All Other
+                </button>
+                {OTHER_RAW_EQUIPMENT.map((rawEq) => (
+                  <button
+                    key={rawEq}
+                    type="button"
+                    onClick={() => resetPageAnd(() => setOtherRaw(rawEq))}
+                    className={`nb-btn px-2 py-1 text-[11px] font-bold capitalize ${
+                      otherRaw === rawEq
+                        ? "bg-[var(--mustard)] text-[#141414]"
+                        : "bg-[var(--surface)]"
+                    }`}
+                  >
+                    {rawEq}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* More Filters (Body Part) + Sort + Page Size */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => setShowMoreFilters((v) => !v)}
+            className="nb-btn inline-flex items-center gap-1 bg-[var(--bg)] px-3 py-1.5 text-xs font-bold"
+          >
+            More filters
+            {showMoreFilters ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <label className="inline-flex items-center gap-1.5">
+              <span className="font-mono font-bold uppercase text-[var(--muted)]">
+                Sort
+              </span>
+              <select
+                value={sort}
+                onChange={(e) =>
+                  resetPageAnd(() => setSort(e.target.value as SortOption))
+                }
+                aria-label="Sort exercises"
+                className="nb-input px-2 py-1 text-xs font-bold"
+              >
+                <option value="recommended">Beginner-Friendly &amp; Popular</option>
+                <option value="az">A–Z</option>
+                <option value="muscle">By Muscle</option>
+              </select>
+            </label>
+
+            <label className="inline-flex items-center gap-1.5">
+              <span className="font-mono font-bold uppercase text-[var(--muted)]">
+                Per page
+              </span>
+              <select
+                value={pageSize}
+                onChange={(e) =>
+                  resetPageAnd(() => setPageSize(Number(e.target.value)))
+                }
+                aria-label="Exercises per page"
+                className="nb-input px-2 py-1 text-xs font-bold"
+              >
+                {PAGE_SIZES.map((sz) => (
+                  <option key={sz} value={sz}>
+                    {sz}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        {showMoreFilters && (
+          <div className="border-t border-[var(--border)] pt-3">
+            <label className="space-y-1 block max-w-xs text-xs">
+              <span className="font-mono font-bold uppercase text-[var(--muted)]">
+                Body Part (Dataset Category)
+              </span>
+              <select
+                value={bodyPart}
+                onChange={(e) => resetPageAnd(() => setBodyPart(e.target.value))}
+                className="nb-input w-full px-2.5 py-2 text-sm capitalize"
+              >
+                <option value="all">All Body Parts</option>
+                {UNIQUE_BODY_PARTS.map((bp) => (
+                  <option key={bp} value={bp}>
+                    {bp}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+
+        {/* Active filter chips + live result count */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {activeChips.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={chip.onRemove}
+                aria-label={`Remove filter ${chip.label}`}
+                className="nb-btn inline-flex items-center gap-1 bg-[var(--mustard)] text-[#141414] px-2.5 py-1 text-[11px] font-bold capitalize"
+              >
+                {chip.label}
+                <X className="h-3 w-3" />
+              </button>
+            ))}
+            {activeChips.length > 0 && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="underline text-[var(--terracotta)] font-mono font-bold px-2"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+
+          <span className="font-mono font-bold text-[var(--muted)]">
             Showing {pageItems.length} of {filtered.length} exercises
           </span>
-          {(query ||
-            muscle !== "all" ||
-            equipment !== "all" ||
-            bodyPart !== "all" ||
-            difficulty !== "all") && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setMuscle("all");
-                setEquipment("all");
-                setBodyPart("all");
-                setDifficulty("all");
-                setPage(1);
-              }}
-              className="underline text-[var(--terracotta)] font-bold"
-            >
-              Clear filters
-            </button>
-          )}
         </div>
       </section>
 
       {/* Grid */}
       {pageItems.length === 0 ? (
-        <div className="nb-card bg-[var(--surface)] p-8 text-center text-sm">
-          No exercises match these filters. Try broadening your search or clearing filters.
+        <div className="nb-card bg-[var(--surface)] p-8 text-center space-y-3 text-sm">
+          <p className="font-bold">
+            No exercises match your current search or filters.
+          </p>
+          <p className="text-xs text-[var(--muted)]">
+            Try clearing a filter chip or searching a broader muscle or movement name.
+          </p>
+          <button
+            type="button"
+            onClick={clearAllFilters}
+            className="nb-btn bg-[var(--terracotta)] text-[#141414] px-4 py-2 text-xs font-bold"
+          >
+            Clear all filters
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -216,22 +533,25 @@ export function ExerciseLibrary() {
               <div className="space-y-2">
                 <div className="flex flex-wrap gap-1.5 text-[10px] font-mono font-bold uppercase">
                   <span className="border border-[var(--border)] bg-[var(--mustard)]/30 px-2 py-0.5">
-                    {ex.bodyPart}
+                    {ex.primaryMuscle ?? ex.bodyPart}
                   </span>
                   <span className="border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5">
-                    {ex.equipmentRaw}
+                    {ex.equipmentGroup}
                   </span>
                   <span className="border border-[var(--border)] bg-[var(--olive)]/25 px-2 py-0.5">
-                    {ex.difficulty}
+                    {ex.difficulty === "unrated" ? "Unrated" : ex.difficulty}
+                  </span>
+                  <span className="border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5">
+                    {ex.exerciseType}
                   </span>
                 </div>
                 <h2 className="font-display text-base font-bold leading-snug">
                   {ex.name}
                 </h2>
                 <p className="text-xs text-[var(--muted)] capitalize">
-                  Target: {ex.targetMuscle}
-                  {ex.secondaryMuscles.length > 0 &&
-                    ` · Secondary: ${ex.secondaryMuscles.slice(0, 2).join(", ")}`}
+                  Primary: {ex.primaryMuscle ?? ex.targetMuscle}
+                  {ex.secondaryFormaMuscles.length > 0 &&
+                    ` · Secondary: ${ex.secondaryFormaMuscles.join(", ")}`}
                 </p>
               </div>
               <p className="text-xs font-mono font-bold text-[var(--terracotta)]">
@@ -277,7 +597,7 @@ export function ExerciseLibrary() {
         >
           hasaneyldrm/exercises-dataset
         </a>
-        . Gym visual images/GIFs are excluded per their media licence exception; video demos use YouTube Data API v3 or YouTube Search.
+        . Gym visual GIFs/images are excluded per their media licence exception; video demos use YouTube Data API v3 or YouTube Search.
       </p>
     </div>
   );

@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Play, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Play, Plus, ShieldAlert } from "lucide-react";
 import type { DatasetExercise } from "@/lib/workouts/datasetMapper";
 import type { CatalogExercise } from "@/lib/workouts/exerciseCatalog";
+import type { ExerciseItem, WorkoutSession } from "@/types/fitness";
+import { fitnessRepo } from "@/lib/storage/repository";
+import { useAuthScope } from "./AuthProvider";
 
 interface ExerciseDetailViewProps {
   exercise: DatasetExercise;
@@ -15,10 +18,20 @@ export function ExerciseDetailView({
   exercise,
   matchedCatalog,
 }: ExerciseDetailViewProps) {
+  const { userScope } = useAuthScope();
   const [videoId, setVideoId] = useState<string | null>(null);
   const [videoTitle, setVideoTitle] = useState<string | null>(null);
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoChecked, setVideoChecked] = useState(false);
+
+  // Add to workout state
+  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+  const [showAddPicker, setShowAddPicker] = useState(false);
+  const [addedToName, setAddedToName] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSessions(fitnessRepo.getSessions(userScope));
+  }, [userScope]);
 
   const youtubeSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
     `${exercise.name} exercise proper form`
@@ -37,6 +50,8 @@ export function ExerciseDetailView({
         };
         setVideoId(json.videoId ?? null);
         setVideoTitle(json.title ?? null);
+      } else {
+        setVideoId(null);
       }
     } catch {
       setVideoId(null);
@@ -44,6 +59,41 @@ export function ExerciseDetailView({
       setVideoChecked(true);
       setVideoLoading(false);
     }
+  }
+
+  function handleAddToSession(sessionId: string) {
+    const target = sessions.find((s) => s.id === sessionId);
+    if (!target) return;
+
+    const newItem: ExerciseItem = {
+      id: `${exercise.id}_${Date.now()}`,
+      name: exercise.name,
+      primaryMuscle: exercise.primaryMuscle ?? "core",
+      secondaryMuscles: exercise.secondaryFormaMuscles,
+      equipment: [exercise.formaEquipment],
+      sets: 3,
+      reps: "8-12",
+      restSeconds: 90,
+      formCues: formCues,
+      commonMistakes: commonMistakes,
+      contraindicatedInjuries: matchedCatalog?.contraindicatedInjuries ?? [],
+      source: exercise.source,
+    };
+
+    const updated = sessions.map((s) =>
+      s.id === sessionId
+        ? {
+            ...s,
+            exercises: [...s.exercises, newItem],
+            updatedAt: new Date().toISOString(),
+          }
+        : s
+    );
+    fitnessRepo.saveSessions(userScope, updated);
+    setSessions(updated);
+    setAddedToName(target.name);
+    setShowAddPicker(false);
+    setTimeout(() => setAddedToName(null), 3500);
   }
 
   const formCues = matchedCatalog?.formCues ?? [
@@ -67,21 +117,69 @@ export function ExerciseDetailView({
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Exercise Library
         </Link>
-        <span className="text-xs font-mono text-[var(--muted)]">
-          Dataset ID: {exercise.datasetId}
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddPicker((v) => !v)}
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--olive)] text-[#141414] px-3 py-1.5 text-xs font-bold"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add to workout
+          </button>
+          <span className="text-xs font-mono text-[var(--muted)]">
+            ID: {exercise.datasetId}
+          </span>
+        </div>
       </div>
+
+      {addedToName && (
+        <div className="nb-card bg-[var(--olive)]/25 p-3 text-xs font-bold flex items-center gap-2">
+          <Check className="h-4 w-4 shrink-0" />
+          Added {exercise.name} to &ldquo;{addedToName}&rdquo;.
+        </div>
+      )}
+
+      {showAddPicker && (
+        <section className="nb-card bg-[var(--surface)] p-4 space-y-2 text-xs">
+          <p className="font-mono font-bold uppercase">
+            Select a Workout Session
+          </p>
+          {sessions.length === 0 ? (
+            <p className="text-[var(--muted)]">
+              No saved workout sessions yet. Create a plan on{" "}
+              <Link href="/workouts" className="underline font-bold">
+                Workouts
+              </Link>{" "}
+              first.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {sessions.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => handleAddToSession(s.id)}
+                  className="nb-btn bg-[var(--bg)] px-3 py-1.5 font-bold hover:bg-[var(--mustard)] hover:text-[#141414]"
+                >
+                  + {s.name} ({s.exercises.length} exercises)
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="nb-card bg-[var(--surface)] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap gap-2 text-xs font-mono font-bold uppercase">
           <span className="border-[2px] border-[var(--border)] bg-[var(--mustard)] text-[#141414] px-2.5 py-0.5">
-            {exercise.bodyPart}
+            {exercise.exerciseType}
           </span>
           <span className="border-[2px] border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5">
-            {exercise.equipmentRaw}
+            {exercise.equipmentGroup}
           </span>
           <span className="border-[2px] border-[var(--border)] bg-[var(--olive)] text-[#141414] px-2.5 py-0.5">
-            {exercise.difficulty}
+            {exercise.difficulty === "unrated" ? "Unrated" : exercise.difficulty}
           </span>
         </div>
 
@@ -89,13 +187,17 @@ export function ExerciseDetailView({
           {exercise.name}
         </h1>
 
+        <p className="text-xs text-[var(--muted)]">
+          Difficulty is an estimate based on movement complexity and equipment — adjust load and range of motion to your experience.
+        </p>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border-t-[2px] border-[var(--border)] pt-4">
           <div>
             <p className="font-mono font-bold uppercase text-[var(--muted)]">
               Target Muscle
             </p>
             <p className="text-sm font-bold capitalize mt-0.5">
-              {exercise.targetMuscle}
+              {exercise.primaryMuscle ?? exercise.targetMuscle}
             </p>
           </div>
           <div>
@@ -103,8 +205,8 @@ export function ExerciseDetailView({
               Secondary Muscles
             </p>
             <p className="text-sm font-medium capitalize mt-0.5">
-              {exercise.secondaryMuscles.length > 0
-                ? exercise.secondaryMuscles.join(", ")
+              {exercise.secondaryFormaMuscles.length > 0
+                ? exercise.secondaryFormaMuscles.join(", ")
                 : "None listed"}
             </p>
           </div>
@@ -113,7 +215,7 @@ export function ExerciseDetailView({
               Equipment
             </p>
             <p className="text-sm font-medium capitalize mt-0.5">
-              {exercise.equipmentRaw}
+              {exercise.equipmentGroup} ({exercise.equipmentRaw})
             </p>
           </div>
         </div>
@@ -160,7 +262,7 @@ export function ExerciseDetailView({
             </a>
             {videoChecked && !videoId && (
               <p className="w-full text-xs text-[var(--muted)]">
-                No embedded demo returned right now. Use &ldquo;Search on YouTube&rdquo; to view verified coaching videos.
+                No embedded demo is available right now. Follow the written steps below or use &ldquo;Search on YouTube&rdquo; for coaching videos.
               </p>
             )}
           </div>
@@ -215,7 +317,7 @@ export function ExerciseDetailView({
       )}
 
       <p className="text-xs text-[var(--muted)] text-center">
-        Source: {exercise.source}. Educational guidance only — not medical advice.
+        Metadata &amp; instructions (MIT): hasaneyldrm/exercises-dataset. Educational guidance only — not medical advice.
       </p>
     </div>
   );
