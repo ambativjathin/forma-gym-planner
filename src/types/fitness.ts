@@ -303,3 +303,48 @@ export interface TrackerPreferences {
   hideCalories: boolean;
   keepScannedPhotos: boolean;
 }
+
+export interface LiveSetLog {
+  setNumber: number;
+  weightKg: number;
+  reps: number;
+  completedAt: string;
+}
+
+export interface LiveWorkoutState {
+  sessionId: string;
+  sessionName: string;
+  startedAt: string;
+  currentExerciseIndex: number;
+  exercises: ExerciseItem[];
+  completedSets: Record<string, LiveSetLog[]>;
+  skippedExerciseIds: string[];
+  updatedAt: string;
+}
+
+export interface DailyCheckIn {
+  date: string; // YYYY-MM-DD
+  sleepHours: number;
+  soreness: number; // 1 (none) - 5 (very sore)
+  energy: number; // 1 (low) - 5 (high)
+  waterLiters: number;
+  readinessScore: number;
+  updatedAt: string;
+}
+
+export interface BodyMeasurement {
+  id: string;
+  date: string;
+  waistCm?: number;
+  chestCm?: number;
+  hipsCm?: number;
+  armsCm?: number;
+  thighsCm?: number;
+}
+
+export interface ProgressPhotoRecord {
+  id: string;
+  date: string;
+  label: string;
+  dataUrl: string;
+}

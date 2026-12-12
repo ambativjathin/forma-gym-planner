@@ -1,9 +1,13 @@
 import type {
+  BodyMeasurement,
+  DailyCheckIn,
   DailyMealPlan,
   FoodDatabaseMatch,
   FoodLogEntry,
   LiftLog,
+  LiveWorkoutState,
   PlannerEntry,
+  ProgressPhotoRecord,
   SplitId,
   TrackerPreferences,
   UserProfile,
@@ -29,6 +33,10 @@ const KEYS = {
   FAVORITE_FOODS: "favorite_foods",
   RECENT_FOODS: "recent_foods",
   TRACKER_PREFS: "tracker_prefs",
+  LIVE_WORKOUT: "live_workout_state",
+  CHECK_INS: "daily_check_ins",
+  MEASUREMENTS: "body_measurements",
+  PROGRESS_PHOTOS: "progress_photos",
 } as const;
 
 export interface WorkoutHistoryRecord {
@@ -54,6 +62,9 @@ export interface AccountBundle {
   favoriteFoods?: FoodDatabaseMatch[];
   recentFoods?: FoodDatabaseMatch[];
   trackerPrefs?: TrackerPreferences;
+  checkIns?: DailyCheckIn[];
+  measurements?: BodyMeasurement[];
+  progressPhotos?: ProgressPhotoRecord[];
   updatedAt: string;
 }
 
@@ -213,6 +224,51 @@ export class FitnessRepository {
     this.notifyUpdated(userScope);
   }
 
+  getLiveWorkout(userScope: string): LiveWorkoutState | null {
+    return this.adapter.getItem<LiveWorkoutState>(userScope, KEYS.LIVE_WORKOUT);
+  }
+
+  saveLiveWorkout(userScope: string, state: LiveWorkoutState): void {
+    this.adapter.setItem(userScope, KEYS.LIVE_WORKOUT, state);
+  }
+
+  clearLiveWorkout(userScope: string): void {
+    this.adapter.removeItem(userScope, KEYS.LIVE_WORKOUT);
+  }
+
+  getCheckIns(userScope: string): DailyCheckIn[] {
+    return this.adapter.getItem<DailyCheckIn[]>(userScope, KEYS.CHECK_INS) ?? [];
+  }
+
+  saveCheckIns(userScope: string, items: DailyCheckIn[]): void {
+    this.adapter.setItem(userScope, KEYS.CHECK_INS, items);
+    this.notifyUpdated(userScope);
+  }
+
+  getMeasurements(userScope: string): BodyMeasurement[] {
+    return (
+      this.adapter.getItem<BodyMeasurement[]>(userScope, KEYS.MEASUREMENTS) ?? []
+    );
+  }
+
+  saveMeasurements(userScope: string, items: BodyMeasurement[]): void {
+    this.adapter.setItem(userScope, KEYS.MEASUREMENTS, items);
+    this.notifyUpdated(userScope);
+  }
+
+  getProgressPhotos(userScope: string): ProgressPhotoRecord[] {
+    return (
+      this.adapter.getItem<ProgressPhotoRecord[]>(
+        userScope,
+        KEYS.PROGRESS_PHOTOS
+      ) ?? []
+    );
+  }
+
+  saveProgressPhotos(userScope: string, items: ProgressPhotoRecord[]): void {
+    this.adapter.setItem(userScope, KEYS.PROGRESS_PHOTOS, items);
+  }
+
   exportBundle(userScope: string): AccountBundle {
     return {
       profile: this.getProfile(userScope),
@@ -229,6 +285,9 @@ export class FitnessRepository {
       favoriteFoods: this.getFavoriteFoods(userScope),
       recentFoods: this.getRecentFoods(userScope),
       trackerPrefs: this.getTrackerPreferences(userScope),
+      checkIns: this.getCheckIns(userScope),
+      measurements: this.getMeasurements(userScope),
+      progressPhotos: this.getProgressPhotos(userScope),
       updatedAt: new Date().toISOString(),
     };
   }
@@ -248,6 +307,9 @@ export class FitnessRepository {
     if (bundle.favoriteFoods) this.adapter.setItem(userScope, KEYS.FAVORITE_FOODS, bundle.favoriteFoods);
     if (bundle.recentFoods) this.adapter.setItem(userScope, KEYS.RECENT_FOODS, bundle.recentFoods);
     if (bundle.trackerPrefs) this.adapter.setItem(userScope, KEYS.TRACKER_PREFS, bundle.trackerPrefs);
+    if (bundle.checkIns) this.adapter.setItem(userScope, KEYS.CHECK_INS, bundle.checkIns);
+    if (bundle.measurements) this.adapter.setItem(userScope, KEYS.MEASUREMENTS, bundle.measurements);
+    if (bundle.progressPhotos) this.adapter.setItem(userScope, KEYS.PROGRESS_PHOTOS, bundle.progressPhotos);
   }
 
   clearAll(userScope: string): void {

@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { fitnessRepo } from "@/lib/storage/repository";
+import { enqueueOfflineSync, flushOfflineSync } from "@/lib/storage/offlineSync";
 import { useAuthScope } from "./AuthProvider";
 import { FormaLogo } from "./FormaLogo";
 import { MagnificationDock, type DockItemData } from "./MagnificationDock";
@@ -90,7 +91,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         // Ignore registration errors in unsupported/restricted contexts
       });
     }
-  }, []);
+    const handleStorageUpdate = () => {
+      if (!navigator.onLine && isGoogleSignedIn) {
+        enqueueOfflineSync(userScope);
+      }
+    };
+    const handleOnline = () => {
+      if (isGoogleSignedIn) {
+        void flushOfflineSync(userScope, (s) => fitnessRepo.exportBundle(s));
+      }
+    };
+    window.addEventListener("forma-storage-updated", handleStorageUpdate);
+    window.addEventListener("online", handleOnline);
+    return () => {
+      window.removeEventListener("forma-storage-updated", handleStorageUpdate);
+      window.removeEventListener("online", handleOnline);
+    };
+  }, [isGoogleSignedIn, userScope]);
 
   const displayName = customName || user?.name || "Member";
 
@@ -252,13 +269,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               managing a medical condition.
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-3 font-mono shrink-0">
+          <div className="flex flex-wrap items-center gap-3 font-mono min-w-0">
+            <Link href="/exercises" className="underline hover:text-[var(--ink)]">
+              Exercise Library
+            </Link>
+            <Link href="/coach" className="underline hover:text-[var(--ink)]">
+              Coach Chat
+            </Link>
             <Link href="/legal/privacy" className="underline hover:text-[var(--ink)]">
               Privacy Policy
             </Link>
             <Link href="/legal/terms" className="underline hover:text-[var(--ink)]">
               Terms & Disclaimer
             </Link>
+            <span>Exercise data: exercises-dataset (MIT)</span>
             <span>
               {isGoogleSignedIn
                 ? cloudSyncStatus === "synced"

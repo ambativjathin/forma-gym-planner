@@ -39,6 +39,10 @@ import {
   generateWeeklyMealPlan,
   getFilteredMealsForSlot,
 } from "@/lib/nutrition/dietFilter";
+import {
+  buildBatchCookingPlan,
+  groupGroceryListBySection,
+} from "@/lib/nutrition/mealPrep";
 import { useAuthScope } from "./AuthProvider";
 import { DailyIntakeMeter, getTodayLocalIso } from "./DailyIntakeMeter";
 import { FoodLoggerModal } from "./FoodLoggerModal";
@@ -219,6 +223,16 @@ export function DietWorkspace() {
     if (groceryScope === "week") return buildWeeklyGroceryList(weeklyPlan);
     return mealPlan ? buildGroceryList(mealPlan) : [];
   }, [weeklyPlan, mealPlan, groceryScope]);
+
+  const sectionedGroceries = useMemo(
+    () => groupGroceryListBySection(groceries.map((item) => ({ item, count: 1 }))),
+    [groceries]
+  );
+
+  const batchCookingSteps = useMemo(
+    () => (weeklyPlan ? buildBatchCookingPlan(weeklyPlan) : []),
+    [weeklyPlan]
+  );
 
   useGSAP(
     () => {
@@ -819,42 +833,66 @@ export function DietWorkspace() {
               Generate a meal plan to build your grocery list.
             </p>
           ) : (
-            <ul className="space-y-1.5 max-h-[420px] overflow-y-auto">
-              {groceries.map((item) => {
-                const checked = checkedGroceries.includes(item);
-                return (
-                  <li key={item}>
-                    <button
-                      type="button"
-                      aria-pressed={checked}
-                      onClick={() =>
-                        setCheckedGroceries((prev) =>
-                          prev.includes(item)
-                            ? prev.filter((x) => x !== item)
-                            : [...prev, item]
-                        )
-                      }
-                      className="w-full flex items-center gap-2 text-left text-xs py-1 hover:text-[var(--terracotta)] cursor-pointer"
-                    >
-                      {checked ? (
-                        <CheckSquare className="h-4 w-4 text-[var(--olive)] shrink-0" />
-                      ) : (
-                        <Square className="h-4 w-4 text-[var(--muted)] shrink-0" />
-                      )}
-                      <span
-                        className={
-                          checked
-                            ? "line-through text-[var(--muted)]"
-                            : "text-[var(--ink)]"
-                        }
-                      >
-                        {item}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="space-y-4">
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                {sectionedGroceries.map((group) => (
+                  <div key={group.section} className="space-y-1">
+                    <p className="text-[11px] font-mono font-bold uppercase text-[var(--muted)] border-b border-[var(--border)] pb-0.5">
+                      {group.section}
+                    </p>
+                    <ul className="space-y-1">
+                      {group.items.map(({ item }) => {
+                        const checked = checkedGroceries.includes(item);
+                        return (
+                          <li key={item}>
+                            <button
+                              type="button"
+                              aria-pressed={checked}
+                              onClick={() =>
+                                setCheckedGroceries((prev) =>
+                                  prev.includes(item)
+                                    ? prev.filter((x) => x !== item)
+                                    : [...prev, item]
+                                )
+                              }
+                              className="w-full flex items-center gap-2 text-left text-xs py-1 hover:text-[var(--terracotta)] cursor-pointer"
+                            >
+                              {checked ? (
+                                <CheckSquare className="h-4 w-4 text-[var(--olive)] shrink-0" />
+                              ) : (
+                                <Square className="h-4 w-4 text-[var(--muted)] shrink-0" />
+                              )}
+                              <span
+                                className={
+                                  checked
+                                    ? "line-through text-[var(--muted)]"
+                                    : "text-[var(--ink)]"
+                                }
+                              >
+                                {item}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {batchCookingSteps.length > 0 && (
+                <div className="border-t-2 border-[var(--border)] pt-3 space-y-2">
+                  <p className="text-[11px] font-mono font-bold uppercase text-[var(--terracotta)]">
+                    Batch-Cooking Meal Prep Plan
+                  </p>
+                  <ol className="list-decimal list-inside space-y-1 text-xs text-[var(--ink)]">
+                    {batchCookingSteps.map((st, idx) => (
+                      <li key={idx}>{st}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </section>

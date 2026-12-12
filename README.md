@@ -39,7 +39,9 @@ An editorial, evidence-based workout and nutrition planning web application buil
   - Live cross-referencing across **USDA FoodData Central**, **Open Food Facts**, and **IFCT 2017 (ICMR-NIN)** with conflict/missing data flags.
 - **Food Scanning & Daily Intake Meter**:
   - Three food logging paths (**Photo Scan**, **Barcode Scan** via Open Food Facts, and **Search / Manual Entry** with Indian dishes, recent, and favourite foods), all passing through a mandatory **Review Screen** with portion sliders, match swapping, and diet/allergy conflict warnings.
-  - Daily Intake Meter with calorie ring, macro/fibre bars, 10 age/sex-adjusted micronutrients (iron, calcium, vitamins A/C/D/B12, folate, potassium, magnesium, zinc), meal timeline, 7-day trend, training-day target boost, allergen-safe gap suggestions, and calorie-hiding mode.
+- **Exercise Library (`/exercises` & `/exercises/[id]`)**: 1,324 exercises imported from `hasaneyldrm/exercises-dataset` (MIT-licensed metadata & English instructions only — **Option A**: Gym visual images/GIFs are excluded to respect the dataset's media license exception; demos use YouTube Data API v3 or YouTube Search fallback).
+- **Live Workout Mode (`/workouts/live`)**: Full-screen one-handed session runner with set logging, automatic rest timer, Screen Wake Lock, per-set autosave, smart equipment swaps ("machine busy/missing"), and workout summary.
+- **Progress, Recovery & Coach Chat (`/planner` & `/coach`)**: Estimated 1RM & PR charts, auto-progression & deload suggestions, weekly muscle volume heatmap on the anatomical diagram, offline PWA sync queue, reminders, daily readiness check-in, private body measurements & progress photos, store-section grocery list + batch-cooking prep, shareable `/share` plan links, toggleable achievements, i18n setup (`src/lib/i18n/messages.ts`), and server-side `/api/coach` chat with medical safety guardrails.
 
 ---
 
@@ -64,6 +66,7 @@ An editorial, evidence-based workout and nutrition planning web application buil
   - `/api/nutrition`: Cross-references IFCT 2017 (ICMR-NIN), USDA FoodData Central, and Open Food Facts, flagging conflicting (>20% calorie variance) or missing data and returning full macro + micronutrient profiles.
   - `/api/nutrition/barcode`: Open Food Facts barcode lookup with caching.
   - `/api/food-scan`: Server-side AI vision route returning structured food item & portion JSON only (rate-limited, discards photos after analysis).
+  - `/api/coach`: Server-side AI Coach route with rate limiting, medical safety guardrails, and user confirmation before plan edits.
 
 ---
 

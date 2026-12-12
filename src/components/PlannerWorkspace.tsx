@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Repeat,
   Scale,
+  Share2,
   Trash2,
   Utensils,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import type {
   DayOfWeek,
   LiftLog,
   PlannerEntry,
+  WeeklySchedule,
   WeightLog,
   WorkoutSession,
 } from "@/types/fitness";
@@ -33,6 +35,10 @@ import { generateWeeklyIcs } from "@/lib/planner/icsExport";
 import { formatLocalIsoDate, getLocalMondayIso } from "@/lib/planner/weekDates";
 import { aggregateDailyIntake } from "@/lib/nutrition/intakeTracker";
 import { getTodayLocalIso } from "./DailyIntakeMeter";
+import { ProgressAnalytics } from "./ProgressAnalytics";
+import { AchievementsBanner } from "./AchievementsBanner";
+import { RecoveryAndBodyPanel } from "./RecoveryAndBodyPanel";
+import { RemindersPanel } from "./RemindersPanel";
 import { useAuthScope } from "./AuthProvider";
 
 const DAYS: { value: DayOfWeek; label: string }[] = [
@@ -54,8 +60,13 @@ export function PlannerWorkspace() {
 
   const [entries, setEntries] = useState<PlannerEntry[]>([]);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+  const [activeSchedule, setActiveSchedule] = useState<WeeklySchedule | null>(null);
   const [weightLogs, setWeightLogs] = useState<WeightLog[]>([]);
   const [liftLogs, setLiftLogs] = useState<LiftLog[]>([]);
+  const [readinessScore, setReadinessScore] = useState<number | null>(null);
+  const [workoutsHistoryCount, setWorkoutsHistoryCount] = useState(0);
+  const [foodLogsCount, setFoodLogsCount] = useState(0);
+  const [checkInsCount, setCheckInsCount] = useState(0);
   const [todayCalories, setTodayCalories] = useState<number | null>(null);
   const [todayProtein, setTodayProtein] = useState<number | null>(null);
   const [todayEntriesCount, setTodayEntriesCount] = useState(0);
@@ -88,6 +99,8 @@ export function PlannerWorkspace() {
   useEffect(() => {
     const savedSessions = fitnessRepo.getSessions(userScope);
     setSessions(savedSessions);
+    const schedulesList = fitnessRepo.getSchedules(userScope);
+    setActiveSchedule(schedulesList.find((s) => s.isActive) ?? schedulesList[0] ?? null);
     setWeightLogs(fitnessRepo.getWeightLogs(userScope));
     setLiftLogs(fitnessRepo.getLiftLogs(userScope));
     const foodLogs = fitnessRepo.getFoodLogs(userScope);
@@ -97,6 +110,9 @@ export function PlannerWorkspace() {
     setTodayProtein(agg.totals.proteinG);
     setTodayEntriesCount(agg.entries.length);
     setHideCaloriesPref(prefs.hideCalories);
+    setWorkoutsHistoryCount(fitnessRepo.getWorkoutHistory(userScope).length);
+    setFoodLogsCount(foodLogs.length);
+    setCheckInsCount(fitnessRepo.getCheckIns(userScope).length);
 
     let savedEntries = fitnessRepo.getPlannerEntries(userScope);
     const currentMon = getLocalMondayIso(0);
@@ -420,6 +436,28 @@ export function PlannerWorkspace() {
           >
             <Printer className="h-3.5 w-3.5" />
             Print / PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const payload = {
+                title: "Forma Weekly Plan",
+                weekStartIso,
+                days: weekEntries.map((e) => ({
+                  day: e.day.toUpperCase(),
+                  kind: e.kind,
+                  title: e.title,
+                })),
+              };
+              const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+              const url = `${window.location.origin}/share?plan=${encodeURIComponent(encoded)}`;
+              void navigator.clipboard?.writeText(url);
+              setStatusMsg(`Share link copied! Open /share?plan=... to view or print.`);
+            }}
+            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            Copy Share Link
           </button>
         </div>
       </section>
@@ -915,6 +953,43 @@ export function PlannerWorkspace() {
           </div>
         </div>
       </section>
+
+      <RemindersPanel
+        missedCount={
+          weekEntries.filter((e) => e.kind === "workout" && !e.completed).length
+        }
+        onRescheduleMissed={() => {
+          const dayOrder: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+          const todayIdx = (new Date().getDay() + 6) % 7;
+          const nextOpenDay = dayOrder[Math.min(6, todayIdx + 1)];
+          const updated = entries.map((e) =>
+            e.weekStartIso === weekStartIso && e.kind === "workout" && !e.completed
+              ? { ...e, day: nextOpenDay, rescheduledFrom: e.rescheduledFrom ?? e.day }
+              : e
+          );
+          persistEntries(updated);
+          setStatusMsg(`Rescheduled unfinished workouts to ${nextOpenDay.toUpperCase()}.`);
+        }}
+      />
+
+      <AchievementsBanner
+        workoutsCompleted={workoutsHistoryCount}
+        foodLogsCount={foodLogsCount}
+        checkInsCount={checkInsCount}
+      />
+
+      <RecoveryAndBodyPanel
+        userScope={userScope}
+        onReadinessChange={(s) => setReadinessScore(s)}
+      />
+
+      <ProgressAnalytics
+        liftLogs={liftLogs}
+        weightLogs={weightLogs}
+        sessions={sessions}
+        activeSchedule={activeSchedule}
+        readinessScore={readinessScore}
+      />
     </div>
   );
 }

@@ -1,6 +1,11 @@
-const CACHE_NAME = "forma-pwa-v1";
+const CACHE_NAME = "forma-pwa-v2";
 const PRECACHE_URLS = [
   "/",
+  "/workouts",
+  "/workouts/live",
+  "/planner",
+  "/diet",
+  "/exercises",
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
@@ -10,7 +15,9 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) =>
+        Promise.allSettled(PRECACHE_URLS.map((u) => cache.add(u)))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -46,6 +53,13 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") {
+          return (await caches.match("/")) || Response.error();
+        }
+        return Response.error();
+      })
   );
 });

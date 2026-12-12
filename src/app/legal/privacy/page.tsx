@@ -51,18 +51,19 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-2 text-sm text-[var(--ink)] leading-relaxed">
         <h2 className="font-display text-lg font-semibold">
-          4. Food Photos, Meal Logs &amp; AI Vision Processing
+          4. Check-Ins, Progress Photos, Logs &amp; AI Services
         </h2>
         <p className="text-[var(--muted)]">
-          When you scan a meal photo, the image is resized in your browser and
-          sent to our server-side route solely to detect food items and
-          approximate portions via the configured AI vision model. Uploaded
-          photos are discarded immediately after analysis and are not stored on
-          our servers. By default, photos are not saved on your device either
-          unless you explicitly turn on local photo retention in Tracker
-          Settings. Your confirmed daily meal logs are stored in your browser
-          (and synced to your private account storage only if you sign in with
-          Google and cloud sync is enabled).
+          Daily readiness check-ins, body measurements, and optional progress
+          photos are stored privately on your device by default and can be
+          deleted individually at any time. When you scan a meal photo or ask
+          Forma Coach a question, only the compressed photo or your chat prompt
+          and plan summary are sent to our server-side route for the configured
+          AI service; uploaded meal photos are discarded immediately after
+          analysis unless you opt in to local retention. Your confirmed meal and
+          workout logs are stored in your browser (and synced to your private
+          account storage only if you sign in with Google and cloud sync is
+          enabled).
         </p>
       </section>
 

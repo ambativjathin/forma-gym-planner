@@ -10,6 +10,12 @@ gsap.registerPlugin(useGSAP);
 interface BodyDiagramProps {
   selectedMuscles: MuscleGroup[];
   onToggleMuscle: (muscle: MuscleGroup) => void;
+  heatmap?: Partial<
+    Record<
+      MuscleGroup,
+      { weeklySets: number; status: "neglected" | "optimal" | "overworked" }
+    >
+  >;
 }
 
 const MUSCLE_LABELS: Record<MuscleGroup, string> = {
@@ -57,6 +63,7 @@ const ALL_MUSCLES: MuscleGroup[] = [
 export function BodyDiagram({
   selectedMuscles,
   onToggleMuscle,
+  heatmap,
 }: BodyDiagramProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [hoveredMuscle, setHoveredMuscle] = useState<MuscleGroup | null>(null);
@@ -83,12 +90,19 @@ export function BodyDiagram({
 
   const isSelected = (m: MuscleGroup) => selectedMuscles.includes(m);
 
-  const muscleFill = (m: MuscleGroup) =>
-    isSelected(m)
+  const muscleFill = (m: MuscleGroup) => {
+    if (heatmap && heatmap[m]) {
+      const status = heatmap[m]!.status;
+      if (status === "overworked") return "var(--terracotta)";
+      if (status === "optimal") return "var(--olive)";
+      return "var(--mustard)";
+    }
+    return isSelected(m)
       ? "var(--terracotta)"
       : hoveredMuscle === m
       ? "var(--mustard)"
       : "var(--surface-alt)";
+  };
 
   const muscleStroke = () => "var(--ink)";
 

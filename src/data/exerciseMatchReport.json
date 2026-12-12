@@ -1,0 +1,174 @@
+{
+  "importedAt": "2026-12-12T10:16:21.319Z",
+  "totalRaw": 1324,
+  "validImported": 1324,
+  "invalidSkipped": 0,
+  "formaCatalogCount": 35,
+  "matchedCount": 10,
+  "unmatchedCount": 25,
+  "matched": [
+    {
+      "formaId": "barbell_bench_press",
+      "formaName": "Barbell Bench Press",
+      "datasetId": "ds_0025",
+      "datasetName": "Barbell Bench Press"
+    },
+    {
+      "formaId": "push_up",
+      "formaName": "Push-Up",
+      "datasetId": "ds_0662",
+      "datasetName": "Push-up"
+    },
+    {
+      "formaId": "incline_push_up",
+      "formaName": "Incline Push-Up (Hands Elevated)",
+      "datasetId": "ds_0493",
+      "datasetName": "Incline Push-up"
+    },
+    {
+      "formaId": "db_lateral_raise",
+      "formaName": "Dumbbell Lateral Raise",
+      "datasetId": "ds_0334",
+      "datasetName": "Dumbbell Lateral Raise"
+    },
+    {
+      "formaId": "hammer_curl",
+      "formaName": "Dumbbell Hammer Curl",
+      "datasetId": "ds_0313",
+      "datasetName": "Dumbbell Hammer Curl"
+    },
+    {
+      "formaId": "close_grip_push_up",
+      "formaName": "Close-Grip Push-Up",
+      "datasetId": "ds_0259",
+      "datasetName": "Close-grip Push-up"
+    },
+    {
+      "formaId": "dead_bug",
+      "formaName": "Dead Bug",
+      "datasetId": "ds_0276",
+      "datasetName": "Dead Bug"
+    },
+    {
+      "formaId": "goblet_squat",
+      "formaName": "Dumbbell Goblet Squat",
+      "datasetId": "ds_1760",
+      "datasetName": "Dumbbell Goblet Squat"
+    },
+    {
+      "formaId": "db_rdl",
+      "formaName": "Dumbbell Romanian Deadlift",
+      "datasetId": "ds_1459",
+      "datasetName": "Dumbbell Romanian Deadlift"
+    },
+    {
+      "formaId": "standing_calf_raise",
+      "formaName": "Standing Calf Raise",
+      "datasetId": "ds_1490",
+      "datasetName": "Standing Calf Raise (on A Staircase)"
+    }
+  ],
+  "unmatched": [
+    {
+      "formaId": "incline_db_press",
+      "formaName": "Incline Dumbbell Press"
+    },
+    {
+      "formaId": "machine_chest_press",
+      "formaName": "Machine Chest Press (Neutral Grip)"
+    },
+    {
+      "formaId": "db_floor_press",
+      "formaName": "Dumbbell Floor Press"
+    },
+    {
+      "formaId": "lat_pulldown",
+      "formaName": "Lat Pulldown"
+    },
+    {
+      "formaId": "chest_supported_row",
+      "formaName": "Chest-Supported Dumbbell Row"
+    },
+    {
+      "formaId": "one_arm_db_row",
+      "formaName": "Single-Arm Dumbbell Row"
+    },
+    {
+      "formaId": "inverted_row",
+      "formaName": "Inverted Bodyweight Row"
+    },
+    {
+      "formaId": "prone_ytw",
+      "formaName": "Prone Y-T-W Raise"
+    },
+    {
+      "formaId": "overhead_db_press",
+      "formaName": "Seated Dumbbell Overhead Press"
+    },
+    {
+      "formaId": "pike_push_up",
+      "formaName": "Pike Push-Up"
+    },
+    {
+      "formaId": "face_pull",
+      "formaName": "Cable Face Pull"
+    },
+    {
+      "formaId": "db_bicep_curl",
+      "formaName": "Dumbbell Alternating Curl"
+    },
+    {
+      "formaId": "chin_up_negative",
+      "formaName": "Chin-Up / Controlled Negative"
+    },
+    {
+      "formaId": "cable_tricep_pushdown",
+      "formaName": "Rope Tricep Pushdown"
+    },
+    {
+      "formaId": "overhead_db_tricep",
+      "formaName": "Overhead Dumbbell Tricep Extension"
+    },
+    {
+      "formaId": "farmers_carry",
+      "formaName": "Dumbbell Farmer's Carry"
+    },
+    {
+      "formaId": "dead_hang",
+      "formaName": "Bar Dead Hang"
+    },
+    {
+      "formaId": "plank",
+      "formaName": "Forearm Plank"
+    },
+    {
+      "formaId": "cable_pallof_press",
+      "formaName": "Cable Pallof Press"
+    },
+    {
+      "formaId": "leg_press",
+      "formaName": "45° Leg Press"
+    },
+    {
+      "formaId": "split_squat",
+      "formaName": "Bodyweight Split Squat"
+    },
+    {
+      "formaId": "wall_sit",
+      "formaName": "Isometric Wall Sit"
+    },
+    {
+      "formaId": "seated_leg_curl",
+      "formaName": "Seated Leg Curl"
+    },
+    {
+      "formaId": "hamstring_walkout",
+      "formaName": "Glute-Hamstring Bridge Walkout"
+    },
+    {
+      "formaId": "glute_bridge",
+      "formaName": "Barbell or Dumbbell Glute Bridge"
+    }
+  ],
+  "licenseNote": "Option A: MIT-licensed metadata and English instructions imported only; Gym visual media excluded."
+}

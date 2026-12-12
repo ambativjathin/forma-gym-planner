@@ -1286,7 +1286,14 @@ export function WorkoutsWorkspace() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/workouts/live?sessionId=${encodeURIComponent(session.id)}`}
+                    className="nb-btn inline-flex items-center gap-1 bg-[var(--olive)] text-[#141414] px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    Start Live
+                  </Link>
                   <button
                     type="button"
                     onClick={() =>
