@@ -1,30 +1,43 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Barcode,
+  BookOpen,
   Camera,
   Check,
+  Filter,
   Loader2,
   Plus,
+  Save,
   Search,
   Sparkles,
   Star,
   Trash2,
   Upload,
+  Utensils,
   X,
 } from "lucide-react";
 import type {
+  DietType,
   FoodDatabaseMatch,
   FoodLogEntry,
   FoodLogItem,
+  FoodRecipeInfo,
+  MealCombo,
   MealSlot,
   TrackerPreferences,
   UserProfile,
 } from "@/types/fitness";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { INDIAN_FOOD_CATALOG, searchIndianCatalog } from "@/lib/nutrition/indianFoodCatalog";
+import {
+  getProfileConflicts,
+  loadFoodIndex,
+  loadFoodRecipe,
+  scoreAndFilterFoods,
+} from "@/lib/nutrition/foodSearch";
 import {
   buildFoodLogItem,
   emptyNutrients,
@@ -52,6 +65,48 @@ const MEAL_OPTIONS: { value: MealSlot; label: string }[] = [
   { value: "lunch", label: "Lunch" },
   { value: "snack", label: "Snack" },
   { value: "dinner", label: "Dinner" },
+];
+
+const ALLERGEN_FILTER_OPTIONS = [
+  "dairy",
+  "gluten",
+  "nuts",
+  "soy",
+  "eggs",
+  "fish",
+  "shellfish",
+  "sesame",
+];
+
+const DEFAULT_MEAL_COMBOS: MealCombo[] = [
+  {
+    id: "combo-roti-dal-sabzi",
+    name: "2 Rotis + Dal + Sabzi",
+    description: "2 whole wheat rotis (80g) + 1 katori dal (180g) + 1 katori Aloo gobhi sabzi (150g)",
+    items: [
+      { foodId: "indb-asc096", name: "Chapati/Roti", grams: 80, portionLabel: "2 rotis (80g)" },
+      { foodId: "recipe-toor-dal-tadka", name: "Home-style Toor Dal Tadka (Jain-optional)", grams: 180, portionLabel: "1 katori (180g)" },
+      { foodId: "indb-asc171", name: "Potato cauliflower (Aloo gobhi)", grams: 150, portionLabel: "1 katori (150g)" },
+    ],
+  },
+  {
+    id: "combo-idli-sambar",
+    name: "3 Idlis + Sambar",
+    description: "3 steamed idlis (120g) + 1 katori sambar (180g)",
+    items: [
+      { foodId: "indb-asc144", name: "Idli", grams: 120, portionLabel: "3 idlis (120g)" },
+      { foodId: "indb-asc167", name: "Sambar", grams: 180, portionLabel: "1 katori (180g)" },
+    ],
+  },
+  {
+    id: "combo-poha-chai",
+    name: "Kanda Poha + Garam Chai",
+    description: "1 plate poha (180g) + 1 cup hot tea (200ml)",
+    items: [
+      { foodId: "recipe-kanda-poha", name: "Kanda Poha (Flattened Rice with Onion & Peanuts)", grams: 180, portionLabel: "1 plate (180g)" },
+      { foodId: "indb-asc001", name: "Hot tea (Garam Chai)", grams: 200, portionLabel: "1 cup (200ml)" },
+    ],
+  },
 ];
 
 export function FoodLoggerModal({
@@ -98,14 +153,35 @@ export function FoodLoggerModal({
   const streamRef = useRef<MediaStream | null>(null);
   const zxingControlsRef = useRef<{ stop: () => void } | null>(null);
 
-  // Search / manual / recent / favourites
+  // Search / manual / recent / favourites / combos / filters
   const [searchQuery, setSearchQuery] = useState("");
+  const [foodIndex, setFoodIndex] = useState<FoodDatabaseMatch[]>(INDIAN_FOOD_CATALOG);
+  const [indexLoaded, setIndexLoaded] = useState(false);
+  const [customFoods, setCustomFoods] = useState<FoodDatabaseMatch[]>([]);
+  const [mealCombos, setMealCombos] = useState<MealCombo[]>([]);
+  const [dietFilter, setDietFilter] = useState<DietType | "all">("all");
+  const [jainOnly, setJainOnly] = useState(false);
+  const [excludeAllergens, setExcludeAllergens] = useState<string[]>([]);
+  const [showAllergenFilters, setShowAllergenFilters] = useState(false);
   const [searchResults, setSearchResults] = useState<FoodDatabaseMatch[]>(
-    INDIAN_FOOD_CATALOG.slice(0, 6)
+    INDIAN_FOOD_CATALOG.slice(0, 8)
   );
   const [searchLoading, setSearchLoading] = useState(false);
   const [recentFoods, setRecentFoods] = useState<FoodDatabaseMatch[]>([]);
   const [favoriteFoods, setFavoriteFoods] = useState<FoodDatabaseMatch[]>([]);
+
+  // Review step helpers (recipes, custom save, combos)
+  const [expandedRecipes, setExpandedRecipes] = useState<
+    Record<string, FoodRecipeInfo | "loading" | "none">
+  >({});
+  const [editingCustomItemId, setEditingCustomItemId] = useState<string | null>(null);
+  const [customEditName, setCustomEditName] = useState("");
+  const [customEditCal, setCustomEditCal] = useState("");
+  const [customEditProtein, setCustomEditProtein] = useState("");
+  const [customEditCarbs, setCustomEditCarbs] = useState("");
+  const [customEditFat, setCustomEditFat] = useState("");
+  const [showSaveCombo, setShowSaveCombo] = useState(false);
+  const [comboNameInput, setComboNameInput] = useState("");
 
   // Manual entry fields
   const [showManualForm, setShowManualForm] = useState(false);
@@ -116,6 +192,7 @@ export function FoodLoggerModal({
   const [manualCarbs, setManualCarbs] = useState("");
   const [manualFat, setManualFat] = useState("");
   const [manualFibre, setManualFibre] = useState("");
+  const [suggestForDatabase, setSuggestForDatabase] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -124,6 +201,17 @@ export function FoodLoggerModal({
     );
     setRecentFoods(fitnessRepo.getRecentFoods(userScope));
     setFavoriteFoods(fitnessRepo.getFavoriteFoods(userScope));
+    setCustomFoods(fitnessRepo.getCustomFoods(userScope));
+    setMealCombos(fitnessRepo.getMealCombos(userScope));
+
+    if (!indexLoaded) {
+      void loadFoodIndex().then((loaded) => {
+        if (loaded.length > 0) {
+          setFoodIndex(loaded);
+          setIndexLoaded(true);
+        }
+      });
+    }
 
     if (editingEntry) {
       setStep("review");
@@ -227,8 +315,40 @@ export function FoodLoggerModal({
     }
   }
 
+  const combinedCatalog = useMemo(
+    () => [...customFoods, ...foodIndex],
+    [customFoods, foodIndex]
+  );
+
+  // Fast debounced local search (<200ms) with alias, typo, and diet/allergen filters
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      const scored = scoreAndFilterFoods(
+        combinedCatalog,
+        searchQuery,
+        {
+          dietType: dietFilter,
+          jainOnly,
+          excludeAllergens,
+        },
+        profile,
+        35
+      );
+      setSearchResults(scored.map((s) => s.food));
+    }, 140);
+    return () => clearTimeout(timer);
+  }, [open, combinedCatalog, searchQuery, dietFilter, jainOnly, excludeAllergens, profile]);
+
   async function lookupFoods(query: string): Promise<FoodDatabaseMatch[]> {
-    const local = searchIndianCatalog(query);
+    const localScored = scoreAndFilterFoods(
+      combinedCatalog,
+      query,
+      { dietType: dietFilter, jainOnly, excludeAllergens },
+      profile,
+      20
+    ).map((r) => r.food);
+    const local = localScored.length > 0 ? localScored : searchIndianCatalog(query);
     try {
       const res = await fetch(`/api/nutrition?q=${encodeURIComponent(query)}`);
       if (!res.ok) return local;
@@ -253,7 +373,14 @@ export function FoodLoggerModal({
     e.preventDefault();
     const q = searchQuery.trim();
     if (!q) {
-      setSearchResults(INDIAN_FOOD_CATALOG.slice(0, 6));
+      const scored = scoreAndFilterFoods(
+        combinedCatalog,
+        "",
+        { dietType: dietFilter, jainOnly, excludeAllergens },
+        profile,
+        20
+      );
+      setSearchResults(scored.map((s) => s.food));
       return;
     }
     setSearchLoading(true);
@@ -312,14 +439,31 @@ export function FoodLoggerModal({
     per100g.fibreG = toPer100g(manualFibre);
 
     const match: FoodDatabaseMatch = {
-      id: `manual-${Date.now()}`,
+      id: `custom-${Date.now()}`,
       name,
-      source: "Manual",
-      sourceDetail: "User-entered nutrition",
+      source: "User Custom",
+      sourceId: `custom-${Date.now()}`,
+      licence: "User-entered",
+      importDate: new Date().toISOString().slice(0, 10),
+      confidence: "estimated",
+      sourceDetail: suggestForDatabase
+        ? "User-entered (suggested for database)"
+        : "User-entered custom food",
+      unitBasis: "100g",
       per100g,
       defaultServingGrams: grams,
       householdUnit: `${grams}g`,
+      portions: [
+        { label: `1 serving (${grams}g)`, grams, source: "User custom portion" },
+        { label: "100g", grams: 100, source: "Standard 100g reference" },
+      ],
+      isDish: true,
+      suggestForDatabase,
     };
+
+    const nextCustom = [match, ...customFoods];
+    setCustomFoods(nextCustom);
+    fitnessRepo.saveCustomFoods(userScope, nextCustom);
 
     addMatchToReview(match, "manual", grams);
     setManualName("");
@@ -328,7 +472,121 @@ export function FoodLoggerModal({
     setManualCarbs("");
     setManualFat("");
     setManualFibre("");
+    setSuggestForDatabase(false);
     setShowManualForm(false);
+  }
+
+  function handleApplyCombo(combo: MealCombo) {
+    const newItems: FoodLogItem[] = [];
+    for (const ci of combo.items) {
+      const found =
+        combinedCatalog.find((f) => f.id === ci.foodId) ??
+        scoreAndFilterFoods(combinedCatalog, ci.name, {}, profile, 1)[0]?.food;
+      if (found) {
+        newItems.push(
+          buildFoodLogItem(found, ci.grams, profile, {
+            householdLabel: ci.portionLabel || `${ci.grams}g`,
+          })
+        );
+      }
+    }
+    if (newItems.length > 0) {
+      setInputMethod("search");
+      setReviewItems((prev) => [...prev, ...newItems]);
+      setStep("review");
+    }
+  }
+
+  function handleSaveCurrentAsCombo(e: React.FormEvent) {
+    e.preventDefault();
+    const name = comboNameInput.trim();
+    if (!name || reviewItems.length === 0) return;
+    const combo: MealCombo = {
+      id: `combo-${Date.now()}`,
+      name,
+      description: reviewItems
+        .map((i) => `${i.matchedFood.name} (${i.householdLabel || `${i.portionGrams}g`})`)
+        .join(" + "),
+      isCustom: true,
+      items: reviewItems.map((i) => ({
+        foodId: i.matchedFood.id,
+        name: i.matchedFood.name,
+        grams: i.portionGrams,
+        portionLabel: i.householdLabel,
+      })),
+    };
+    const next = [combo, ...mealCombos];
+    setMealCombos(next);
+    fitnessRepo.saveMealCombos(userScope, next);
+    setComboNameInput("");
+    setShowSaveCombo(false);
+  }
+
+  async function handleToggleRecipe(food: FoodDatabaseMatch) {
+    if (expandedRecipes[food.id]) {
+      setExpandedRecipes((prev) => {
+        const copy = { ...prev };
+        delete copy[food.id];
+        return copy;
+      });
+      return;
+    }
+    if (food.recipe) {
+      setExpandedRecipes((prev) => ({ ...prev, [food.id]: food.recipe! }));
+      return;
+    }
+    setExpandedRecipes((prev) => ({ ...prev, [food.id]: "loading" }));
+    const loaded = await loadFoodRecipe(food.id);
+    setExpandedRecipes((prev) => ({
+      ...prev,
+      [food.id]: loaded ?? "none",
+    }));
+  }
+
+  function handleSaveCustomVersion(item: FoodLogItem) {
+    const name = customEditName.trim() || `${item.matchedFood.name} (Custom)`;
+    const scale = item.portionGrams > 0 ? 100 / item.portionGrams : 1;
+    const parseOpt = (val: string, fallback: number | null) => {
+      if (val.trim() === "") return fallback;
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 ? Math.round(n * scale * 10) / 10 : fallback;
+    };
+    const newPer100g = {
+      ...item.matchedFood.per100g,
+      calories: parseOpt(customEditCal, item.matchedFood.per100g.calories),
+      proteinG: parseOpt(customEditProtein, item.matchedFood.per100g.proteinG),
+      carbsG: parseOpt(customEditCarbs, item.matchedFood.per100g.carbsG),
+      fatG: parseOpt(customEditFat, item.matchedFood.per100g.fatG),
+    };
+    const customMatch: FoodDatabaseMatch = {
+      ...item.matchedFood,
+      id: `custom-${Date.now()}`,
+      name,
+      source: "User Custom",
+      sourceId: `custom-${Date.now()}`,
+      licence: "User-entered",
+      importDate: new Date().toISOString().slice(0, 10),
+      confidence: "estimated",
+      sourceDetail: `Customised from ${item.matchedFood.name}`,
+      per100g: newPer100g,
+      defaultServingGrams: item.portionGrams,
+      householdUnit: item.householdLabel || `${item.portionGrams}g`,
+    };
+    const nextCustom = [customMatch, ...customFoods];
+    setCustomFoods(nextCustom);
+    fitnessRepo.saveCustomFoods(userScope, nextCustom);
+    setReviewItems((prev) =>
+      prev.map((ri) =>
+        ri.id === item.id
+          ? buildFoodLogItem(customMatch, item.portionGrams, profile, {
+              id: item.id,
+              householdLabel: item.householdLabel,
+              isEstimated: true,
+            })
+          : ri
+      )
+    );
+    setEditingCustomItemId(null);
   }
 
   async function handlePhotoSelected(file: File | undefined) {
@@ -414,6 +672,15 @@ export function FoodLoggerModal({
     const clean = code.replace(/[^0-9A-Za-z]/g, "").trim();
     if (!clean) return;
     setBarcodeError(null);
+
+    // Check local Indian/OFF index first for offline & instant barcode matching
+    const localBarcodeMatch = combinedCatalog.find((f) => f.barcode === clean);
+    if (localBarcodeMatch) {
+      stopBarcodeCamera();
+      addMatchToReview(localBarcodeMatch, "barcode");
+      return;
+    }
+
     setBarcodeLoading(true);
     try {
       const res = await fetch(
@@ -510,14 +777,14 @@ export function FoodLoggerModal({
     }
   }
 
-  function updateItemPortion(itemId: string, newGrams: number) {
+  function updateItemPortion(itemId: string, newGrams: number, householdLabel?: string) {
     const safeGrams = Math.max(1, Math.min(2000, Math.round(newGrams)));
     setReviewItems((prev) =>
       prev.map((item) =>
         item.id === itemId
           ? buildFoodLogItem(item.matchedFood, safeGrams, profile, {
               id: item.id,
-              householdLabel: `${safeGrams}g`,
+              householdLabel: householdLabel || `${safeGrams}g`,
               confidence: item.confidence,
               isEstimated: item.isEstimated,
             })
@@ -839,24 +1106,113 @@ export function FoodLoggerModal({
             )}
 
             {tab === "search" && (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <form onSubmit={handleSearchSubmit} className="flex gap-2">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search dal, roti, paneer, rice, oats..."
+                    placeholder="Search dal, chawal, dahi, aloo, paneer, dosa..."
                     aria-label="Search foods"
-                    className="nb-input flex-1 px-3 py-2 text-sm"
+                    className="nb-input flex-1 px-3 py-2 text-sm min-w-0"
                   />
                   <button
                     type="submit"
                     disabled={searchLoading}
-                    className="nb-btn bg-[var(--olive)] px-4 py-2 text-sm font-bold text-[#141414]"
+                    className="nb-btn bg-[var(--olive)] px-3 sm:px-4 py-2 text-sm font-bold text-[#141414] shrink-0"
                   >
                     {searchLoading ? "..." : "Search"}
                   </button>
                 </form>
+
+                {/* Diet, Jain & Allergen Filters */}
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Filter by diet type"
+                      value={dietFilter}
+                      onChange={(e) => setDietFilter(e.target.value as DietType | "all")}
+                      className="nb-input px-2 py-1 text-xs font-medium"
+                    >
+                      <option value="all">All diets</option>
+                      <option value="vegetarian">Vegetarian</option>
+                      <option value="eggetarian">Eggetarian</option>
+                      <option value="vegan">Vegan</option>
+                      <option value="non_vegetarian">Non-veg</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setJainOnly((v) => !v)}
+                      className={`nb-btn px-2.5 py-1 text-xs font-bold ${
+                        jainOnly
+                          ? "bg-[var(--olive)] text-[#141414]"
+                          : "bg-[var(--bg)] text-[var(--ink)]"
+                      }`}
+                    >
+                      {jainOnly ? "✓ Jain-friendly" : "Jain-friendly"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowAllergenFilters((v) => !v)}
+                      className="nb-btn flex items-center gap-1 bg-[var(--bg)] px-2.5 py-1 text-xs font-bold text-[var(--ink)]"
+                    >
+                      <Filter className="h-3 w-3" />
+                      Allergens{excludeAllergens.length > 0 ? ` (${excludeAllergens.length})` : ""}
+                    </button>
+                    <span className="text-[11px] text-[var(--muted)] ml-auto">
+                      {combinedCatalog.length} foods indexed
+                    </span>
+                  </div>
+
+                  {showAllergenFilters && (
+                    <div className="flex flex-wrap gap-1.5 border-[2px] border-[var(--border)] bg-[var(--bg)] p-2">
+                      <span className="text-[11px] font-mono uppercase text-[var(--muted)] w-full">
+                        Exclude allergens:
+                      </span>
+                      {ALLERGEN_FILTER_OPTIONS.map((alg) => {
+                        const active = excludeAllergens.includes(alg);
+                        return (
+                          <button
+                            key={alg}
+                            type="button"
+                            onClick={() =>
+                              setExcludeAllergens((prev) =>
+                                active ? prev.filter((a) => a !== alg) : [...prev, alg]
+                              )
+                            }
+                            className={`nb-btn px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                              active
+                                ? "bg-[var(--terracotta)] text-[#141414]"
+                                : "bg-[var(--surface)] text-[var(--ink)]"
+                            }`}
+                          >
+                            {active ? `✕ ${alg}` : alg}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Meal Combos */}
+                <div>
+                  <p className="text-xs font-mono font-bold uppercase text-[var(--muted)] mb-1.5 flex items-center gap-1">
+                    <Utensils className="h-3 w-3" /> Quick Meal Combos
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {[...mealCombos, ...DEFAULT_MEAL_COMBOS].slice(0, 5).map((combo) => (
+                      <button
+                        key={combo.id}
+                        type="button"
+                        onClick={() => handleApplyCombo(combo)}
+                        title={combo.description}
+                        className="nb-btn bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--ink)]"
+                      >
+                        + {combo.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 {favoriteFoods.length > 0 && (
                   <div>
@@ -900,50 +1256,68 @@ export function FoodLoggerModal({
                 )}
 
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                  {searchResults.map((food) => {
-                    const fav = isFavorite(food.id);
-                    return (
-                      <div
-                        key={food.id}
-                        className="flex items-center justify-between gap-2 border-[2px] border-[var(--border)] bg-[var(--bg)] p-2.5"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold truncate">{food.name}</p>
-                          <p className="text-xs text-[var(--muted)]">
-                            {food.source}
-                            {!trackerPrefs.hideCalories &&
-                              food.per100g.calories !== null &&
-                              ` · ${food.per100g.calories} kcal/100g`}
-                            {food.per100g.proteinG !== null &&
-                              ` · ${food.per100g.proteinG}g P`}
-                          </p>
+                  {searchResults.length === 0 ? (
+                    <p className="text-xs text-[var(--muted)] py-3 text-center">
+                      No matching foods found for current filters. Try clearing filters or adding a custom food below.
+                    </p>
+                  ) : (
+                    searchResults.map((food) => {
+                      const fav = isFavorite(food.id);
+                      const { dietConflicts, allergyConflicts } = getProfileConflicts(food, profile);
+                      const conflicts = [...allergyConflicts.map((a) => `Contains ${a}`), ...dietConflicts];
+                      const basis = food.unitBasis || "100g";
+                      return (
+                        <div
+                          key={food.id}
+                          className="flex items-center justify-between gap-2 border-[2px] border-[var(--border)] bg-[var(--bg)] p-2.5"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold truncate">{food.name}</p>
+                            <p className="text-xs text-[var(--muted)]">
+                              {food.source}
+                              {food.confidence ? ` · ${food.confidence}` : ""}
+                              {food.householdUnit ? ` · ${food.householdUnit}` : ""}
+                              {!trackerPrefs.hideCalories &&
+                                (food.per100g.calories !== null
+                                  ? ` · ${food.per100g.calories} kcal/${basis}`
+                                  : ` · Cal: not available`)}
+                              {food.per100g.proteinG !== null &&
+                                ` · ${food.per100g.proteinG}g P`}
+                            </p>
+                            {conflicts.length > 0 && (
+                              <p className="text-[11px] font-semibold text-[var(--terracotta)] flex items-center gap-1 mt-0.5">
+                                <AlertTriangle className="h-3 w-3 shrink-0" />
+                                {conflicts.join(" · ")}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => toggleFavorite(food)}
+                              aria-label={
+                                fav ? `Remove ${food.name} from favourites` : `Add ${food.name} to favourites`
+                              }
+                              className="nb-btn bg-[var(--surface)] p-1.5 text-[var(--ink)]"
+                            >
+                              <Star
+                                className={`h-3.5 w-3.5 ${
+                                  fav ? "fill-[var(--mustard)] text-[var(--mustard)]" : ""
+                                }`}
+                              />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => addMatchToReview(food, "search")}
+                              className="nb-btn bg-[var(--terracotta)] px-2.5 py-1 text-xs font-bold text-[#141414]"
+                            >
+                              Select
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => toggleFavorite(food)}
-                            aria-label={
-                              fav ? `Remove ${food.name} from favourites` : `Add ${food.name} to favourites`
-                            }
-                            className="nb-btn bg-[var(--surface)] p-1.5 text-[var(--ink)]"
-                          >
-                            <Star
-                              className={`h-3.5 w-3.5 ${
-                                fav ? "fill-[var(--mustard)] text-[var(--mustard)]" : ""
-                              }`}
-                            />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => addMatchToReview(food, "search")}
-                            className="nb-btn bg-[var(--terracotta)] px-2.5 py-1 text-xs font-bold text-[#141414]"
-                          >
-                            Select
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
 
                 <div className="border-t-[2px] border-[var(--border)] pt-3">
@@ -1039,11 +1413,20 @@ export function FoodLoggerModal({
                           className="nb-input mt-0.5 w-full px-2 py-1 text-sm"
                         />
                       </label>
+                      <label className="col-span-2 sm:col-span-3 flex items-center gap-2 text-xs font-medium pt-1">
+                        <input
+                          type="checkbox"
+                          checked={suggestForDatabase}
+                          onChange={(e) => setSuggestForDatabase(e.target.checked)}
+                          className="accent-[var(--terracotta)]"
+                        />
+                        Suggest this food/recipe for the shared database
+                      </label>
                       <button
                         type="submit"
                         className="nb-btn col-span-2 sm:col-span-3 bg-[var(--olive)] py-2 text-xs font-bold text-[#141414]"
                       >
-                        Review Manual Entry
+                        Save Custom Food &amp; Review
                       </button>
                     </form>
                   )}
@@ -1107,14 +1490,50 @@ export function FoodLoggerModal({
                           <p className="text-sm font-bold">{item.matchedFood.name}</p>
                           <p className="text-xs text-[var(--muted)]">
                             Source: {item.matchedFood.source}
+                            {item.matchedFood.confidence && ` · ${item.matchedFood.confidence}`}
                             {item.confidence !== undefined &&
                               ` · Detection confidence: ${Math.round(
                                 item.confidence * 100
                               )}%`}
                             {item.isEstimated && " · Estimated portion"}
                           </p>
+                          {(item.matchedFood.isDish || item.matchedFood.isIndianDish) && (
+                            <p className="text-[11px] text-[var(--muted)] italic mt-0.5">
+                              Typical value; varies by recipe and restaurant.
+                            </p>
+                          )}
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {(item.matchedFood.confidence === "computed from recipe" ||
+                            item.matchedFood.recipe) && (
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleRecipe(item.matchedFood)}
+                              className="nb-btn flex items-center gap-1 bg-[var(--surface)] px-2 py-1 text-xs font-bold text-[var(--ink)]"
+                            >
+                              <BookOpen className="h-3 w-3" />
+                              Recipe
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (editingCustomItemId === item.id) {
+                                setEditingCustomItemId(null);
+                              } else {
+                                setEditingCustomItemId(item.id);
+                                setCustomEditName(`${item.matchedFood.name} (My Recipe)`);
+                                setCustomEditCal(item.nutrients.calories !== null ? String(item.nutrients.calories) : "");
+                                setCustomEditProtein(item.nutrients.proteinG !== null ? String(item.nutrients.proteinG) : "");
+                                setCustomEditCarbs(item.nutrients.carbsG !== null ? String(item.nutrients.carbsG) : "");
+                                setCustomEditFat(item.nutrients.fatG !== null ? String(item.nutrients.fatG) : "");
+                              }
+                            }}
+                            className="nb-btn flex items-center gap-1 bg-[var(--surface)] px-2 py-1 text-xs font-bold text-[var(--ink)]"
+                          >
+                            <Save className="h-3 w-3" />
+                            Customise
+                          </button>
                           <button
                             type="button"
                             onClick={() =>
@@ -1150,10 +1569,31 @@ export function FoodLoggerModal({
                         </div>
                       )}
 
+                      {/* Household unit quick-switcher + grams slider */}
+                      {item.matchedFood.portions && item.matchedFood.portions.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.matchedFood.portions.map((p) => (
+                            <button
+                              key={p.label}
+                              type="button"
+                              title={p.source}
+                              onClick={() => updateItemPortion(item.id, p.grams, p.label)}
+                              className={`nb-btn px-2 py-0.5 text-[11px] font-semibold ${
+                                item.portionGrams === p.grams
+                                  ? "bg-[var(--mustard)] text-[#141414]"
+                                  : "bg-[var(--surface)] text-[var(--ink)]"
+                              }`}
+                            >
+                              {p.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
                       {/* Portion slider + numeric input */}
                       <div className="flex flex-wrap items-center gap-3">
                         <label className="flex-1 min-w-[160px] text-xs font-medium">
-                          Portion ({item.householdLabel || `${item.portionGrams}g`})
+                          Portion ({item.householdLabel || `${item.portionGrams}${item.matchedFood.unitBasis === "100ml" ? "ml" : "g"}`})
                           <input
                             type="range"
                             min={10}
@@ -1167,7 +1607,7 @@ export function FoodLoggerModal({
                           />
                         </label>
                         <label className="text-xs font-medium">
-                          Grams
+                          {item.matchedFood.unitBasis === "100ml" ? "ml" : "Grams"}
                           <input
                             type="number"
                             min={1}
@@ -1181,6 +1621,89 @@ export function FoodLoggerModal({
                         </label>
                       </div>
 
+                      {expandedRecipes[item.matchedFood.id] && (
+                        <div className="border-[2px] border-[var(--border)] bg-[var(--surface)] p-2.5 text-xs space-y-1">
+                          {expandedRecipes[item.matchedFood.id] === "loading" ? (
+                            <p className="text-[var(--muted)]">Loading recipe details...</p>
+                          ) : expandedRecipes[item.matchedFood.id] === "none" ? (
+                            <p className="text-[var(--muted)]">
+                              Ingredient breakdown not available for this entry.
+                            </p>
+                          ) : (
+                            <>
+                              <p className="font-bold">
+                                Standard Recipe (yield:{" "}
+                                {(expandedRecipes[item.matchedFood.id] as FoodRecipeInfo).yieldGrams}
+                                g)
+                              </p>
+                              <p className="text-[11px] text-[var(--muted)]">
+                                {(expandedRecipes[item.matchedFood.id] as FoodRecipeInfo).oilAndWaterNote}
+                              </p>
+                              <ul className="list-disc pl-4 space-y-0.5 pt-1">
+                                {(expandedRecipes[item.matchedFood.id] as FoodRecipeInfo).ingredients.map(
+                                  (ing, idx) => (
+                                    <li key={idx}>
+                                      {ing.name}
+                                      {ing.grams > 0 ? ` — ${ing.grams}g` : ""}
+                                    </li>
+                                  )
+                                )}
+                              </ul>
+                            </>
+                          )}
+                        </div>
+                      )}
+
+                      {editingCustomItemId === item.id && (
+                        <div className="border-[2px] border-[var(--border)] bg-[var(--surface)] p-2.5 space-y-2 text-xs">
+                          <p className="font-bold">Save Custom Edited Version (for {item.portionGrams}g)</p>
+                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <input
+                              type="text"
+                              value={customEditName}
+                              onChange={(e) => setCustomEditName(e.target.value)}
+                              placeholder="Custom name"
+                              className="nb-input col-span-2 sm:col-span-5 px-2 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              value={customEditCal}
+                              onChange={(e) => setCustomEditCal(e.target.value)}
+                              placeholder="kcal"
+                              className="nb-input px-2 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              value={customEditProtein}
+                              onChange={(e) => setCustomEditProtein(e.target.value)}
+                              placeholder="P (g)"
+                              className="nb-input px-2 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              value={customEditCarbs}
+                              onChange={(e) => setCustomEditCarbs(e.target.value)}
+                              placeholder="C (g)"
+                              className="nb-input px-2 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              value={customEditFat}
+                              onChange={(e) => setCustomEditFat(e.target.value)}
+                              placeholder="F (g)"
+                              className="nb-input px-2 py-1 text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleSaveCustomVersion(item)}
+                              className="nb-btn bg-[var(--olive)] px-2 py-1 font-bold text-[#141414]"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
                       <div className="flex flex-wrap gap-3 text-xs font-mono">
                         {!trackerPrefs.hideCalories && (
                           <span>
@@ -1188,7 +1711,7 @@ export function FoodLoggerModal({
                             <strong>
                               {item.nutrients.calories !== null
                                 ? `${item.nutrients.calories} kcal`
-                                : "Missing"}
+                                : "not available"}
                             </strong>
                           </span>
                         )}
@@ -1197,7 +1720,7 @@ export function FoodLoggerModal({
                           <strong>
                             {item.nutrients.proteinG !== null
                               ? `${item.nutrients.proteinG}g`
-                              : "Missing"}
+                              : "not available"}
                           </strong>
                         </span>
                         <span>
@@ -1205,7 +1728,7 @@ export function FoodLoggerModal({
                           <strong>
                             {item.nutrients.carbsG !== null
                               ? `${item.nutrients.carbsG}g`
-                              : "Missing"}
+                              : "not available"}
                           </strong>
                         </span>
                         <span>
@@ -1213,7 +1736,7 @@ export function FoodLoggerModal({
                           <strong>
                             {item.nutrients.fatG !== null
                               ? `${item.nutrients.fatG}g`
-                              : "Missing"}
+                              : "not available"}
                           </strong>
                         </span>
                         <span>
@@ -1221,14 +1744,14 @@ export function FoodLoggerModal({
                           <strong>
                             {item.nutrients.fibreG !== null
                               ? `${item.nutrients.fibreG}g`
-                              : "Missing"}
+                              : "not available"}
                           </strong>
                         </span>
                       </div>
 
                       {item.missingNutrients.length > 0 && (
                         <p className="text-[11px] text-[var(--muted)]">
-                          {item.missingNutrients.length} nutrient fields unavailable in this database entry (marked missing, not counted as 0).
+                          {item.missingNutrients.length} nutrient fields not available in this database entry (never counted as 0).
                         </p>
                       )}
 
@@ -1272,22 +1795,50 @@ export function FoodLoggerModal({
 
             {/* Totals summary */}
             {reviewItems.length > 0 && (
-              <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-1">
-                <p className="font-mono font-bold uppercase">Meal Review Total</p>
+              <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-mono font-bold uppercase">Meal Review Total</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowSaveCombo((v) => !v)}
+                    className="nb-btn bg-[var(--surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink)]"
+                  >
+                    {showSaveCombo ? "Cancel Combo" : "+ Save as Combo"}
+                  </button>
+                </div>
                 <p className="font-mono">
                   {!trackerPrefs.hideCalories &&
                     `Calories: ${
                       reviewTotals.calories !== null
                         ? `${reviewTotals.calories} kcal`
-                        : "Missing"
+                        : "not available"
                     } · `}
-                  Protein: {reviewTotals.proteinG ?? "Missing"}g · Carbs:{" "}
-                  {reviewTotals.carbsG ?? "Missing"}g · Fat:{" "}
-                  {reviewTotals.fatG ?? "Missing"}g
+                  Protein:{" "}
+                  {reviewTotals.proteinG !== null ? `${reviewTotals.proteinG}g` : "not available"} · Carbs:{" "}
+                  {reviewTotals.carbsG !== null ? `${reviewTotals.carbsG}g` : "not available"} · Fat:{" "}
+                  {reviewTotals.fatG !== null ? `${reviewTotals.fatG}g` : "not available"}
                 </p>
+                {showSaveCombo && (
+                  <form onSubmit={handleSaveCurrentAsCombo} className="flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      required
+                      value={comboNameInput}
+                      onChange={(e) => setComboNameInput(e.target.value)}
+                      placeholder="e.g. 2 Rotis + Dal + Sabzi"
+                      className="nb-input flex-1 px-2 py-1 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="nb-btn bg-[var(--olive)] px-3 py-1 text-xs font-bold text-[#141414]"
+                    >
+                      Save Combo
+                    </button>
+                  </form>
+                )}
                 {reviewMissing.length > 0 && (
                   <p className="text-[var(--muted)]">
-                    Some micronutrient fields are missing in at least one matched item.
+                    Some micronutrient fields are not available in at least one matched item (never counted as 0).
                   </p>
                 )}
               </div>

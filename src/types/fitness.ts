@@ -251,10 +251,36 @@ export type NutrientKey =
 export type NutrientValues = Record<NutrientKey, number | null>;
 
 export type NutritionSourceName =
-  | "IFCT 2017 (ICMR-NIN)"
+  | "Anuvaad INDB"
   | "USDA FoodData Central"
   | "Open Food Facts"
-  | "Manual";
+  | "Forma Standard Recipe"
+  | "User Custom"
+  | "Manual"
+  | "IFCT 2017 (ICMR-NIN)";
+
+export type NutritionConfidence =
+  | "measured"
+  | "computed from recipe"
+  | "estimated";
+
+export interface FoodPortionOption {
+  label: string;
+  grams: number;
+  source: string;
+}
+
+export interface FoodRecipeIngredient {
+  name: string;
+  grams: number;
+  source?: string;
+}
+
+export interface FoodRecipeInfo {
+  yieldGrams: number;
+  oilAndWaterNote: string;
+  ingredients: FoodRecipeIngredient[];
+}
 
 export interface FoodDatabaseMatch {
   id: string;
@@ -262,13 +288,38 @@ export interface FoodDatabaseMatch {
   brand?: string;
   barcode?: string;
   source: NutritionSourceName;
+  sourceId?: string;
+  licence?: string;
+  importDate?: string;
+  confidence?: NutritionConfidence;
   sourceDetail?: string;
+  unitBasis?: "100g" | "100ml";
   per100g: NutrientValues;
   defaultServingGrams: number;
   householdUnit?: string;
+  portions?: FoodPortionOption[];
+  aliases?: string[];
   dietTags?: DietType[];
   allergens?: string[];
   isIndianDish?: boolean;
+  isDish?: boolean;
+  recipe?: FoodRecipeInfo;
+  suggestForDatabase?: boolean;
+}
+
+export interface MealComboItem {
+  foodId: string;
+  name: string;
+  grams: number;
+  portionLabel?: string;
+}
+
+export interface MealCombo {
+  id: string;
+  name: string;
+  description?: string;
+  items: MealComboItem[];
+  isCustom?: boolean;
 }
 
 export interface FoodLogItem {

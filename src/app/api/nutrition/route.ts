@@ -1,10 +1,32 @@
+import fs from "node:fs";
+import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import type { FoodDatabaseMatch, NutrientValues } from "@/types/fitness";
-import { searchIndianCatalog } from "@/lib/nutrition/indianFoodCatalog";
+import { INDIAN_FOOD_CATALOG, searchIndianCatalog } from "@/lib/nutrition/indianFoodCatalog";
+import { scoreAndFilterFoods } from "@/lib/nutrition/foodSearch";
 import {
   extractOffNutrients,
   extractUsdaNutrients,
 } from "@/lib/nutrition/apiParsers";
+
+let serverFoodIndex: FoodDatabaseMatch[] | null = null;
+function getServerFoodIndex(): FoodDatabaseMatch[] {
+  if (serverFoodIndex) return serverFoodIndex;
+  try {
+    const filePath = path.resolve(process.cwd(), "public/data/foods-index.json");
+    if (fs.existsSync(filePath)) {
+      const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as { foods?: FoodDatabaseMatch[] };
+      if (Array.isArray(parsed.foods) && parsed.foods.length > 0) {
+        serverFoodIndex = parsed.foods;
+        return serverFoodIndex;
+      }
+    }
+  } catch {
+    // Fallback to built-in catalog
+  }
+  serverFoodIndex = INDIAN_FOOD_CATALOG;
+  return serverFoodIndex;
+}
 
 interface SourceNutritionResult {
   source: string;
@@ -37,13 +59,16 @@ export async function GET(req: NextRequest) {
   const results: SourceNutritionResult[] = [];
   const matches: FoodDatabaseMatch[] = [];
 
-  // 1. IFCT 2017 (ICMR-NIN) Indian food lookup
-  const ifctMatches = searchIndianCatalog(query);
-  if (ifctMatches.length > 0) {
-    const primary = ifctMatches[0];
-    matches.push(...ifctMatches.slice(0, 4));
+  // 1. Local Indian & Sourced Food Index (Anuvaad INDB, USDA, OFF India, Standard Recipes)
+  const localCatalog = getServerFoodIndex();
+  const indbMatches = localCatalog.length > 20
+    ? scoreAndFilterFoods(localCatalog, query, {}, null, 6).map((r) => r.food)
+    : searchIndianCatalog(query);
+  if (indbMatches.length > 0) {
+    const primary = indbMatches[0];
+    matches.push(...indbMatches.slice(0, 4));
     results.push({
-      source: "IFCT 2017 (ICMR-NIN)",
+      source: primary.source,
       matchedName: primary.name,
       caloriesPer100g: primary.per100g.calories,
       proteinPer100g: primary.per100g.proteinG,
@@ -53,7 +78,7 @@ export async function GET(req: NextRequest) {
     });
   } else {
     results.push({
-      source: "IFCT 2017 (ICMR-NIN)",
+      source: "Anuvaad INDB",
       matchedName: null,
       caloriesPer100g: null,
       proteinPer100g: null,

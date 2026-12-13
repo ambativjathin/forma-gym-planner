@@ -32,6 +32,7 @@ import type {
   WeeklyMealPlan,
 } from "@/types/fitness";
 import { fitnessRepo } from "@/lib/storage/repository";
+import { loadFoodIndex } from "@/lib/nutrition/foodSearch";
 import { calculateNutritionTargets } from "@/lib/nutrition/calculator";
 import {
   buildGroceryList,
@@ -150,6 +151,16 @@ export function DietWorkspace() {
     };
     syncFoodState();
 
+    // Warm the lazy food search index in memory + Cache API during idle time
+    const w = typeof window !== "undefined" ? window : null;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    if (w && "requestIdleCallback" in w) {
+      idleId = w.requestIdleCallback(() => void loadFoodIndex());
+    } else {
+      timerId = setTimeout(() => void loadFoodIndex(), 200);
+    }
+
     const openListener = () => {
       setEditingLogEntry(null);
       setLoggerTab("photo");
@@ -159,6 +170,10 @@ export function DietWorkspace() {
     window.addEventListener("forma-cloud-synced", syncFoodState);
     window.addEventListener("forma-storage-updated", syncFoodState);
     return () => {
+      if (idleId !== undefined && w && "cancelIdleCallback" in w) {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) clearTimeout(timerId);
       window.removeEventListener("forma-open-food-logger", openListener);
       window.removeEventListener("forma-cloud-synced", syncFoodState);
       window.removeEventListener("forma-storage-updated", syncFoodState);

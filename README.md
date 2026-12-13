@@ -63,7 +63,12 @@ An editorial, evidence-based workout and nutrition planning web application buil
   - `/api/auth/[...nextauth]` & `/api/auth/status`: Google OAuth session handling.
   - `/api/exercises`: `wger.de` REST API v2 with 1-hour server cache and curated NSCA/ACSM fallback.
   - `/api/videos`: YouTube Data API v3 search preferring reputable coaching channels, with safe search-link fallback.
-  - `/api/nutrition`: Cross-references IFCT 2017 (ICMR-NIN), USDA FoodData Central, and Open Food Facts, flagging conflicting (>20% calorie variance) or missing data and returning full macro + micronutrient profiles.
+  - `/api/nutrition`: Searches the imported local Indian & sourced food index (`public/data/foods-index.json`, built from Anuvaad INDB CC BY 4.0, USDA FoodData Central CC0 1.0, Open Food Facts India ODbL 1.0, and Forma Standard Recipes), and cross-references live USDA FoodData Central and Open Food Facts APIs, flagging conflicting (>20% calorie variance) or missing data (`null`, shown as "not available").
+- **Food Import Pipeline (`npm run import:foods`)**:
+  - `scripts/import-foods.mjs` fetches, validates, deduplicates, and normalises per-100g / per-100ml nutrition data from **Anuvaad INDB (CC BY 4.0)**, **USDA FoodData Central (CC0 1.0)**, **Open Food Facts India (ODbL 1.0)**, and **Forma Standard Recipes** (`src/lib/nutrition/standardRecipes.mjs`).
+  - Applies automated Jain-friendly (no meat/fish/egg, no alliums, no root/tuber vegetables), diet (`vegetarian`, `eggetarian`, `vegan`, `non_vegetarian`, `jain`), and allergen (`dairy`, `gluten`, `nuts`, `soy`, `eggs`, `fish`, `shellfish`, `sesame`) tagging via `src/lib/nutrition/foodRules.mjs`.
+  - Outputs the lazy-loaded compact index `public/data/foods-index.json`, recipe breakdown `public/data/foods-recipes.json`, and validation/outlier report `src/data/foodImportReport.json`.
+  - **IFCT 2017 (ICMR-NIN)** is NOT bundled or redistributed; it is used solely as a non-redistributed validation reference.
   - `/api/nutrition/barcode`: Open Food Facts barcode lookup with caching.
   - `/api/food-scan`: Server-side AI vision route returning structured food item & portion JSON only (rate-limited, discards photos after analysis).
   - `/api/coach`: Server-side AI Coach route with rate limiting, medical safety guardrails, and user confirmation before plan edits.

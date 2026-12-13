@@ -43,9 +43,13 @@ export default function PrivacyPolicyPage() {
         </h2>
         <p className="text-[var(--muted)]">
           When you look up exercise videos, scan barcodes, or search food
-          nutrition details, Forma queries public nutrition and exercise
-          services using only the food name, barcode, or exercise query—never
-          your personal biometrics or account details.
+          nutrition details, Forma first searches the locally cached open-data
+          food index (and caches it in your browser for offline use). When
+          querying external services (Open Food Facts, USDA FoodData Central,
+          YouTube), Forma sends only the food name, barcode, or exercise
+          query—never your personal biometrics or account details. Custom foods,
+          custom recipes, and any optional &ldquo;suggest for the database&rdquo;
+          flags you create remain stored in your browser unless you export them.
         </p>
       </section>
 

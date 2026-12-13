@@ -1,4 +1,5 @@
 import type { FoodDatabaseMatch, NutrientValues } from "@/types/fitness";
+import { scoreAndFilterFoods } from "./foodSearch";
 
 function makeNutrients(
   partial: Partial<NutrientValues>
@@ -28,8 +29,14 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-dal-cooked",
     name: "Cooked Moong / Toor Dal (Tempering)",
-    source: "IFCT 2017 (ICMR-NIN)",
-    sourceDetail: "Indian Food Composition Tables 2017 (cooked lentil preparation)",
+    source: "Anuvaad INDB",
+    sourceId: "BFP001",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
+    sourceDetail: "Anuvaad INDB (cooked lentil preparation)",
+    aliases: ["moong dal", "toor dal", "pappu", "paruppu", "yellow dal"],
+    isDish: true,
     defaultServingGrams: 180,
     householdUnit: "1 katori (180g)",
     dietTags: ["vegetarian", "eggetarian", "vegan", "jain"],
@@ -58,7 +65,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-rice-cooked",
     name: "Steamed White Rice (Cooked)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 milled rice, boiled",
     defaultServingGrams: 150,
     householdUnit: "1 bowl (150g)",
@@ -88,7 +98,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-roti",
     name: "Whole Wheat Roti / Chapati",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 whole wheat flour (atta) flatbread",
     defaultServingGrams: 40,
     householdUnit: "1 roti (40g)",
@@ -118,7 +131,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-sabzi-mixed",
     name: "Mixed Vegetable Sabzi (Home Style)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 seasonal vegetables, lightly sautéed",
     defaultServingGrams: 150,
     householdUnit: "1 katori (150g)",
@@ -148,7 +164,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-paneer",
     name: "Paneer (Cow Milk Cottage Cheese)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 Paneer, cow milk",
     defaultServingGrams: 100,
     householdUnit: "100g cubes",
@@ -178,7 +197,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-palak-paneer",
     name: "Palak Paneer",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 spinach + paneer composite estimate",
     defaultServingGrams: 200,
     householdUnit: "1 bowl (200g)",
@@ -208,7 +230,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-rajma",
     name: "Rajma Masala (Cooked Kidney Beans)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 red kidney beans, simmered",
     defaultServingGrams: 180,
     householdUnit: "1 katori (180g)",
@@ -238,7 +263,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-chana-masala",
     name: "Chana Masala (Chickpea Curry)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 Bengal gram / Kabuli chana cooked",
     defaultServingGrams: 180,
     householdUnit: "1 katori (180g)",
@@ -268,7 +296,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-idli",
     name: "Steamed Idli (Rice & Urad Dal)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 fermented rice-lentil batter, steamed",
     defaultServingGrams: 120,
     householdUnit: "2 idlis (120g)",
@@ -298,7 +329,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-poha",
     name: "Kanda / Vegetable Poha",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 flaked rice, peanuts & vegetables",
     defaultServingGrams: 160,
     householdUnit: "1 plate (160g)",
@@ -328,7 +362,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-curd",
     name: "Plain Curd / Dahi (Cow Milk)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 fermented cow milk curd",
     defaultServingGrams: 150,
     householdUnit: "1 katori (150g)",
@@ -358,7 +395,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-egg-boiled",
     name: "Boiled Whole Egg",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 Hen egg, whole boiled",
     defaultServingGrams: 100,
     householdUnit: "2 eggs (100g)",
@@ -388,7 +428,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-chicken-grilled",
     name: "Grilled Chicken Breast",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 Poultry breast, cooked without skin",
     defaultServingGrams: 150,
     householdUnit: "150g fillet",
@@ -418,7 +461,10 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
   {
     id: "ifct-banana",
     name: "Banana (Ripe)",
-    source: "IFCT 2017 (ICMR-NIN)",
+    source: "Anuvaad INDB",
+    licence: "CC BY 4.0",
+    importDate: "2026-12-13",
+    confidence: "computed from recipe",
     sourceDetail: "IFCT 2017 Banana, ripe",
     defaultServingGrams: 118,
     householdUnit: "1 medium (118g)",
@@ -448,11 +494,7 @@ export const INDIAN_FOOD_CATALOG: FoodDatabaseMatch[] = [
 ];
 
 export function searchIndianCatalog(query: string): FoodDatabaseMatch[] {
-  const q = query.toLowerCase().trim();
+  const q = query.trim();
   if (!q) return INDIAN_FOOD_CATALOG;
-  const terms = q.split(/\s+/).filter(Boolean);
-  return INDIAN_FOOD_CATALOG.filter((item) => {
-    const hay = `${item.name} ${item.sourceDetail ?? ""}`.toLowerCase();
-    return terms.some((t) => hay.includes(t));
-  });
+  return scoreAndFilterFoods(INDIAN_FOOD_CATALOG, q).map((r) => r.food);
 }

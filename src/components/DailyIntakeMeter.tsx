@@ -441,7 +441,7 @@ export function DailyIntakeMeter({
                   <p className="font-mono text-[11px]">
                     {current !== null
                       ? `${current} / ${target} ${meta.unit}`
-                      : `Missing / ${target} ${meta.unit}`}
+                      : `not available / ${target} ${meta.unit}`}
                   </p>
                   <div className="h-2 w-full border border-[var(--border)] bg-[var(--surface)]">
                     <div
@@ -535,7 +535,7 @@ export function DailyIntakeMeter({
                           </p>
                           <p className="font-mono text-[11px] text-[var(--muted)]">
                             {!trackerPrefs.hideCalories &&
-                              `${entry.totals.calories ?? "Missing"} kcal · `}
+                              `${entry.totals.calories ?? "not available"} kcal · `}
                             P {entry.totals.proteinG ?? "—"}g · C {entry.totals.carbsG ?? "—"}g · F{" "}
                             {entry.totals.fatG ?? "—"}g
                           </p>

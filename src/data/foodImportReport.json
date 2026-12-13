@@ -1,0 +1,648 @@
+{
+  "importDate": "2026-12-13",
+  "countsBySource": {
+    "Forma Standard Recipe": 13,
+    "Anuvaad INDB": 1002,
+    "USDA FoodData Central": 423,
+    "Open Food Facts": 213
+  },
+  "totalBeforeDedup": 1690,
+  "duplicatesRemoved": 38,
+  "totalExported": 1651,
+  "rejectedCount": 61,
+  "suspiciousCount": 33,
+  "rejected": [
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "746775",
+      "name": "Salt, table, iodized",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "748278",
+      "name": "Oil, canola",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "748323",
+      "name": "Oil, corn",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "748366",
+      "name": "Oil, soybean",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "748608",
+      "name": "Oil, olive, extra virgin",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "1750348",
+      "name": "Oil, peanut",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "1750349",
+      "name": "Oil, sunflower",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "1750350",
+      "name": "Oil, safflower",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "1750351",
+      "name": "Oil, olive, extra light",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "2758975",
+      "name": "Rhubarb, stalk, raw",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "2758976",
+      "name": "Cranberries, dried, sweetened",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "2758977",
+      "name": "Grapefruit, raw",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "2758978",
+      "name": "Plums, dried (prunes), uncooked",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "2758979",
+      "name": "Raisins, golden, seedless",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "USDA FoodData Central",
+      "sourceId": "2758980",
+      "name": "Raisins, dark, seedless",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7613035833272",
+      "name": "PERRIER eau minérale naturelle gazeuse 1L",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "5000354908248",
+      "name": "Original Custard powder",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901764061103",
+      "name": "Diet Coke",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906010503444",
+      "name": "8906010503444",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "9300633929169",
+      "name": "Chunk Light Tuna",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "0020357122682",
+      "name": "Milk",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901058018677",
+      "name": "Rich Tomato Ketchup",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906004560767",
+      "name": "Chulbule Tangy Tomato",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063017627",
+      "name": "Brit 50-50 maska chaska 40g (20)",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622201763329",
+      "name": "Orange Tang",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764082405",
+      "name": "Kinley 1ltr",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764072277",
+      "name": "Soda 750 ml",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906004561054",
+      "name": "Moong Dal",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622202818431",
+      "name": "5 Star",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622202334115",
+      "name": "Fuse chocolate 21g",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906151420235",
+      "name": "Laxminarayan mix farsan",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622202225550",
+      "name": "Oreo choco",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901499010513",
+      "name": "Muesli Fruit, Nut & Seeds",
+      "reason": "Outlier calories (955 kcal/100g > 920)"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901207900839",
+      "name": "hajmola",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764092206",
+      "name": "Mazza",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901192001207",
+      "name": "Catch Sprinkler Black Salt",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901012100806",
+      "name": "ORSL Electrolyte Drink Orange",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764111259",
+      "name": "Coca cola zero 300ml can MFD10/04/2025",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764032905",
+      "name": "3948764032905",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8902080404179",
+      "name": "Slice",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8904004402421",
+      "name": "Halke Fulke Salted Potato Chips",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8903553601057",
+      "name": "Mango Pickle",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8909081003776",
+      "name": "Tedhe Medhe Masala Tadka",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "0733739016614",
+      "name": "Ultra Omega-3 Fish Oil",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063325753",
+      "name": "Britannia Toastea Premium Bake Rusk with Real Elaichi",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901764042812",
+      "name": "Thums Up",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901725016265",
+      "name": "Sunfest dark fantasy Bourbon",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "0712345678904",
+      "name": "Farb",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063026308",
+      "name": "brittania nutri choice",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901786140503",
+      "name": "Everest sahi biryani Masala",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901058905090",
+      "name": "naturo",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901030535895",
+      "name": "Bru Instant Coffee",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063142534",
+      "name": "BRITANNIA nutri Choice",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "4084500488465",
+      "name": "Deodorant",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8904090906667",
+      "name": "Schezwan",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901088047142",
+      "name": "parachute oil",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622202818301",
+      "name": "Dairy Milk",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901138509231",
+      "name": "Lip Balm",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063029316",
+      "name": "brittania Jimjam pops",
+      "reason": "Outlier macro sum (105.9g/100g > 105g)"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901030944376",
+      "name": "Hazelnut Choco Peanut spread",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "89000816",
+      "name": "Happydent",
+      "reason": "Missing all energy and macronutrient values"
+    }
+  ],
+  "suspicious": [
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC079",
+      "name": "Clear tomato soup (Tamatar ka soup)",
+      "warnings": [
+        "Calorie-macro mismatch for \"Clear tomato soup (Tamatar ka soup)\": reported 80.1 kcal vs Atwater 143 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC080",
+      "name": "Lentil soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Lentil soup\": reported 31.2 kcal vs Atwater 160 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC081",
+      "name": "Chicken consomme (Clear chicken soup)",
+      "warnings": [
+        "Calorie-macro mismatch for \"Chicken consomme (Clear chicken soup)\": reported 47.9 kcal vs Atwater 159 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC082",
+      "name": "Cream of tomato soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of tomato soup\": reported 97.8 kcal vs Atwater 152 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC083",
+      "name": "Cream of green peas soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of green peas soup\": reported 127.8 kcal vs Atwater 189 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC084",
+      "name": "Cream of spinach soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of spinach soup\": reported 100.5 kcal vs Atwater 154 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC085",
+      "name": "Cream of mixed vegetable soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of mixed vegetable soup\": reported 59.6 kcal vs Atwater 128 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC086",
+      "name": "Cream of mushroom soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of mushroom soup\": reported 117.3 kcal vs Atwater 181 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC088",
+      "name": "Minestrone soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Minestrone soup\": reported 42.7 kcal vs Atwater 152 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC091",
+      "name": "French onion soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"French onion soup\": reported 55.6 kcal vs Atwater 192 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC093",
+      "name": "Talaumein soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Talaumein soup\": reported 35.6 kcal vs Atwater 172 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC095",
+      "name": "Cold summer garden soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cold summer garden soup\": reported 49.2 kcal vs Atwater 172 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP072",
+      "name": "Green pea soup (Matar ka soup)",
+      "warnings": [
+        "Calorie-macro mismatch for \"Green pea soup (Matar ka soup)\": reported 39.8 kcal vs Atwater 175 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP073",
+      "name": "Spinach soup (Palak ka soup)",
+      "warnings": [
+        "Calorie-macro mismatch for \"Spinach soup (Palak ka soup)\": reported 32.6 kcal vs Atwater 183 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP074",
+      "name": "Mixed vegetable soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Mixed vegetable soup\": reported 35.7 kcal vs Atwater 150 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP075",
+      "name": "Cheese soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cheese soup\": reported 41.1 kcal vs Atwater 211 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP076",
+      "name": "Mulligatawny soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Mulligatawny soup\": reported 54.4 kcal vs Atwater 198 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP079",
+      "name": "Cream of carrot soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of carrot soup\": reported 59.8 kcal vs Atwater 168 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP080",
+      "name": "Cream of broccoli soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of broccoli soup\": reported 56.1 kcal vs Atwater 165 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP082",
+      "name": "Cream of potato soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Cream of potato soup\": reported 60.2 kcal vs Atwater 165 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP087",
+      "name": "Almond soup (Badam ka soup)",
+      "warnings": [
+        "Calorie-macro mismatch for \"Almond soup (Badam ka soup)\": reported 78.7 kcal vs Atwater 179 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP127",
+      "name": "Minced meat pancake (with chicken)",
+      "warnings": [
+        "Calorie-macro mismatch for \"Minced meat pancake (with chicken)\": reported 116 kcal vs Atwater 175 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP155",
+      "name": "Spaghetti bolognese",
+      "warnings": [
+        "Calorie-macro mismatch for \"Spaghetti bolognese\": reported 97.4 kcal vs Atwater 163 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "OSR135",
+      "name": "Curried Cauliflower soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Curried Cauliflower soup\": reported 37.3 kcal vs Atwater 127 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "OSR136",
+      "name": "Millet soup",
+      "warnings": [
+        "Calorie-macro mismatch for \"Millet soup\": reported 56 kcal vs Atwater 191 kcal"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC078",
+      "name": "Brown sauce",
+      "warnings": [
+        "Calorie-macro mismatch for \"Brown sauce\": reported 109.2 kcal vs Atwater 283 kcal"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "90162602",
+      "name": "Red Bull Energy Drink",
+      "warnings": [
+        "Calorie-macro mismatch for \"Red Bull Energy Drink\": reported 463 kcal vs Atwater 44 kcal"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901030902932",
+      "name": "Fresh Tomato Ketchup",
+      "warnings": [
+        "High sodium (378666.7mg/100g)"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764032912",
+      "name": "Sprite",
+      "warnings": [
+        "Calorie-macro mismatch for \"Sprite\": reported 40 kcal vs Atwater 128 kcal"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901058905113",
+      "name": "Kit kat",
+      "warnings": [
+        "High sodium (97400mg/100g)"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063155343",
+      "name": "Britannia Tiger Crunch ChocoChips",
+      "warnings": [
+        "High sodium (178000mg/100g)"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901030902390",
+      "name": "knorr sweet corn Veg",
+      "warnings": [
+        "High sodium (416000mg/100g)"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063162600",
+      "name": "Marie Gold",
+      "warnings": [
+        "High sodium (316000mg/100g)"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import type {
   FoodLogEntry,
   LiftLog,
   LiveWorkoutState,
+  MealCombo,
   PlannerEntry,
   ProgressPhotoRecord,
   SplitId,
@@ -32,6 +33,8 @@ const KEYS = {
   FOOD_LOGS: "food_logs",
   FAVORITE_FOODS: "favorite_foods",
   RECENT_FOODS: "recent_foods",
+  CUSTOM_FOODS: "custom_foods",
+  MEAL_COMBOS: "meal_combos",
   TRACKER_PREFS: "tracker_prefs",
   LIVE_WORKOUT: "live_workout_state",
   CHECK_INS: "daily_check_ins",
@@ -61,6 +64,8 @@ export interface AccountBundle {
   foodLogs?: FoodLogEntry[];
   favoriteFoods?: FoodDatabaseMatch[];
   recentFoods?: FoodDatabaseMatch[];
+  customFoods?: FoodDatabaseMatch[];
+  mealCombos?: MealCombo[];
   trackerPrefs?: TrackerPreferences;
   checkIns?: DailyCheckIn[];
   measurements?: BodyMeasurement[];
@@ -210,6 +215,29 @@ export class FitnessRepository {
     this.notifyUpdated(userScope);
   }
 
+  getCustomFoods(userScope: string): FoodDatabaseMatch[] {
+    return (
+      this.adapter.getItem<FoodDatabaseMatch[]>(userScope, KEYS.CUSTOM_FOODS) ??
+      []
+    );
+  }
+
+  saveCustomFoods(userScope: string, foods: FoodDatabaseMatch[]): void {
+    this.adapter.setItem(userScope, KEYS.CUSTOM_FOODS, foods);
+    this.notifyUpdated(userScope);
+  }
+
+  getMealCombos(userScope: string): MealCombo[] {
+    return (
+      this.adapter.getItem<MealCombo[]>(userScope, KEYS.MEAL_COMBOS) ?? []
+    );
+  }
+
+  saveMealCombos(userScope: string, combos: MealCombo[]): void {
+    this.adapter.setItem(userScope, KEYS.MEAL_COMBOS, combos);
+    this.notifyUpdated(userScope);
+  }
+
   getTrackerPreferences(userScope: string): TrackerPreferences {
     return (
       this.adapter.getItem<TrackerPreferences>(userScope, KEYS.TRACKER_PREFS) ?? {
@@ -284,6 +312,8 @@ export class FitnessRepository {
       foodLogs: this.getFoodLogs(userScope),
       favoriteFoods: this.getFavoriteFoods(userScope),
       recentFoods: this.getRecentFoods(userScope),
+      customFoods: this.getCustomFoods(userScope),
+      mealCombos: this.getMealCombos(userScope),
       trackerPrefs: this.getTrackerPreferences(userScope),
       checkIns: this.getCheckIns(userScope),
       measurements: this.getMeasurements(userScope),
@@ -306,6 +336,8 @@ export class FitnessRepository {
     if (bundle.foodLogs) this.adapter.setItem(userScope, KEYS.FOOD_LOGS, bundle.foodLogs);
     if (bundle.favoriteFoods) this.adapter.setItem(userScope, KEYS.FAVORITE_FOODS, bundle.favoriteFoods);
     if (bundle.recentFoods) this.adapter.setItem(userScope, KEYS.RECENT_FOODS, bundle.recentFoods);
+    if (bundle.customFoods) this.adapter.setItem(userScope, KEYS.CUSTOM_FOODS, bundle.customFoods);
+    if (bundle.mealCombos) this.adapter.setItem(userScope, KEYS.MEAL_COMBOS, bundle.mealCombos);
     if (bundle.trackerPrefs) this.adapter.setItem(userScope, KEYS.TRACKER_PREFS, bundle.trackerPrefs);
     if (bundle.checkIns) this.adapter.setItem(userScope, KEYS.CHECK_INS, bundle.checkIns);
     if (bundle.measurements) this.adapter.setItem(userScope, KEYS.MEASUREMENTS, bundle.measurements);

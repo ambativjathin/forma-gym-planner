@@ -307,6 +307,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/legal/terms" className="underline hover:text-[var(--ink)]">
               Terms & Disclaimer
             </Link>
+            <Link href="/legal/sources" className="underline hover:text-[var(--ink)]">
+              Data Sources
+            </Link>
             <span>
               Exercise metadata &amp; instructions (MIT):{" "}
               <a
