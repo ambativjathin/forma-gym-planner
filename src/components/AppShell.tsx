@@ -50,6 +50,14 @@ const PRIMARY_NAV = [
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
+const MOBILE_NAV = [
+  { href: "/", label: "Today", icon: CalendarDays },
+  { href: "/workouts", label: "Programs", icon: LayoutGrid },
+  { href: "/diet", label: "Diet", icon: Utensils },
+  { href: "/planner", label: "Progress", icon: Activity },
+  { href: "/settings", label: "Settings", icon: Settings },
+] as const;
+
 const SECONDARY_NAV = [
   { href: "/diet", label: "Diet & Intake", icon: Utensils },
   { href: "/exercises", label: "Exercises", icon: BookOpen },
@@ -318,12 +326,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
 
-      {/* Mobile 4-Item Bottom Tab Bar */}
+      {/* Mobile 5-Item Bottom Tab Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B0C0E] border-t border-[#252830] grid grid-cols-4 h-16 pb-[env(safe-area-inset-bottom,0px)]"
+        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B0C0E] border-t border-[#252830] grid grid-cols-5 h-16 pb-[env(safe-area-inset-bottom,0px)]"
       >
-        {PRIMARY_NAV.map((item) => {
+        {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(item.href);
           return (
