@@ -196,41 +196,52 @@ export function FoodLoggerModal({
 
   useEffect(() => {
     if (!open) return;
-    setCameraSupported(
-      typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)
-    );
-    setRecentFoods(fitnessRepo.getRecentFoods(userScope));
-    setFavoriteFoods(fitnessRepo.getFavoriteFoods(userScope));
-    setCustomFoods(fitnessRepo.getCustomFoods(userScope));
-    setMealCombos(fitnessRepo.getMealCombos(userScope));
+    let active = true;
+    const syncOpenState = () => {
+      if (!active) return;
+      setCameraSupported(
+        typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)
+      );
+      setRecentFoods(fitnessRepo.getRecentFoods(userScope));
+      setFavoriteFoods(fitnessRepo.getFavoriteFoods(userScope));
+      setCustomFoods(fitnessRepo.getCustomFoods(userScope));
+      setMealCombos(fitnessRepo.getMealCombos(userScope));
+
+      if (editingEntry) {
+        setStep("review");
+        setMeal(editingEntry.meal);
+        setInputMethod(editingEntry.inputMethod);
+        setReviewItems(editingEntry.items);
+        setPhotoDataUrl(editingEntry.photoDataUrl);
+      } else {
+        setStep("input");
+        setTab(initialTab);
+        setMeal(defaultMeal);
+        setReviewItems([]);
+        setPhotoDataUrl(undefined);
+        setScanError(null);
+        setBarcodeError(null);
+        setSwappingItemId(null);
+        setShowManualForm(false);
+      }
+    };
+
+    const timer = setTimeout(syncOpenState, 0);
 
     if (!indexLoaded) {
       void loadFoodIndex().then((loaded) => {
-        if (loaded.length > 0) {
+        if (active && loaded.length > 0) {
           setFoodIndex(loaded);
           setIndexLoaded(true);
         }
       });
     }
 
-    if (editingEntry) {
-      setStep("review");
-      setMeal(editingEntry.meal);
-      setInputMethod(editingEntry.inputMethod);
-      setReviewItems(editingEntry.items);
-      setPhotoDataUrl(editingEntry.photoDataUrl);
-    } else {
-      setStep("input");
-      setTab(initialTab);
-      setMeal(defaultMeal);
-      setReviewItems([]);
-      setPhotoDataUrl(undefined);
-      setScanError(null);
-      setBarcodeError(null);
-      setSwappingItemId(null);
-      setShowManualForm(false);
-    }
-  }, [open, editingEntry, initialTab, defaultMeal, userScope]);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, editingEntry, initialTab, defaultMeal, userScope, indexLoaded]);
 
   // Cleanup camera streams when modal closes or tab switches
   useEffect(() => {

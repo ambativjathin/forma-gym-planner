@@ -1,7 +1,5 @@
 import type {
   ActivityLevel,
-  FitnessGoal,
-  SexOption,
   UserProfile,
 } from "@/types/fitness";
 

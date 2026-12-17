@@ -44,6 +44,7 @@ import {
   buildBatchCookingPlan,
   groupGroceryListBySection,
 } from "@/lib/nutrition/mealPrep";
+import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useAuthScope } from "./AuthProvider";
 import { DailyIntakeMeter, getTodayLocalIso } from "./DailyIntakeMeter";
 import { FoodLoggerModal } from "./FoodLoggerModal";
@@ -123,7 +124,7 @@ export function DietWorkspace() {
     null
   );
   const [checkedGroceries, setCheckedGroceries] = useState<string[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useHydrated();
 
   // Cross-reference lookup
   const [foodQuery, setFoodQuery] = useState("paneer");
@@ -138,7 +139,6 @@ export function DietWorkspace() {
     hideCalories: false,
     keepScannedPhotos: false,
   });
-  const [hasWorkoutToday, setHasWorkoutToday] = useState(false);
   const [loggerOpen, setLoggerOpen] = useState(false);
   const [loggerTab, setLoggerTab] = useState<"photo" | "barcode" | "search">("photo");
   const [loggerMeal, setLoggerMeal] = useState<MealSlot>("lunch");
@@ -149,7 +149,7 @@ export function DietWorkspace() {
       setFoodLogs(fitnessRepo.getFoodLogs(userScope));
       setTrackerPrefs(fitnessRepo.getTrackerPreferences(userScope));
     };
-    syncFoodState();
+    const initTimer = setTimeout(syncFoodState, 0);
 
     // Warm the lazy food search index in memory + Cache API during idle time
     const w = typeof window !== "undefined" ? window : null;
@@ -170,6 +170,7 @@ export function DietWorkspace() {
     window.addEventListener("forma-cloud-synced", syncFoodState);
     window.addEventListener("forma-storage-updated", syncFoodState);
     return () => {
+      clearTimeout(initTimer);
       if (idleId !== undefined && w && "cancelIdleCallback" in w) {
         w.cancelIdleCallback(idleId);
       }
@@ -181,14 +182,17 @@ export function DietWorkspace() {
   }, [userScope]);
 
   useEffect(() => {
-    if (searchParams.get("log") === "1") {
+    if (searchParams.get("log") !== "1") return;
+    const t = setTimeout(() => {
       setEditingLogEntry(null);
       setLoggerTab("photo");
       setLoggerOpen(true);
-    }
+    }, 0);
+    return () => clearTimeout(t);
   }, [searchParams]);
 
-  useEffect(() => {
+  const hasWorkoutToday = useMemo(() => {
+    if (!hydrated) return false;
     const [y, m, d] = selectedDate.split("-").map(Number);
     const dt = new Date(y, (m || 1) - 1, d || 1);
     const dayMap: DayOfWeek[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -201,33 +205,34 @@ export function DietWorkspace() {
     const plannerWorkout = plannerEntries.some(
       (e) => e.day === dow && e.kind === "workout"
     );
-    setHasWorkoutToday(Boolean(scheduledWorkout || plannerWorkout));
-  }, [selectedDate, userScope]);
+    return Boolean(scheduledWorkout || plannerWorkout);
+  }, [hydrated, selectedDate, userScope]);
 
   useEffect(() => {
-    const savedProfile = fitnessRepo.getProfile(userScope);
-    if (!savedProfile?.onboardingCompleted) {
-      setHasSavedProfile(false);
-      setHydrated(true);
-      return;
-    }
-    const activeProf = savedProfile;
-    setProfile(activeProf);
-    setHasSavedProfile(true);
-
-    const savedWeekly = fitnessRepo.getWeeklyMealPlan(userScope);
-    if (savedWeekly) {
-      setWeeklyPlan(savedWeekly);
-      setWeekNumber(savedWeekly.weekNumber);
-    } else {
-      const generated = generateWeeklyMealPlan(activeProf, 1);
-      if (generated) {
-        fitnessRepo.saveWeeklyMealPlan(userScope, generated);
+    const t = setTimeout(() => {
+      const savedProfile = fitnessRepo.getProfile(userScope);
+      if (!savedProfile?.onboardingCompleted) {
+        setHasSavedProfile(false);
+        return;
       }
-      setWeeklyPlan(generated);
-      setWeekNumber(1);
-    }
-    setHydrated(true);
+      const activeProf = savedProfile;
+      setProfile(activeProf);
+      setHasSavedProfile(true);
+
+      const savedWeekly = fitnessRepo.getWeeklyMealPlan(userScope);
+      if (savedWeekly) {
+        setWeeklyPlan(savedWeekly);
+        setWeekNumber(savedWeekly.weekNumber);
+      } else {
+        const generated = generateWeeklyMealPlan(activeProf, 1);
+        if (generated) {
+          fitnessRepo.saveWeeklyMealPlan(userScope, generated);
+        }
+        setWeeklyPlan(generated);
+        setWeekNumber(1);
+      }
+    }, 0);
+    return () => clearTimeout(t);
   }, [userScope]);
 
   const mealPlan = useMemo(

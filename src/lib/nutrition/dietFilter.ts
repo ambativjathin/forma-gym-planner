@@ -1,7 +1,6 @@
 import type {
   DailyMealPlan,
   DayOfWeek,
-  DietType,
   MealOption,
   UserProfile,
   WeeklyMealPlan,

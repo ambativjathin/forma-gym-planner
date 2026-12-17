@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { BatteryCharging, Camera, Ruler, Trash2 } from "lucide-react";
 import type {
   BodyMeasurement,
@@ -10,6 +10,7 @@ import type {
 import { fitnessRepo } from "@/lib/storage/repository";
 import { calculateReadinessScore } from "@/lib/recovery/readiness";
 import { compressFoodPhoto } from "@/lib/nutrition/imageCompress";
+import { createId } from "@/lib/utils/id";
 import { getTodayLocalIso } from "./DailyIntakeMeter";
 
 interface RecoveryAndBodyPanelProps {
@@ -22,21 +23,36 @@ export function RecoveryAndBodyPanel({
   onReadinessChange,
 }: RecoveryAndBodyPanelProps) {
   const todayIso = getTodayLocalIso();
-  const [sleepHours, setSleepHours] = useState(7.5);
-  const [soreness, setSoreness] = useState(2);
-  const [energy, setEnergy] = useState(4);
-  const [waterLiters, setWaterLiters] = useState(2.5);
+  const initialTodayCheckIn =
+    typeof window !== "undefined"
+      ? fitnessRepo.getCheckIns(userScope).find((c) => c.date === todayIso)
+      : undefined;
+  const initialPhotos =
+    typeof window !== "undefined" ? fitnessRepo.getProgressPhotos(userScope) : [];
+
+  const [sleepHours, setSleepHours] = useState(
+    initialTodayCheckIn?.sleepHours ?? 7.5
+  );
+  const [soreness, setSoreness] = useState(initialTodayCheckIn?.soreness ?? 2);
+  const [energy, setEnergy] = useState(initialTodayCheckIn?.energy ?? 4);
+  const [waterLiters, setWaterLiters] = useState(
+    initialTodayCheckIn?.waterLiters ?? 2.5
+  );
   const [checkInSaved, setCheckInSaved] = useState(false);
 
-  const [measurements, setMeasurements] = useState<BodyMeasurement[]>([]);
+  const [measurements, setMeasurements] = useState<BodyMeasurement[]>(() =>
+    typeof window !== "undefined" ? fitnessRepo.getMeasurements(userScope) : []
+  );
   const [waistCm, setWaistCm] = useState("");
   const [chestCm, setChestCm] = useState("");
   const [hipsCm, setHipsCm] = useState("");
   const [armsCm, setArmsCm] = useState("");
 
-  const [photos, setPhotos] = useState<ProgressPhotoRecord[]>([]);
-  const [beforeId, setBeforeId] = useState("");
-  const [afterId, setAfterId] = useState("");
+  const [photos, setPhotos] = useState<ProgressPhotoRecord[]>(initialPhotos);
+  const [beforeId, setBeforeId] = useState(initialPhotos[0]?.id ?? "");
+  const [afterId, setAfterId] = useState(
+    initialPhotos.length >= 2 ? initialPhotos[initialPhotos.length - 1].id : ""
+  );
   const [photoLabel, setPhotoLabel] = useState("Check-in");
   const photoInputRef = useRef<HTMLInputElement>(null);
 
@@ -50,27 +66,6 @@ export function RecoveryAndBodyPanel({
       }),
     [sleepHours, soreness, energy, waterLiters]
   );
-
-  useEffect(() => {
-    const savedCheckIns = fitnessRepo.getCheckIns(userScope);
-    const todayRec = savedCheckIns.find((c) => c.date === todayIso);
-    if (todayRec) {
-      setSleepHours(todayRec.sleepHours);
-      setSoreness(todayRec.soreness);
-      setEnergy(todayRec.energy);
-      setWaterLiters(todayRec.waterLiters);
-      onReadinessChange?.(todayRec.readinessScore);
-    }
-    setMeasurements(fitnessRepo.getMeasurements(userScope));
-    const savedPhotos = fitnessRepo.getProgressPhotos(userScope);
-    setPhotos(savedPhotos);
-    if (savedPhotos.length >= 2) {
-      setBeforeId(savedPhotos[0].id);
-      setAfterId(savedPhotos[savedPhotos.length - 1].id);
-    } else if (savedPhotos.length === 1) {
-      setBeforeId(savedPhotos[0].id);
-    }
-  }, [userScope, todayIso]);
 
   const handleSaveCheckIn = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,12 +91,12 @@ export function RecoveryAndBodyPanel({
     e.preventDefault();
     if (!waistCm && !chestCm && !hipsCm && !armsCm) return;
     const rec: BodyMeasurement = {
-      id: `meas_${Date.now()}`,
+      id: createId("meas"),
       date: todayIso,
-      waistCm: waistCm ? Number(waistCm) : undefined,
-      chestCm: chestCm ? Number(chestCm) : undefined,
-      hipsCm: hipsCm ? Number(hipsCm) : undefined,
-      armsCm: armsCm ? Number(armsCm) : undefined,
+      waistCm: waistCm && Number(waistCm) > 0 ? Number(waistCm) : undefined,
+      chestCm: chestCm && Number(chestCm) > 0 ? Number(chestCm) : undefined,
+      hipsCm: hipsCm && Number(hipsCm) > 0 ? Number(hipsCm) : undefined,
+      armsCm: armsCm && Number(armsCm) > 0 ? Number(armsCm) : undefined,
     };
     const next = [rec, ...measurements];
     setMeasurements(next);
@@ -123,7 +118,7 @@ export function RecoveryAndBodyPanel({
     try {
       const compressed = await compressFoodPhoto(file, 800, 0.72);
       const rec: ProgressPhotoRecord = {
-        id: `pphoto_${Date.now()}`,
+        id: createId("pphoto"),
         date: todayIso,
         label: photoLabel.trim() || "Check-in",
         dataUrl: compressed.dataUrl,

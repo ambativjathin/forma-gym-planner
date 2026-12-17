@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, ExternalLink, Play, Plus, ShieldAlert } from "lucide-react";
 import type { DatasetExercise } from "@/lib/workouts/datasetMapper";
 import type { CatalogExercise } from "@/lib/workouts/exerciseCatalog";
 import type { ExerciseItem, WorkoutSession } from "@/types/fitness";
 import { fitnessRepo } from "@/lib/storage/repository";
+import { createId } from "@/lib/utils/id";
 import { useAuthScope } from "./AuthProvider";
 
 interface ExerciseDetailViewProps {
@@ -25,13 +26,11 @@ export function ExerciseDetailView({
   const [videoChecked, setVideoChecked] = useState(false);
 
   // Add to workout state
-  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+  const [sessions, setSessions] = useState<WorkoutSession[]>(() =>
+    typeof window !== "undefined" ? fitnessRepo.getSessions(userScope) : []
+  );
   const [showAddPicker, setShowAddPicker] = useState(false);
   const [addedToName, setAddedToName] = useState<string | null>(null);
-
-  useEffect(() => {
-    setSessions(fitnessRepo.getSessions(userScope));
-  }, [userScope]);
 
   const youtubeSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
     `${exercise.name} exercise proper form`
@@ -66,7 +65,7 @@ export function ExerciseDetailView({
     if (!target) return;
 
     const newItem: ExerciseItem = {
-      id: `${exercise.id}_${Date.now()}`,
+      id: createId(exercise.id),
       name: exercise.name,
       primaryMuscle: exercise.primaryMuscle ?? "core",
       secondaryMuscles: exercise.secondaryFormaMuscles,

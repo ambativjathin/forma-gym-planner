@@ -24,6 +24,7 @@ import type {
   UserProfile,
 } from "@/types/fitness";
 import { fitnessRepo } from "@/lib/storage/repository";
+import { createId } from "@/lib/utils/id";
 import {
   aggregateDailyIntake,
   buildFoodLogItem,
@@ -180,7 +181,7 @@ export function DailyIntakeMeter({
   function handleQuickSuggestion(food: FoodDatabaseMatch) {
     const item = buildFoodLogItem(food, food.defaultServingGrams, profile);
     const entry: FoodLogEntry = {
-      id: `foodlog-${Date.now()}`,
+      id: createId("foodlog"),
       date: selectedDate,
       meal: "snack",
       loggedAt: new Date().toISOString(),

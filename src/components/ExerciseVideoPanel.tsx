@@ -25,22 +25,26 @@ export function ExerciseVideoPanel({
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(false);
-    fetch(`/api/videos?exercise=${encodeURIComponent(exercise.name)}`)
-      .then((res) => res.json())
-      .then((data: VideoResponse) => {
+    const load = async () => {
+      setLoading(true);
+      setError(false);
+      try {
+        const res = await fetch(
+          `/api/videos?exercise=${encodeURIComponent(exercise.name)}`
+        );
+        const data = (await res.json()) as VideoResponse;
         if (active) {
           setVideo(data);
           setLoading(false);
         }
-      })
-      .catch(() => {
+      } catch {
         if (active) {
           setError(true);
           setLoading(false);
         }
-      });
+      }
+    };
+    void load();
     return () => {
       active = false;
     };
@@ -48,18 +52,21 @@ export function ExerciseVideoPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label={`${exercise.name} demo and form cues`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="nb-card w-full max-w-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-start justify-between gap-3 border-b-2 border-[var(--border)] pb-3">
+      <div className="w-full max-w-2xl rounded-lg border border-[#252830] bg-[#15171B] p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-start justify-between gap-3 border-b border-[#252830] pb-3">
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded-[2px] bg-[var(--mustard)] text-[#141414] text-xs font-mono font-bold uppercase tracking-wider">
+            <span className="inline-block text-[11px] font-mono uppercase tracking-wider text-[#F59E0B]">
               {exercise.primaryMuscle}
             </span>
-            <h3 className="font-display text-xl font-bold mt-1">
+            <h3 className="text-lg font-semibold text-[#EDEDEF] mt-0.5">
               {exercise.name}
             </h3>
           </div>
@@ -67,66 +74,72 @@ export function ExerciseVideoPanel({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="nb-btn bg-[var(--surface)] p-1.5 cursor-pointer"
+            className="p-1.5 rounded-md border border-[#252830] bg-[#1C1F26] text-[#9296A1] hover:text-[#EDEDEF] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Video area */}
-        <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+        {/* Embedded Video Player */}
+        <div className="rounded-md border border-[#252830] bg-[#0B0C0E] p-3">
           {loading ? (
-            <div className="h-44 flex items-center justify-center text-xs text-[var(--muted)]">
-              Looking up coaching video via YouTube Data API...
+            <div className="h-48 flex items-center justify-center text-xs text-[#9296A1]">
+              Loading form demo video...
             </div>
           ) : error || !video ? (
-            <div className="space-y-2 text-xs text-[var(--muted)]">
-              <p>Could not load video metadata.</p>
+            <div className="p-3 space-y-2 text-xs text-[#9296A1]">
+              <p>Could not load embedded video.</p>
               <a
                 href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
                   `${exercise.name} proper form`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[var(--terracotta)] font-medium underline"
+                className="inline-flex items-center gap-1.5 text-[#F59E0B] font-medium hover:underline"
               >
-                Search on YouTube
+                Open on YouTube
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           ) : video.videoId ? (
             <div className="space-y-2">
-              <div className="aspect-video w-full overflow-hidden rounded">
+              <div className="aspect-video w-full overflow-hidden rounded bg-black">
                 <iframe
-                  src={`https://www.youtube.com/embed/${video.videoId}`}
+                  src={`https://www.youtube.com/embed/${video.videoId}?rel=0`}
                   title={video.title || exercise.name}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   className="w-full h-full border-0"
                 />
               </div>
-              {video.channelTitle && (
-                <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-                  <span>Channel: {video.channelTitle}</span>
-                </div>
-              )}
+              <div className="flex items-center justify-between text-[11px] text-[#9296A1] px-1">
+                <span>{video.channelTitle || video.source}</span>
+                <a
+                  href={video.searchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#EDEDEF]"
+                >
+                  More videos <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
             </div>
           ) : (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-medium">
-                  <Play className="h-3.5 w-3.5 text-[var(--terracotta)]" />
-                  <span>No embedded video returned</span>
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[#EDEDEF]">
+                  <Play className="h-3.5 w-3.5 text-[#F59E0B]" />
+                  <span>Embedded video unavailable offline</span>
                 </div>
-                <p className="text-xs text-[var(--muted)]">{video.source}</p>
+                <p className="text-xs text-[#9296A1]">{video.source}</p>
               </div>
               <a
                 href={video.searchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--ink)] text-[var(--bg)] px-3.5 py-2 text-xs font-medium hover:opacity-90 shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#F59E0B] text-[#0B0C0E] px-3.5 py-2 text-xs font-semibold shrink-0"
               >
-                Search YouTube Form Guide
+                Search YouTube
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -134,25 +147,25 @@ export function ExerciseVideoPanel({
         </div>
 
         {/* Form Cues & Common Mistakes */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-2">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--olive)] flex items-center gap-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="rounded-md bg-[#1C1F26] p-3.5 space-y-2">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-[#22C55E] flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Form Cues
             </h4>
-            <ul className="space-y-1.5 text-xs text-[var(--ink)] list-disc list-inside">
+            <ul className="space-y-1.5 text-xs text-[#EDEDEF] list-disc list-inside">
               {exercise.formCues.map((cue, idx) => (
                 <li key={idx}>{cue}</li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-2">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--terracotta)] flex items-center gap-1.5">
+          <div className="rounded-md bg-[#1C1F26] p-3.5 space-y-2">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-[#F59E0B] flex items-center gap-1.5">
               <AlertCircle className="h-3.5 w-3.5" />
               Common Mistakes
             </h4>
-            <ul className="space-y-1.5 text-xs text-[var(--ink)] list-disc list-inside">
+            <ul className="space-y-1.5 text-xs text-[#EDEDEF] list-disc list-inside">
               {exercise.commonMistakes.map((m, idx) => (
                 <li key={idx}>{m}</li>
               ))}

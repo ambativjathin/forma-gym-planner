@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
+type Theme = "dark";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -15,30 +15,14 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme] = useState<Theme>("dark");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("forma_theme") as Theme | null;
-    if (saved === "light" || saved === "dark") {
-      setTheme(saved);
-      document.documentElement.classList.toggle("dark", saved === "dark");
-    } else {
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      const sysTheme: Theme = prefersDark ? "dark" : "light";
-      setTheme(sysTheme);
-      document.documentElement.classList.toggle("dark", prefersDark);
-    }
+    document.documentElement.classList.add("dark");
   }, []);
 
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next: Theme = prev === "dark" ? "light" : "dark";
-      window.localStorage.setItem("forma_theme", next);
-      document.documentElement.classList.toggle("dark", next === "dark");
-      return next;
-    });
+    // Forma uses the Matte Carbon & Volt dark theme
   };
 
   return (

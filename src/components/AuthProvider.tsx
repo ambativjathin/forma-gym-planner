@@ -103,7 +103,7 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
       isGuest: !isGoogleSignedIn && guestActive,
       isLoading: status === "loading",
       googleConfigured,
-      cloudSyncStatus,
+      cloudSyncStatus: isGoogleSignedIn ? cloudSyncStatus : "local",
       authNotice,
       clearAuthNotice: () => setAuthNotice(null),
       user: sessionUser ?? null,
@@ -130,7 +130,6 @@ function AuthScopeInner({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!value.isGoogleSignedIn) {
       syncedScopeRef.current = null;
-      setCloudSyncStatus("local");
       return;
     }
     const scope = value.userScope;

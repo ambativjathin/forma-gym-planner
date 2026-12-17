@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import type { FoodDatabaseMatch, NutrientValues } from "@/types/fitness";
+import type { FoodDatabaseMatch } from "@/types/fitness";
 import { INDIAN_FOOD_CATALOG, searchIndianCatalog } from "@/lib/nutrition/indianFoodCatalog";
 import { scoreAndFilterFoods } from "@/lib/nutrition/foodSearch";
 import {

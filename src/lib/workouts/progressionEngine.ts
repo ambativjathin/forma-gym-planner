@@ -21,6 +21,7 @@ export const ALL_MUSCLE_GROUPS: MuscleGroup[] = [
 ];
 
 export function estimateOneRepMax(weightKg: number, reps: number): number {
+  if (!Number.isFinite(weightKg) || !Number.isFinite(reps)) return 0;
   if (weightKg <= 0 || reps <= 0) return 0;
   if (reps === 1) return Math.round(weightKg * 10) / 10;
   // Epley formula
@@ -174,10 +175,11 @@ export function calculateWeeklyMuscleVolume(
   }
 
   for (const session of scheduledSessions) {
-    for (const ex of session.exercises) {
-      counts[ex.primaryMuscle] = (counts[ex.primaryMuscle] ?? 0) + ex.sets;
-      for (const sec of ex.secondaryMuscles) {
-        counts[sec] = (counts[sec] ?? 0) + Math.round(ex.sets * 0.5);
+    for (const ex of session.exercises ?? []) {
+      const sets = Number.isFinite(ex.sets) && ex.sets > 0 ? ex.sets : 0;
+      counts[ex.primaryMuscle] = (counts[ex.primaryMuscle] ?? 0) + sets;
+      for (const sec of ex.secondaryMuscles ?? []) {
+        counts[sec] = (counts[sec] ?? 0) + Math.round(sets * 0.5);
       }
     }
   }

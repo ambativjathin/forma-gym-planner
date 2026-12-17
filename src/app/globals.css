@@ -2,56 +2,35 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --bg: #F4EFE4;
-  --surface: #FFFDF7;
-  --surface-alt: #EAE3D3;
-  --ink: #141414;
-  --muted: #4A4842;
-  --border: #141414;
-  --shadow-color: #141414;
-
-  /* Flat muted Neo-Brutalist accents (always paired with dark text #141414) */
-  --terracotta: #D9663F;
-  --terracotta-hover: #C65732;
-  --mustard: #E3B23C;
-  --olive: #8A9A5B;
-  --olive-hover: #79894C;
-  --dusty-blue: #7C9CBF;
-  --accent-ink: #141414;
-
-  /* Dock glass variables */
-  --dock-bg: rgba(255, 253, 247, 0.14);
-  --dock-bg-scrolled: rgba(255, 253, 247, 0.42);
-  --dock-ink: #141414;
-  --dock-border: rgba(20, 20, 20, 0.16);
-  --dock-tooltip-bg: rgba(255, 253, 247, 0.92);
-}
-
+:root,
 .dark {
   color-scheme: dark;
-  --bg: #171715;
-  --surface: #22221F;
-  --surface-alt: #2D2D29;
-  --ink: #F4EFE4;
-  --muted: #B8B2A6;
-  --border: #F4EFE4;
-  --shadow-color: #F4EFE4;
+  --bg: #0b0c0e;
+  --surface: #15171b;
+  --surface-alt: #1c1f26;
+  --ink: #ededef;
+  --muted: #9296a1;
+  --muted-2: #5a5e6b;
+  --border: #252830;
+  --shadow-color: transparent;
 
-  /* Flat muted accents stay identical; text on accent fills stays #141414 */
-  --terracotta: #D9663F;
-  --terracotta-hover: #E07550;
-  --mustard: #E3B23C;
-  --olive: #8A9A5B;
-  --olive-hover: #99A96A;
-  --dusty-blue: #7C9CBF;
-  --accent-ink: #141414;
+  /* Single Functional Accent: Warm Amber (System 03 / Carbon & Amber) */
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-ink: #0b0c0e;
 
-  --dock-bg: rgba(34, 34, 31, 0.16);
-  --dock-bg-scrolled: rgba(23, 23, 21, 0.48);
-  --dock-ink: #F4EFE4;
-  --dock-border: rgba(244, 239, 228, 0.24);
-  --dock-tooltip-bg: rgba(34, 34, 31, 0.92);
+  /* Restrained Semantic Tokens */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --destructive: #ef4444;
+
+  /* Legacy token aliases mapped to Carbon & Amber palette */
+  --terracotta: #f59e0b;
+  --terracotta-hover: #d97706;
+  --mustard: #1c1f26;
+  --olive: #22c55e;
+  --olive-hover: #16a34a;
+  --dusty-blue: #9296a1;
 }
 
 @theme inline {
@@ -60,21 +39,28 @@
   --color-surface-alt: var(--surface-alt);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
   --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
   --color-terracotta: var(--terracotta);
   --color-terracotta-hover: var(--terracotta-hover);
   --color-olive: var(--olive);
   --color-olive-hover: var(--olive-hover);
   --color-mustard: var(--mustard);
   --color-dusty-blue: var(--dusty-blue);
-  --font-display: var(--font-space);
-  --font-archivo: var(--font-archivo);
-  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-inter);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains);
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -86,57 +72,77 @@ html {
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, .font-display {
-  font-family: var(--font-space), var(--font-archivo), system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
 }
 
-/* Neo-Brutalist Surface & Interactive Primitives */
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Precision Surface & Interactive Primitives */
 @layer components {
   .nb-card {
     background-color: var(--surface);
-    border: 3px solid var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .tp-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .tp-surface-nested {
+    background-color: var(--surface-alt);
     border-radius: 6px;
-    box-shadow: 5px 5px 0 var(--shadow-color);
   }
 }
 
-.nb-btn {
-  border: 3px solid var(--border);
-  border-radius: 4px;
-  box-shadow: 3px 3px 0 var(--shadow-color);
-  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+.nb-btn,
+.tp-btn {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
 }
 
-.nb-btn:hover:not(:disabled) {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 4.5px 4.5px 0 var(--shadow-color);
+.nb-btn:hover:not(:disabled),
+.tp-btn:hover:not(:disabled) {
+  border-color: #34343b;
 }
 
-.nb-btn:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--shadow-color);
+.nb-btn:active:not(:disabled),
+.tp-btn:active:not(:disabled) {
+  opacity: 0.9;
 }
 
-.nb-btn:focus-visible {
-  outline: 3px solid var(--mustard);
+.nb-btn:focus-visible,
+.tp-btn:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.nb-input {
-  border: 3px solid var(--border);
-  border-radius: 4px;
-  background-color: var(--bg);
+.nb-input,
+.tp-input {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface-alt);
   color: var(--ink);
+  transition: border-color 140ms ease;
 }
 
-.nb-input:focus {
+.nb-input:focus,
+.tp-input:focus {
   outline: none;
-  box-shadow: 3px 3px 0 var(--terracotta);
+  border-color: var(--accent);
 }
 
 @media print {
@@ -147,60 +153,4 @@ h1, h2, h3, .font-display {
     background: #ffffff !important;
     color: #000000 !important;
   }
-}
-
-/* Clear Prism Glass ONLY on the dock — rest of app stays Neo-Brutalist */
-.forma-glass-dock {
-  position: relative;
-  background-color: var(--dock-bg);
-  -webkit-backdrop-filter: blur(4px) saturate(135%);
-  backdrop-filter: blur(4px) saturate(135%);
-  border: 1px solid var(--dock-border);
-  border-radius: 20px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(20, 20, 20, 0.14),
-    0 10px 28px rgba(0, 0, 0, 0.18);
-}
-
-/* Prismatic wrap band inside the glass dock rim */
-.forma-prism-wrap {
-  position: absolute;
-  inset: 0;
-  border-radius: 20px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(217, 102, 63, 0.32) 0%,
-    rgba(227, 178, 60, 0.28) 33%,
-    rgba(138, 154, 91, 0.28) 66%,
-    rgba(124, 156, 191, 0.34) 100%
-  );
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  padding: 1.5px;
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .forma-glass-dock {
-    background-color: var(--surface);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .forma-glass-dock {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-color: var(--surface);
-  }
-}
-
-.forma-dock-wrap {
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }

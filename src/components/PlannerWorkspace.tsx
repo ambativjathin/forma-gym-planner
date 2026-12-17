@@ -1,10 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   CheckCircle2,
@@ -13,6 +9,7 @@ import {
   Dumbbell,
   GripVertical,
   Moon,
+  MoreHorizontal,
   Plus,
   Printer,
   RefreshCw,
@@ -30,11 +27,12 @@ import type {
   WeightLog,
   WorkoutSession,
 } from "@/types/fitness";
-import { fitnessRepo } from "@/lib/storage/repository";
+import { fitnessRepo, type WorkoutHistoryRecord } from "@/lib/storage/repository";
 import { generateWeeklyIcs } from "@/lib/planner/icsExport";
 import { formatLocalIsoDate, getLocalMondayIso } from "@/lib/planner/weekDates";
-import { aggregateDailyIntake } from "@/lib/nutrition/intakeTracker";
-import { getTodayLocalIso } from "./DailyIntakeMeter";
+import { estimateOneRepMax } from "@/lib/workouts/progressionEngine";
+import { createId } from "@/lib/utils/id";
+import { useHydrated } from "@/lib/hooks/useHydrated";
 import { ProgressAnalytics } from "./ProgressAnalytics";
 import { AchievementsBanner } from "./AchievementsBanner";
 import { RecoveryAndBodyPanel } from "./RecoveryAndBodyPanel";
@@ -51,10 +49,21 @@ const DAYS: { value: DayOfWeek; label: string }[] = [
   { value: "sun", label: "Sunday" },
 ];
 
+type ProgressTab = "analytics" | "planner" | "logs";
+
+function encodeSharePayload(payload: unknown): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  let bin = "";
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  return btoa(bin);
+}
+
 export function PlannerWorkspace() {
-  gsap.registerPlugin(useGSAP, ScrollTrigger);
   const { userScope } = useAuthScope();
-  const rootRef = useRef<HTMLDivElement>(null);
+  const hydrated = useHydrated();
+  const [activeTab, setActiveTab] = useState<ProgressTab>("analytics");
   const [weekOffset, setWeekOffset] = useState(0);
   const weekStartIso = useMemo(() => getLocalMondayIso(weekOffset), [weekOffset]);
 
@@ -63,16 +72,13 @@ export function PlannerWorkspace() {
   const [activeSchedule, setActiveSchedule] = useState<WeeklySchedule | null>(null);
   const [weightLogs, setWeightLogs] = useState<WeightLog[]>([]);
   const [liftLogs, setLiftLogs] = useState<LiftLog[]>([]);
+  const [workoutHistory, setWorkoutHistory] = useState<WorkoutHistoryRecord[]>([]);
+  const [targetDays, setTargetDays] = useState(4);
   const [readinessScore, setReadinessScore] = useState<number | null>(null);
-  const [workoutsHistoryCount, setWorkoutsHistoryCount] = useState(0);
   const [foodLogsCount, setFoodLogsCount] = useState(0);
   const [checkInsCount, setCheckInsCount] = useState(0);
-  const [todayCalories, setTodayCalories] = useState<number | null>(null);
-  const [todayProtein, setTodayProtein] = useState<number | null>(null);
-  const [todayEntriesCount, setTodayEntriesCount] = useState(0);
-  const [hideCaloriesPref, setHideCaloriesPref] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
 
   // Add entry form
   const [newDay, setNewDay] = useState<DayOfWeek>("mon");
@@ -97,79 +103,72 @@ export function PlannerWorkspace() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    const savedSessions = fitnessRepo.getSessions(userScope);
-    setSessions(savedSessions);
-    const schedulesList = fitnessRepo.getSchedules(userScope);
-    setActiveSchedule(schedulesList.find((s) => s.isActive) ?? schedulesList[0] ?? null);
-    setWeightLogs(fitnessRepo.getWeightLogs(userScope));
-    setLiftLogs(fitnessRepo.getLiftLogs(userScope));
-    const foodLogs = fitnessRepo.getFoodLogs(userScope);
-    const prefs = fitnessRepo.getTrackerPreferences(userScope);
-    const agg = aggregateDailyIntake(foodLogs, getTodayLocalIso());
-    setTodayCalories(agg.totals.calories);
-    setTodayProtein(agg.totals.proteinG);
-    setTodayEntriesCount(agg.entries.length);
-    setHideCaloriesPref(prefs.hideCalories);
-    setWorkoutsHistoryCount(fitnessRepo.getWorkoutHistory(userScope).length);
-    setFoodLogsCount(foodLogs.length);
-    setCheckInsCount(fitnessRepo.getCheckIns(userScope).length);
+    if (!hydrated) return;
+    const t = setTimeout(() => {
+      const profile = fitnessRepo.getProfile(userScope);
+      if (profile?.trainingDaysPerWeek) setTargetDays(profile.trainingDaysPerWeek);
 
-    let savedEntries = fitnessRepo.getPlannerEntries(userScope);
-    const currentMon = getLocalMondayIso(0);
-    // Migrate any legacy Sunday-shifted weekStartIso (e.g. 2026-12-06 -> 2026-12-07)
-    let migrated = false;
-    savedEntries = savedEntries.map((entry) => {
-      const [y, m, d] = entry.weekStartIso.split("-").map(Number);
-      if (y && m && d) {
-        const dt = new Date(y, m - 1, d);
-        if (dt.getDay() === 0) {
-          migrated = true;
-          return { ...entry, weekStartIso: getLocalMondayIso(0, dt) };
-        }
-      }
-      return entry;
-    });
-    if (migrated) {
-      fitnessRepo.savePlannerEntries(userScope, savedEntries);
-    }
-    if (savedEntries.length === 0) {
-      const schedules = fitnessRepo.getSchedules(userScope);
-      const active = schedules.find((s) => s.isActive) ?? schedules[0];
-      if (active) {
-        const sessionMap = new Map(savedSessions.map((s) => [s.id, s]));
-        savedEntries = DAYS.map((d) => {
-          const slot = active.days[d.value];
-          if (slot?.type === "workout" && slot.sessionId) {
-            const sess = sessionMap.get(slot.sessionId);
-            return {
-              id: `pe_${d.value}_${Date.now().toString(36)}_${Math.random()
-                .toString(36)
-                .slice(2, 5)}`,
-              weekStartIso: currentMon,
-              day: d.value,
-              kind: "workout" as const,
-              title: sess?.name || "Workout Session",
-              referenceId: sess?.id,
-              completed: false,
-            };
+      const savedSessions = fitnessRepo.getSessions(userScope);
+      setSessions(savedSessions);
+      const schedulesList = fitnessRepo.getSchedules(userScope);
+      setActiveSchedule(schedulesList.find((s) => s.isActive) ?? schedulesList[0] ?? null);
+      setWeightLogs(fitnessRepo.getWeightLogs(userScope));
+      setLiftLogs(fitnessRepo.getLiftLogs(userScope));
+      setWorkoutHistory(fitnessRepo.getWorkoutHistory(userScope));
+      setFoodLogsCount(fitnessRepo.getFoodLogs(userScope).length);
+      setCheckInsCount(fitnessRepo.getCheckIns(userScope).length);
+
+      let savedEntries = fitnessRepo.getPlannerEntries(userScope);
+      const currentMon = getLocalMondayIso(0);
+      let migrated = false;
+      savedEntries = savedEntries.map((entry) => {
+        const [y, m, d] = entry.weekStartIso.split("-").map(Number);
+        if (y && m && d) {
+          const dt = new Date(y, m - 1, d);
+          if (dt.getDay() === 0) {
+            migrated = true;
+            return { ...entry, weekStartIso: getLocalMondayIso(0, dt) };
           }
-          return {
-            id: `pe_${d.value}_${Date.now().toString(36)}_${Math.random()
-              .toString(36)
-              .slice(2, 5)}`,
-            weekStartIso: currentMon,
-            day: d.value,
-            kind: "rest" as const,
-            title: slot?.type === "recovery" ? "Light Recovery" : "Rest Day",
-            completed: false,
-          };
-        });
+        }
+        return entry;
+      });
+      if (migrated) {
         fitnessRepo.savePlannerEntries(userScope, savedEntries);
       }
-    }
-    setEntries(savedEntries);
-    setHydrated(true);
-  }, [userScope]);
+      if (savedEntries.length === 0) {
+        const active = schedulesList.find((s) => s.isActive) ?? schedulesList[0];
+        if (active) {
+          const sessionMap = new Map(savedSessions.map((s) => [s.id, s]));
+          savedEntries = DAYS.map((d) => {
+            const slot = active.days[d.value];
+            if (slot?.type === "workout" && slot.sessionId) {
+              const sess = sessionMap.get(slot.sessionId);
+              return {
+                id: createId(`pe_${d.value}`),
+                weekStartIso: currentMon,
+                day: d.value,
+                kind: "workout" as const,
+                title: sess?.name || "Workout Session",
+                referenceId: sess?.id,
+                completed: false,
+              };
+            }
+            return {
+              id: createId(`pe_${d.value}`),
+              weekStartIso: currentMon,
+              day: d.value,
+              kind: "rest" as const,
+              title: slot?.type === "recovery" ? "Light Recovery" : "Rest Day",
+              completed: false,
+            };
+          });
+          fitnessRepo.savePlannerEntries(userScope, savedEntries);
+        }
+      }
+      setEntries(savedEntries);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [hydrated, userScope]);
 
   const weekEntries = useMemo(
     () => entries.filter((e) => e.weekStartIso === weekStartIso),
@@ -185,7 +184,7 @@ export function PlannerWorkspace() {
     const schedules = fitnessRepo.getSchedules(userScope);
     const active = schedules.find((s) => s.isActive) ?? schedules[0];
     if (!active) {
-      setStatusMsg("No active schedule found in Workouts. Create one first.");
+      setStatusMsg("No active schedule found in Programs.");
       return;
     }
     const sessionMap = new Map(sessions.map((s) => [s.id, s]));
@@ -194,9 +193,7 @@ export function PlannerWorkspace() {
       if (slot?.type === "workout" && slot.sessionId) {
         const sess = sessionMap.get(slot.sessionId);
         return {
-          id: `pe_${d.value}_${Date.now().toString(36)}_${Math.random()
-            .toString(36)
-            .slice(2, 5)}`,
+          id: createId(`pe_${d.value}`),
           weekStartIso,
           day: d.value,
           kind: "workout",
@@ -206,9 +203,7 @@ export function PlannerWorkspace() {
         };
       }
       return {
-        id: `pe_${d.value}_${Date.now().toString(36)}_${Math.random()
-          .toString(36)
-          .slice(2, 5)}`,
+        id: createId(`pe_${d.value}`),
         weekStartIso,
         day: d.value,
         kind: "rest",
@@ -226,9 +221,7 @@ export function PlannerWorkspace() {
     const nextMon = getLocalMondayIso(weekOffset + 1);
     const cloned = weekEntries.map((e) => ({
       ...e,
-      id: `pe_rep_${Date.now().toString(36)}_${Math.random()
-        .toString(36)
-        .slice(2, 6)}`,
+      id: createId("pe_rep"),
       weekStartIso: nextMon,
       completed: false,
       rescheduledFrom: undefined,
@@ -246,9 +239,7 @@ export function PlannerWorkspace() {
         ? "Balanced Meal Prep"
         : sessions[0]?.name || "Workout Session";
     const entry: PlannerEntry = {
-      id: `pe_${Date.now().toString(36)}_${Math.random()
-        .toString(36)
-        .slice(2, 5)}`,
+      id: createId("pe"),
       weekStartIso,
       day: newDay,
       kind: newKind,
@@ -284,16 +275,18 @@ export function PlannerWorkspace() {
     );
     if (target && nextCompleted && target.kind === "workout") {
       const history = fitnessRepo.getWorkoutHistory(userScope);
-      fitnessRepo.saveWorkoutHistory(userScope, [
+      const nextHistory = [
         {
-          id: `wh_${Date.now().toString(36)}`,
+          id: createId("wh"),
           date: formatLocalIsoDate(new Date()),
           sessionId: target.referenceId || target.id,
           sessionName: target.title,
           durationMinutes: 60,
         },
         ...history,
-      ]);
+      ];
+      fitnessRepo.saveWorkoutHistory(userScope, nextHistory);
+      setWorkoutHistory(nextHistory);
     }
   };
 
@@ -327,12 +320,15 @@ export function PlannerWorkspace() {
 
   const handleAddWeight = () => {
     const w = Number(weightVal);
-    if (!w || w < 20 || w > 300) return;
+    if (!Number.isFinite(w) || w < 20 || w > 300) {
+      setStatusMsg("Enter a valid weight between 20 and 300 kg.");
+      return;
+    }
     const next: WeightLog[] = [
       {
-        id: `wl_${Date.now().toString(36)}`,
-        date: weightDate,
-        weightKg: w,
+        id: createId("wl"),
+        date: weightDate || formatLocalIsoDate(new Date()),
+        weightKg: Math.round(w * 10) / 10,
         note: weightNote.trim() || undefined,
       },
       ...weightLogs,
@@ -340,688 +336,637 @@ export function PlannerWorkspace() {
     setWeightLogs(next);
     fitnessRepo.saveWeightLogs(userScope, next);
     setWeightNote("");
+    setStatusMsg(null);
   };
 
   const handleAddLift = () => {
     const w = Number(liftWeight);
     const s = Number(liftSets);
     const r = Number(liftReps);
-    if (!liftExercise.trim() || w < 0 || s < 1 || r < 1) return;
+    if (
+      !liftExercise.trim() ||
+      !Number.isFinite(w) ||
+      w < 0 ||
+      !Number.isFinite(s) ||
+      s < 1 ||
+      !Number.isFinite(r) ||
+      r < 1
+    ) {
+      setStatusMsg("Enter a valid exercise name, non-negative weight, and positive sets/reps.");
+      return;
+    }
     const next: LiftLog[] = [
       {
-        id: `ll_${Date.now().toString(36)}`,
-        date: liftDate,
+        id: createId("ll"),
+        date: liftDate || formatLocalIsoDate(new Date()),
         exerciseName: liftExercise.trim(),
-        weightKg: w,
-        sets: s,
-        reps: r,
+        weightKg: Math.round(w * 2) / 2,
+        sets: Math.round(s),
+        reps: Math.round(r),
       },
       ...liftLogs,
     ].sort((a, b) => b.date.localeCompare(a.date));
     setLiftLogs(next);
     fitnessRepo.saveLiftLogs(userScope, next);
+    setStatusMsg(null);
   };
-
-  const sortedWeightsAsc = useMemo(
-    () => [...weightLogs].sort((a, b) => a.date.localeCompare(b.date)),
-    [weightLogs]
-  );
-
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (reduced || !rootRef.current) return;
-      rootRef.current.querySelectorAll(".scroll-reveal").forEach((el) => {
-        gsap.from(el, {
-          y: 12,
-          duration: 0.35,
-          ease: "power2.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 92%",
-            once: true,
-          },
-        });
-      });
-    },
-    { scope: rootRef, dependencies: [hydrated] }
-  );
 
   if (!hydrated) {
     return (
       <div className="space-y-4 animate-pulse">
-        <div className="h-8 w-64 rounded bg-[var(--surface-alt)]" />
-        <div className="h-72 rounded-lg bg-[var(--surface-alt)]" />
+        <div className="h-8 w-64 rounded bg-[#15171B]" />
+        <div className="h-72 rounded-lg bg-[#15171B]" />
       </div>
     );
   }
 
   return (
-    <div ref={rootRef} className="space-y-10">
-      {/* Header */}
-      <section className="border-b-[3px] border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <span className="inline-block px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--dusty-blue)] text-[#141414] rounded-[2px]">
-            Weekly Execution &amp; Tracking
-          </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-            Weekly Planner &amp; Progress
+    <div className="space-y-6">
+      {/* Header + Segmented View Switcher */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            Progress
           </h1>
-          <p className="text-sm text-[var(--muted)]">
-            Drag and drop workouts, meals, and rest days. Reschedule missed
-            sessions without altering your base split.
+          <p className="text-sm text-[#9296A1]">
+            Analytics, weekly schedule execution, and strength logs.
           </p>
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleSyncFromSchedule}
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
+        <div className="flex items-center gap-2 min-w-0">
+          <div
+            role="tablist"
+            aria-label="Progress sections"
+            className="inline-flex rounded-md border border-[#252830] bg-[#15171B] p-1 text-xs overflow-x-auto max-w-full"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Sync Schedule
-          </button>
-          <button
-            type="button"
-            onClick={handleRepeatWeekly}
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
-          >
-            <Repeat className="h-3.5 w-3.5" />
-            Repeat Weekly
-          </button>
-          <button
-            type="button"
-            onClick={handleExportIcs}
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--mustard)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export .ics
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Print / PDF
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const payload = {
-                title: "Forma Weekly Plan",
-                weekStartIso,
-                days: weekEntries.map((e) => ({
-                  day: e.day.toUpperCase(),
-                  kind: e.kind,
-                  title: e.title,
-                })),
-              };
-              const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-              const url = `${window.location.origin}/share?plan=${encodeURIComponent(encoded)}`;
-              void navigator.clipboard?.writeText(url);
-              setStatusMsg(`Share link copied! Open /share?plan=... to view or print.`);
-            }}
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
-          >
-            <Share2 className="h-3.5 w-3.5" />
-            Copy Share Link
-          </button>
+            {(
+              [
+                { id: "analytics", label: "Analytics" },
+                { id: "planner", label: "Weekly Grid" },
+                { id: "logs", label: "Logs & Recovery" },
+              ] as { id: ProgressTab; label: string }[]
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`px-3 py-1.5 rounded font-medium cursor-pointer transition-colors ${
+                  activeTab === t.id
+                    ? "bg-[#1C1F26] text-[#EDEDEF]"
+                    : "text-[#9296A1] hover:text-[#EDEDEF]"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative no-print">
+            <button
+              type="button"
+              onClick={() => setActionsMenuOpen((v) => !v)}
+              aria-label="Export and sync actions"
+              className="p-2 rounded-md border border-[#252830] bg-[#15171B] text-[#9296A1] hover:text-[#EDEDEF] cursor-pointer"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+            {actionsMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-48 rounded-lg border border-[#252830] bg-[#1C1F26] py-1 z-20 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionsMenuOpen(false);
+                    handleSyncFromSchedule();
+                  }}
+                  className="w-full text-left px-3 py-2 text-[#EDEDEF] hover:bg-[#252830] flex items-center gap-2 cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-[#9296A1]" />
+                  Sync from Schedule
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionsMenuOpen(false);
+                    handleRepeatWeekly();
+                  }}
+                  className="w-full text-left px-3 py-2 text-[#EDEDEF] hover:bg-[#252830] flex items-center gap-2 cursor-pointer"
+                >
+                  <Repeat className="h-3.5 w-3.5 text-[#9296A1]" />
+                  Repeat to Next Week
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionsMenuOpen(false);
+                    handleExportIcs();
+                  }}
+                  className="w-full text-left px-3 py-2 text-[#EDEDEF] hover:bg-[#252830] flex items-center gap-2 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#9296A1]" />
+                  Export .ics Calendar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionsMenuOpen(false);
+                    window.print();
+                  }}
+                  className="w-full text-left px-3 py-2 text-[#EDEDEF] hover:bg-[#252830] flex items-center gap-2 cursor-pointer"
+                >
+                  <Printer className="h-3.5 w-3.5 text-[#9296A1]" />
+                  Print / PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionsMenuOpen(false);
+                    const payload = {
+                      title: "Forma Weekly Plan",
+                      weekStartIso,
+                      days: weekEntries.map((e) => ({
+                        day: e.day.toUpperCase(),
+                        kind: e.kind,
+                        title: e.title,
+                      })),
+                    };
+                    const encoded = encodeSharePayload(payload);
+                    const url = `${window.location.origin}/share?plan=${encodeURIComponent(encoded)}`;
+                    void navigator.clipboard?.writeText(url);
+                    setStatusMsg("Share link copied to clipboard.");
+                  }}
+                  className="w-full text-left px-3 py-2 text-[#EDEDEF] hover:bg-[#252830] flex items-center gap-2 cursor-pointer"
+                >
+                  <Share2 className="h-3.5 w-3.5 text-[#9296A1]" />
+                  Copy Share Link
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </section>
+      </header>
 
       {statusMsg && (
-        <div className="no-print rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2 text-xs flex items-center justify-between">
+        <div className="no-print rounded-lg border border-[#252830] bg-[#15171B] px-4 py-2.5 text-xs text-[#EDEDEF] flex items-center justify-between">
           <span>{statusMsg}</span>
           <button
             type="button"
             onClick={() => setStatusMsg(null)}
-            className="underline text-[var(--muted)] cursor-pointer"
+            className="text-[#9296A1] hover:text-[#EDEDEF] cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Connected Daily Intake & Training-Day Fuel Summary */}
-      <section className="no-print nb-card bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-0.5 text-xs">
-          <p className="font-mono font-bold uppercase text-[var(--muted)]">
-            Today&apos;s Intake &amp; Training-Day Fuel
-          </p>
-          <p className="text-sm font-bold">
-            {todayEntriesCount === 0
-              ? "No meals logged today yet."
-              : `${todayEntriesCount} ${
-                  todayEntriesCount === 1 ? "entry" : "entries"
-                } logged · ${
-                  !hideCaloriesPref && todayCalories !== null
-                    ? `${todayCalories} kcal · `
-                    : ""
-                }${todayProtein !== null ? `${todayProtein}g protein` : "Protein —"}`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/diet#intake-meter"
-            className="nb-btn bg-[var(--bg)] px-3 py-1.5 text-xs font-bold text-[var(--ink)]"
-          >
-            Open Intake Meter
-          </Link>
-          <Link
-            href="/diet?log=1#intake-meter"
-            className="nb-btn bg-[var(--terracotta)] px-3 py-1.5 text-xs font-bold text-[#141414]"
-          >
-            Scan / Log Food
-          </Link>
-        </div>
-      </section>
+      {/* TAB 1: ANALYTICS */}
+      {activeTab === "analytics" && (
+        <div className="space-y-6">
+          <ProgressAnalytics
+            liftLogs={liftLogs}
+            weightLogs={weightLogs}
+            sessions={sessions}
+            activeSchedule={activeSchedule}
+            workoutHistory={workoutHistory}
+            targetDaysPerWeek={targetDays}
+            readinessScore={readinessScore}
+          />
 
-      {/* Week Navigation + Add Item */}
-      <section className="space-y-4">
-        <div className="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setWeekOffset((w) => w - 1)}
-              className="nb-btn whitespace-nowrap bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
-            >
-              Prev Week
-            </button>
-            <span className="whitespace-nowrap inline-flex items-center gap-1.5 font-mono text-xs font-bold px-3 py-1.5 rounded-[4px] border-[3px] border-[var(--border)] bg-[var(--surface)]">
-              <Calendar className="h-3.5 w-3.5 text-[var(--terracotta)] shrink-0" />
-              Week of {weekStartIso}
-            </span>
-            <button
-              type="button"
-              onClick={() => setWeekOffset((w) => w + 1)}
-              className="nb-btn whitespace-nowrap bg-[var(--surface)] px-3 py-1.5 text-xs font-bold cursor-pointer"
-            >
-              Next Week
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Target day"
-              value={newDay}
-              onChange={(e) => setNewDay(e.target.value as DayOfWeek)}
-              className="nb-input px-2.5 py-1.5 text-xs font-medium"
-            >
-              {DAYS.map((d) => (
-                <option key={d.value} value={d.value}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Entry kind"
-              value={newKind}
-              onChange={(e) =>
-                setNewKind(e.target.value as "workout" | "meal" | "rest")
-              }
-              className="nb-input px-2.5 py-1.5 text-xs font-medium"
-            >
-              <option value="workout">Workout</option>
-              <option value="meal">Meal</option>
-              <option value="rest">Rest Day</option>
-            </select>
-            <input
-              type="text"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Title (optional)..."
-              className="nb-input px-3 py-1.5 text-xs w-44"
-            />
-            <button
-              type="button"
-              onClick={handleAddEntry}
-              className="nb-btn inline-flex items-center gap-1 bg-[var(--olive)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add
-            </button>
-          </div>
+          <AchievementsBanner
+            workoutsCompleted={workoutHistory.length}
+            foodLogsCount={foodLogsCount}
+            checkInsCount={checkInsCount}
+          />
         </div>
+      )}
 
-        {/* 7-Day Drag-and-Drop Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-          {DAYS.map((d) => {
-            const dayItems = weekEntries.filter((e) => e.day === d.value);
-            return (
-              <div
-                key={d.value}
-                data-drop-day={d.value}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (draggedId) {
-                    moveEntryToDay(draggedId, d.value, true);
-                    setDraggedId(null);
-                  }
-                }}
-                className="nb-card p-3 min-h-[190px] flex flex-col gap-2.5"
+      {/* TAB 2: WEEKLY PLANNER GRID */}
+      {activeTab === "planner" && (
+        <section className="space-y-4">
+          <div className="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setWeekOffset((w) => w - 1)}
+                className="px-3 py-1.5 rounded-md border border-[#252830] bg-[#15171B] text-xs font-medium text-[#EDEDEF] cursor-pointer"
               >
-                <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-1.5">
-                  <span className="text-xs font-mono uppercase font-bold">
-                    {d.label.slice(0, 3)}
-                  </span>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] bg-[var(--surface-alt)]">
-                    {dayItems.length}
-                  </span>
-                </div>
+                Prev
+              </button>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-md border border-[#252830] bg-[#15171B] text-[#EDEDEF] tabular-nums">
+                <Calendar className="h-3.5 w-3.5 text-[#9296A1]" />
+                {weekStartIso}
+              </span>
+              <button
+                type="button"
+                onClick={() => setWeekOffset((w) => w + 1)}
+                className="px-3 py-1.5 rounded-md border border-[#252830] bg-[#15171B] text-xs font-medium text-[#EDEDEF] cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
 
-                {dayItems.length === 0 ? (
-                  <div className="flex-1 flex items-center justify-center text-[11px] text-[var(--muted)] bg-[var(--surface-alt)] rounded-[4px] p-2 text-center">
-                    Drop item here
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Target day"
+                value={newDay}
+                onChange={(e) => setNewDay(e.target.value as DayOfWeek)}
+                className="rounded-md border border-[#252830] bg-[#1C1F26] px-2.5 py-1.5 text-xs text-[#EDEDEF]"
+              >
+                {DAYS.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Entry kind"
+                value={newKind}
+                onChange={(e) =>
+                  setNewKind(e.target.value as "workout" | "meal" | "rest")
+                }
+                className="rounded-md border border-[#252830] bg-[#1C1F26] px-2.5 py-1.5 text-xs text-[#EDEDEF]"
+              >
+                <option value="workout">Workout</option>
+                <option value="meal">Meal</option>
+                <option value="rest">Rest Day</option>
+              </select>
+              <input
+                type="text"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder="Title (optional)..."
+                className="rounded-md border border-[#252830] bg-[#1C1F26] px-3 py-1.5 text-xs text-[#EDEDEF] w-40"
+              />
+              <button
+                type="button"
+                onClick={handleAddEntry}
+                className="inline-flex items-center gap-1 rounded-md bg-[#F59E0B] text-[#0B0C0E] px-3 py-1.5 text-xs font-semibold cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
+            {DAYS.map((d) => {
+              const dayItems = weekEntries.filter((e) => e.day === d.value);
+              return (
+                <div
+                  key={d.value}
+                  data-drop-day={d.value}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (draggedId) {
+                      moveEntryToDay(draggedId, d.value, true);
+                      setDraggedId(null);
+                    }
+                  }}
+                  className="rounded-lg border border-[#252830] bg-[#15171B] p-3 min-h-[180px] flex flex-col gap-2"
+                >
+                  <div className="flex items-center justify-between border-b border-[#252830] pb-1.5">
+                    <span className="text-xs font-mono font-medium text-[#9296A1] uppercase">
+                      {d.label.slice(0, 3)}
+                    </span>
+                    <span className="text-[10px] font-mono text-[#5A5E6B] tabular-nums">
+                      {dayItems.length}
+                    </span>
                   </div>
-                ) : (
-                  <div className="space-y-2">
-                    {dayItems.map((item) => (
-                      <div
-                        key={item.id}
-                        draggable
-                        onDragStart={() => setDraggedId(item.id)}
-                        onTouchStart={() => setDraggedId(item.id)}
-                        onTouchEnd={(e) => {
-                          const touch = e.changedTouches[0];
-                          if (touch && draggedId) {
-                            const target = document.elementFromPoint(
-                              touch.clientX,
-                              touch.clientY
-                            );
-                            const dayCol = target?.closest("[data-drop-day]");
-                            const dropDay = dayCol?.getAttribute(
-                              "data-drop-day"
-                            ) as DayOfWeek | null;
-                            if (dropDay && dropDay !== item.day) {
-                              moveEntryToDay(draggedId, dropDay, true);
-                            }
-                          }
-                          setDraggedId(null);
-                        }}
-                        className={`rounded-[4px] p-2.5 text-xs space-y-2 cursor-grab active:cursor-grabbing ${
-                          item.completed
-                            ? "bg-[var(--olive)] text-[#141414]"
-                            : item.kind === "workout"
-                            ? "bg-[var(--surface-alt)] text-[var(--ink)] border-l-4 border-[var(--terracotta)]"
-                            : item.kind === "meal"
-                            ? "bg-[var(--surface-alt)] text-[var(--ink)] border-l-4 border-[var(--mustard)]"
-                            : "bg-[var(--surface-alt)] text-[var(--ink)] border-l-4 border-[var(--dusty-blue)]"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-1.5">
-                          <div className="flex items-center gap-1.5">
-                            <GripVertical className="h-3.5 w-3.5 text-[var(--muted)] shrink-0 no-print" />
+
+                  {dayItems.length === 0 ? (
+                    <div className="flex-1 flex items-center justify-center text-[11px] text-[#5A5E6B] rounded bg-[#1C1F26] p-2 text-center">
+                      Drop here
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {dayItems.map((item) => (
+                        <div
+                          key={item.id}
+                          draggable
+                          onDragStart={() => setDraggedId(item.id)}
+                          className={`rounded-md p-2.5 text-xs space-y-2 cursor-grab active:cursor-grabbing bg-[#1C1F26] ${
+                            item.completed ? "opacity-65" : ""
+                          }`}
+                        >
+                          <div className="flex items-start gap-1.5">
+                            <GripVertical className="h-3.5 w-3.5 text-[#5A5E6B] shrink-0 mt-0.5 no-print" />
                             {item.kind === "workout" ? (
-                              <Dumbbell className="h-3.5 w-3.5 text-[var(--terracotta)] shrink-0" />
+                              <Dumbbell className="h-3.5 w-3.5 text-[#F59E0B] shrink-0 mt-0.5" />
                             ) : item.kind === "meal" ? (
-                              <Utensils className="h-3.5 w-3.5 text-[var(--olive)] shrink-0" />
+                              <Utensils className="h-3.5 w-3.5 text-[#22C55E] shrink-0 mt-0.5" />
                             ) : (
-                              <Moon className="h-3.5 w-3.5 text-[var(--muted)] shrink-0" />
+                              <Moon className="h-3.5 w-3.5 text-[#9296A1] shrink-0 mt-0.5" />
                             )}
                             <span
-                              className={`font-medium leading-tight ${
+                              className={`font-medium leading-tight text-[#EDEDEF] ${
                                 item.completed ? "line-through" : ""
                               }`}
                             >
                               {item.title}
                             </span>
                           </div>
-                        </div>
 
-                        {item.rescheduledFrom && (
-                          <p className="text-[10px] font-mono text-[var(--terracotta)]">
-                            Moved from {item.rescheduledFrom.toUpperCase()}
-                          </p>
-                        )}
-
-                        <div className="no-print flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[var(--border)]">
-                          <button
-                            type="button"
-                            onClick={() => toggleCompleted(item.id)}
-                            className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium cursor-pointer"
-                          >
-                            {item.completed ? (
-                              <>
-                                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--olive)]" />
-                                Done
-                              </>
-                            ) : (
-                              <>
-                                <Circle className="h-3.5 w-3.5 text-[var(--muted)]" />
-                                Mark done
-                              </>
-                            )}
-                          </button>
-
-                          <div className="flex items-center gap-1">
-                            <select
-                              aria-label={`Reschedule ${item.title}`}
-                              value={item.day}
-                              onChange={(e) =>
-                                moveEntryToDay(
-                                  item.id,
-                                  e.target.value as DayOfWeek,
-                                  true
-                                )
-                              }
-                              className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 text-[10px]"
-                            >
-                              {DAYS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                  {opt.label.slice(0, 3)}
-                                </option>
-                              ))}
-                            </select>
+                          <div className="no-print flex items-center justify-between gap-1 pt-1.5 border-t border-[#252830]">
                             <button
                               type="button"
-                              onClick={() => deleteEntry(item.id)}
-                              aria-label={`Delete ${item.title}`}
-                              className="text-[var(--muted)] hover:text-[var(--terracotta)] cursor-pointer"
+                              onClick={() => toggleCompleted(item.id)}
+                              className="inline-flex items-center gap-1 text-[11px] text-[#9296A1] hover:text-[#EDEDEF] cursor-pointer"
                             >
-                              <Trash2 className="h-3 w-3" />
+                              {item.completed ? (
+                                <>
+                                  <CheckCircle2 className="h-3.5 w-3.5 text-[#22C55E]" />
+                                  Done
+                                </>
+                              ) : (
+                                <>
+                                  <Circle className="h-3.5 w-3.5 text-[#5A5E6B]" />
+                                  Done
+                                </>
+                              )}
                             </button>
+
+                            <div className="flex items-center gap-1">
+                              <select
+                                aria-label={`Reschedule ${item.title}`}
+                                value={item.day}
+                                onChange={(e) =>
+                                  moveEntryToDay(
+                                    item.id,
+                                    e.target.value as DayOfWeek,
+                                    true
+                                  )
+                                }
+                                className="rounded border border-[#252830] bg-[#15171B] px-1 py-0.5 text-[10px] text-[#9296A1]"
+                              >
+                                {DAYS.map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label.slice(0, 3)}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => deleteEntry(item.id)}
+                                aria-label={`Delete ${item.title}`}
+                                className="text-[#5A5E6B] hover:text-[#EF4444] cursor-pointer"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Body Weight & Lift Tracking */}
-      <section className="scroll-reveal grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Body Weight Tracker */}
-        <div className="nb-card p-5 space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-3">
-            <h2 className="font-display text-xl font-bold flex items-center gap-2">
-              <Scale className="h-4 w-4 text-[var(--terracotta)]" />
-              Body Weight Log
-            </h2>
-            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-[2px] bg-[var(--surface-alt)]">
-              {weightLogs.length} {weightLogs.length === 1 ? "entry" : "entries"}
-            </span>
-          </div>
-
-          <div className="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
-            <label className="space-y-1 text-[11px] text-[var(--muted)]">
-              <span>Date</span>
-              <input
-                type="date"
-                aria-label="Weight date"
-                value={weightDate}
-                onChange={(e) => setWeightDate(e.target.value)}
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
-              />
-            </label>
-            <label className="space-y-1 text-[11px] text-[var(--muted)]">
-              <span>Weight (kg)</span>
-              <input
-                type="number"
-                step="0.1"
-                aria-label="Weight kg"
-                value={weightVal}
-                onChange={(e) => setWeightVal(e.target.value)}
-                placeholder="kg"
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-mono text-[var(--ink)]"
-              />
-            </label>
-            <label className="space-y-1 text-[11px] text-[var(--muted)]">
-              <span>Note</span>
-              <input
-                type="text"
-                value={weightNote}
-                onChange={(e) => setWeightNote(e.target.value)}
-                placeholder="Optional note"
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)]"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={handleAddWeight}
-              className="nb-btn bg-[var(--terracotta)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer h-[34px]"
-            >
-              Log Weight
-            </button>
-          </div>
-
-          {sortedWeightsAsc.length >= 2 && (
-            <div className="rounded border border-[var(--border)] bg-[var(--bg)] p-3">
-              <p className="text-[11px] font-mono text-[var(--muted)] mb-2">
-                Trend (kg)
-              </p>
-              <svg viewBox="0 0 300 60" className="w-full h-14 overflow-visible">
-                {(() => {
-                  const vals = sortedWeightsAsc.map((w) => w.weightKg);
-                  const min = Math.min(...vals) - 1;
-                  const max = Math.max(...vals) + 1;
-                  const pts = sortedWeightsAsc
-                    .map((w, i) => {
-                      const x =
-                        (i / Math.max(1, sortedWeightsAsc.length - 1)) * 280 +
-                        10;
-                      const y =
-                        50 - ((w.weightKg - min) / Math.max(1, max - min)) * 40;
-                      return `${x},${y}`;
-                    })
-                    .join(" ");
-                  return (
-                    <polyline
-                      fill="none"
-                      stroke="var(--terracotta)"
-                      strokeWidth="2"
-                      points={pts}
-                    />
-                  );
-                })()}
-              </svg>
-            </div>
-          )}
-
-          <div className="space-y-1.5 max-h-48 overflow-y-auto">
-            {weightLogs.length === 0 ? (
-              <p className="text-xs text-[var(--muted)]">
-                No weight logs yet. Log your morning weight to track trends.
-              </p>
-            ) : (
-              weightLogs.map((w) => (
-                <div
-                  key={w.id}
-                  className="flex items-center justify-between gap-2 rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs"
-                >
-                  <span className="font-mono">{w.date}</span>
-                  <span className="font-mono font-semibold">
-                    {w.weightKg} kg
-                  </span>
-                  <span className="text-[var(--muted)] truncate max-w-[100px]">
-                    {w.note || "—"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => deleteWeightLog(w.id)}
-                    aria-label={`Delete weight log ${w.date}`}
-                    className="p-1 text-[var(--muted)] hover:text-[var(--terracotta)] cursor-pointer shrink-0"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Lift Tracker */}
-        <div className="nb-card p-5 space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-3">
-            <h2 className="font-display text-xl font-bold flex items-center gap-2">
-              <Dumbbell className="h-4 w-4 text-[var(--olive)]" />
-              Lift Performance Log
-            </h2>
-            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-[2px] bg-[var(--surface-alt)]">
-              {liftLogs.length} {liftLogs.length === 1 ? "entry" : "entries"}
-            </span>
-          </div>
-
-          <div className="no-print grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
-            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-2 sm:col-span-2">
-              <span>Date</span>
-              <input
-                type="date"
-                aria-label="Lift date"
-                value={liftDate}
-                onChange={(e) => setLiftDate(e.target.value)}
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
-              />
-            </label>
-            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-2 sm:col-span-4">
-              <span>Exercise</span>
-              <input
-                type="text"
-                aria-label="Exercise name"
-                value={liftExercise}
-                onChange={(e) => setLiftExercise(e.target.value)}
-                placeholder="Exercise"
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)]"
-              />
-            </label>
-            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-1 sm:col-span-1">
-              <span>Weight (kg)</span>
-              <input
-                type="number"
-                step="2.5"
-                aria-label="Lift weight kg"
-                value={liftWeight}
-                onChange={(e) => setLiftWeight(e.target.value)}
-                placeholder="kg"
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
-              />
-            </label>
-            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-1 sm:col-span-1">
-              <span>Sets</span>
-              <input
-                type="number"
-                min={1}
-                aria-label="Lift sets"
-                value={liftSets}
-                onChange={(e) => setLiftSets(e.target.value)}
-                placeholder="Sets"
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
-              />
-            </label>
-            <label className="space-y-1 text-[11px] text-[var(--muted)] col-span-1 sm:col-span-1">
-              <span>Reps</span>
-              <input
-                type="number"
-                min={1}
-                aria-label="Lift reps"
-                value={liftReps}
-                onChange={(e) => setLiftReps(e.target.value)}
-                placeholder="Reps"
-                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-mono text-[var(--ink)]"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={handleAddLift}
-              className="nb-btn col-span-1 sm:col-span-3 bg-[var(--olive)] text-[#141414] px-3 py-1.5 text-xs font-bold cursor-pointer h-[34px]"
-            >
-              Log Lift
-            </button>
-          </div>
-
-          <div className="space-y-1.5 max-h-48 overflow-y-auto">
-            {liftLogs.length === 0 ? (
-              <p className="text-xs text-[var(--muted)]">
-                No lift logs yet. Track key compounds to monitor progressive
-                overload.
-              </p>
-            ) : (
-              liftLogs.map((l) => {
-                const est1RM = Math.round(l.weightKg * (1 + l.reps / 30));
-                return (
-                  <div
-                    key={l.id}
-                    className="flex items-center justify-between rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs gap-2"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-medium block truncate">
-                        {l.exerciseName}
-                      </span>
-                      <span className="block font-mono text-[10px] text-[var(--muted)]">
-                        {l.date}
-                      </span>
+                      ))}
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <div className="text-right font-mono">
-                        <span>
-                          {l.weightKg} kg × {l.sets}×{l.reps}
-                        </span>
-                        <span className="block text-[10px] text-[var(--olive)]">
-                          Est. Max (1RM): {est1RM} kg
-                        </span>
-                      </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 3: LOGS & RECOVERY */}
+      {activeTab === "logs" && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Body Weight Log */}
+            <section className="rounded-lg border border-[#252830] bg-[#15171B] p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#252830] pb-3">
+                <h2 className="text-sm font-semibold text-[#EDEDEF] flex items-center gap-2">
+                  <Scale className="h-4 w-4 text-[#9296A1]" />
+                  Body Weight Log
+                </h2>
+                <span className="text-xs font-mono text-[#9296A1] tabular-nums">
+                  {weightLogs.length} entries
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
+                <label className="space-y-1 text-[11px] text-[#9296A1]">
+                  <span>Date</span>
+                  <input
+                    type="date"
+                    aria-label="Weight date"
+                    value={weightDate}
+                    onChange={(e) => setWeightDate(e.target.value)}
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2 py-1.5 text-xs font-mono text-[#EDEDEF]"
+                  />
+                </label>
+                <label className="space-y-1 text-[11px] text-[#9296A1]">
+                  <span>Weight (kg)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={20}
+                    max={300}
+                    aria-label="Weight kg"
+                    value={weightVal}
+                    onChange={(e) => setWeightVal(e.target.value)}
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2.5 py-1.5 text-xs font-mono text-[#EDEDEF]"
+                  />
+                </label>
+                <label className="space-y-1 text-[11px] text-[#9296A1]">
+                  <span>Note</span>
+                  <input
+                    type="text"
+                    value={weightNote}
+                    onChange={(e) => setWeightNote(e.target.value)}
+                    placeholder="Optional"
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2.5 py-1.5 text-xs text-[#EDEDEF]"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleAddWeight}
+                  className="rounded-md bg-[#F59E0B] text-[#0B0C0E] px-3 py-1.5 text-xs font-semibold cursor-pointer h-[32px]"
+                >
+                  Log
+                </button>
+              </div>
+
+              <div className="space-y-1.5 max-h-52 overflow-y-auto">
+                {weightLogs.length === 0 ? (
+                  <p className="text-xs text-[#5A5E6B]">
+                    No weight logs yet.
+                  </p>
+                ) : (
+                  weightLogs.map((w) => (
+                    <div
+                      key={w.id}
+                      className="flex items-center justify-between gap-2 rounded-md bg-[#1C1F26] px-3 py-2 text-xs"
+                    >
+                      <span className="font-mono text-[#9296A1] tabular-nums">
+                        {w.date}
+                      </span>
+                      <span className="font-mono font-medium text-[#EDEDEF] tabular-nums">
+                        {w.weightKg} kg
+                      </span>
+                      <span className="text-[#9296A1] truncate max-w-[100px]">
+                        {w.note || "—"}
+                      </span>
                       <button
                         type="button"
-                        onClick={() => deleteLiftLog(l.id)}
-                        aria-label={`Delete lift log ${l.exerciseName} ${l.date}`}
-                        className="p-1 text-[var(--muted)] hover:text-[var(--terracotta)] cursor-pointer"
+                        onClick={() => deleteWeightLog(w.id)}
+                        aria-label={`Delete weight log ${w.date}`}
+                        className="p-1 text-[#5A5E6B] hover:text-[#EF4444] cursor-pointer shrink-0"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </div>
-                );
-              })
-            )}
+                  ))
+                )}
+              </div>
+            </section>
+
+            {/* Lift Log */}
+            <section className="rounded-lg border border-[#252830] bg-[#15171B] p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#252830] pb-3">
+                <h2 className="text-sm font-semibold text-[#EDEDEF] flex items-center gap-2">
+                  <Dumbbell className="h-4 w-4 text-[#9296A1]" />
+                  Lift Performance Log
+                </h2>
+                <span className="text-xs font-mono text-[#9296A1] tabular-nums">
+                  {liftLogs.length} entries
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+                <label className="space-y-1 text-[11px] text-[#9296A1] col-span-2 sm:col-span-2">
+                  <span>Date</span>
+                  <input
+                    type="date"
+                    aria-label="Lift date"
+                    value={liftDate}
+                    onChange={(e) => setLiftDate(e.target.value)}
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2 py-1.5 text-xs font-mono text-[#EDEDEF]"
+                  />
+                </label>
+                <label className="space-y-1 text-[11px] text-[#9296A1] col-span-2 sm:col-span-4">
+                  <span>Exercise</span>
+                  <input
+                    type="text"
+                    aria-label="Exercise name"
+                    value={liftExercise}
+                    onChange={(e) => setLiftExercise(e.target.value)}
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2.5 py-1.5 text-xs text-[#EDEDEF]"
+                  />
+                </label>
+                <label className="space-y-1 text-[11px] text-[#9296A1] col-span-1">
+                  <span>kg</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step="2.5"
+                    aria-label="Lift weight kg"
+                    value={liftWeight}
+                    onChange={(e) => setLiftWeight(e.target.value)}
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2 py-1.5 text-xs font-mono text-[#EDEDEF]"
+                  />
+                </label>
+                <label className="space-y-1 text-[11px] text-[#9296A1] col-span-1">
+                  <span>Sets</span>
+                  <input
+                    type="number"
+                    min={1}
+                    aria-label="Lift sets"
+                    value={liftSets}
+                    onChange={(e) => setLiftSets(e.target.value)}
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2 py-1.5 text-xs font-mono text-[#EDEDEF]"
+                  />
+                </label>
+                <label className="space-y-1 text-[11px] text-[#9296A1] col-span-1">
+                  <span>Reps</span>
+                  <input
+                    type="number"
+                    min={1}
+                    aria-label="Lift reps"
+                    value={liftReps}
+                    onChange={(e) => setLiftReps(e.target.value)}
+                    className="w-full rounded-md border border-[#252830] bg-[#1C1F26] px-2 py-1.5 text-xs font-mono text-[#EDEDEF]"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleAddLift}
+                  className="col-span-1 sm:col-span-3 rounded-md bg-[#F59E0B] text-[#0B0C0E] px-3 py-1.5 text-xs font-semibold cursor-pointer h-[32px]"
+                >
+                  Log Lift
+                </button>
+              </div>
+
+              <div className="space-y-1.5 max-h-52 overflow-y-auto">
+                {liftLogs.length === 0 ? (
+                  <p className="text-xs text-[#5A5E6B]">
+                    No lift logs yet.
+                  </p>
+                ) : (
+                  liftLogs.map((l) => {
+                    const est1RM = estimateOneRepMax(l.weightKg, l.reps);
+                    return (
+                      <div
+                        key={l.id}
+                        className="flex items-center justify-between rounded-md bg-[#1C1F26] px-3 py-2 text-xs gap-2"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-medium text-[#EDEDEF] block truncate">
+                            {l.exerciseName}
+                          </span>
+                          <span className="block font-mono text-[10px] text-[#5A5E6B]">
+                            {l.date}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="text-right font-mono tabular-nums">
+                            <span className="text-[#EDEDEF]">
+                              {l.weightKg} kg × {l.sets}×{l.reps}
+                            </span>
+                            <span className="block text-[10px] text-[#9296A1]">
+                              1RM: {est1RM} kg
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => deleteLiftLog(l.id)}
+                            aria-label={`Delete lift log ${l.exerciseName} ${l.date}`}
+                            className="p-1 text-[#5A5E6B] hover:text-[#EF4444] cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </section>
           </div>
+
+          <RecoveryAndBodyPanel
+            userScope={userScope}
+            onReadinessChange={(s) => setReadinessScore(s)}
+          />
+
+          <RemindersPanel
+            missedCount={
+              weekEntries.filter((e) => e.kind === "workout" && !e.completed).length
+            }
+            onRescheduleMissed={() => {
+              const dayOrder: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+              const todayIdx = (new Date().getDay() + 6) % 7;
+              const nextOpenDay = dayOrder[Math.min(6, todayIdx + 1)];
+              const updated = entries.map((e) =>
+                e.weekStartIso === weekStartIso && e.kind === "workout" && !e.completed
+                  ? { ...e, day: nextOpenDay, rescheduledFrom: e.rescheduledFrom ?? e.day }
+                  : e
+              );
+              persistEntries(updated);
+              setStatusMsg(`Rescheduled unfinished workouts to ${nextOpenDay.toUpperCase()}.`);
+            }}
+          />
         </div>
-      </section>
-
-      <RemindersPanel
-        missedCount={
-          weekEntries.filter((e) => e.kind === "workout" && !e.completed).length
-        }
-        onRescheduleMissed={() => {
-          const dayOrder: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-          const todayIdx = (new Date().getDay() + 6) % 7;
-          const nextOpenDay = dayOrder[Math.min(6, todayIdx + 1)];
-          const updated = entries.map((e) =>
-            e.weekStartIso === weekStartIso && e.kind === "workout" && !e.completed
-              ? { ...e, day: nextOpenDay, rescheduledFrom: e.rescheduledFrom ?? e.day }
-              : e
-          );
-          persistEntries(updated);
-          setStatusMsg(`Rescheduled unfinished workouts to ${nextOpenDay.toUpperCase()}.`);
-        }}
-      />
-
-      <AchievementsBanner
-        workoutsCompleted={workoutsHistoryCount}
-        foodLogsCount={foodLogsCount}
-        checkInsCount={checkInsCount}
-      />
-
-      <RecoveryAndBodyPanel
-        userScope={userScope}
-        onReadinessChange={(s) => setReadinessScore(s)}
-      />
-
-      <ProgressAnalytics
-        liftLogs={liftLogs}
-        weightLogs={weightLogs}
-        sessions={sessions}
-        activeSchedule={activeSchedule}
-        readinessScore={readinessScore}
-      />
+      )}
     </div>
   );
 }

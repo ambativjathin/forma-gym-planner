@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Award, TrendingUp, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Award, TrendingUp } from "lucide-react";
 import type {
   LiftLog,
   MuscleGroup,
@@ -15,6 +15,12 @@ import {
   estimateOneRepMax,
   suggestNextProgression,
 } from "@/lib/workouts/progressionEngine";
+import {
+  computeConsistencyPercent,
+  computeWeeklySessionsCount,
+  computeWorkoutStreak,
+} from "@/lib/workouts/stats";
+import type { WorkoutHistoryRecord } from "@/lib/storage/repository";
 import { BodyDiagram } from "./BodyDiagram";
 
 interface ProgressAnalyticsProps {
@@ -22,24 +28,31 @@ interface ProgressAnalyticsProps {
   weightLogs: WeightLog[];
   sessions: WorkoutSession[];
   activeSchedule: WeeklySchedule | null;
+  workoutHistory?: WorkoutHistoryRecord[];
+  targetDaysPerWeek?: number;
   readinessScore?: number | null;
 }
+
+type ChartTab = "volume" | "strength" | "consistency";
 
 export function ProgressAnalytics({
   liftLogs,
   weightLogs,
   sessions,
   activeSchedule,
+  workoutHistory = [],
+  targetDaysPerWeek = 4,
   readinessScore,
 }: ProgressAnalyticsProps) {
+  const [activeTab, setActiveTab] = useState<ChartTab>("strength");
   const prs = useMemo(() => computePersonalRecords(liftLogs), [liftLogs]);
   const [selectedExercise, setSelectedExercise] = useState<string>(
     () => prs[0]?.exerciseName ?? ""
   );
   const [selectedMuscle, setSelectedMuscle] = useState<MuscleGroup | null>(null);
+  const [showHeatmap, setShowHeatmap] = useState(false);
 
-  const activeExName =
-    selectedExercise || prs[0]?.exerciseName || "";
+  const activeExName = selectedExercise || prs[0]?.exerciseName || "";
 
   const exerciseHistory = useMemo(
     () =>
@@ -47,7 +60,9 @@ export function ProgressAnalytics({
         .filter(
           (l) =>
             l.exerciseName.trim().toLowerCase() ===
-            activeExName.trim().toLowerCase()
+              activeExName.trim().toLowerCase() &&
+            Number.isFinite(l.weightKg) &&
+            Number.isFinite(l.reps)
         )
         .sort((a, b) => a.date.localeCompare(b.date))
         .slice(-8),
@@ -80,11 +95,12 @@ export function ProgressAnalytics({
     return map;
   }, [muscleVolumes]);
 
-  const neglected = muscleVolumes.filter((v) => v.status === "neglected");
-  const overworked = muscleVolumes.filter((v) => v.status === "overworked");
-
   const sortedWeights = useMemo(
-    () => [...weightLogs].sort((a, b) => a.date.localeCompare(b.date)).slice(-8),
+    () =>
+      [...weightLogs]
+        .filter((w) => Number.isFinite(w.weightKg) && w.weightKg > 0)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-8),
     [weightLogs]
   );
 
@@ -92,6 +108,7 @@ export function ProgressAnalytics({
     1,
     ...exerciseHistory.map((e) => estimateOneRepMax(e.weightKg, e.reps))
   );
+  const maxMuscleSets = Math.max(1, ...muscleVolumes.map((m) => m.weeklySets));
   const minW = sortedWeights.length
     ? Math.min(...sortedWeights.map((w) => w.weightKg)) - 2
     : 0;
@@ -99,42 +116,76 @@ export function ProgressAnalytics({
     ? Math.max(...sortedWeights.map((w) => w.weightKg)) + 2
     : 100;
 
+  const weeklySessions = computeWeeklySessionsCount(workoutHistory);
+  const streak = computeWorkoutStreak(workoutHistory);
+  const consistencyPct = computeConsistencyPercent(
+    weeklySessions,
+    targetDaysPerWeek
+  );
+
   return (
     <section
       id="progress-analytics"
-      className="nb-card bg-[var(--surface)] p-5 sm:p-6 space-y-6"
+      className="rounded-lg border border-[#252830] bg-[#15171B] p-5 sm:p-6 space-y-6"
     >
-      <div className="border-b-[3px] border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase text-[var(--muted)]">
-            Analytics &amp; Auto-Progression
-          </p>
-          <h2 className="font-display text-2xl font-bold">
-            Progress, 1RM &amp; Muscle Heatmap
+      {/* Header + Segmented Toggle */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#252830] pb-4">
+        <div className="space-y-0.5">
+          <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            Performance Analytics
           </h2>
+          <p className="text-xs text-[#9296A1]">
+            {prs.length > 0
+              ? `${prs.length} tracked personal records`
+              : "Log lifts or sessions to populate trends"}
+          </p>
         </div>
-        {prs.length > 0 && (
-          <span className="inline-flex items-center gap-1.5 border-[2px] border-[var(--border)] bg-[var(--mustard)] text-[#141414] px-3 py-1 text-xs font-mono font-bold">
-            <Award className="h-3.5 w-3.5" />
-            {prs.length} Tracked PRs
-          </span>
-        )}
+
+        <div
+          role="tablist"
+          aria-label="Analytics view"
+          className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto rounded-md border border-[#252830] bg-[#0B0C0E] p-1 text-xs"
+        >
+          {(
+            [
+              { id: "volume", label: "Volume" },
+              { id: "strength", label: "Strength / 1RM" },
+              { id: "consistency", label: "Consistency" },
+            ] as { id: ChartTab; label: string }[]
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 py-1.5 rounded font-medium transition-colors cursor-pointer ${
+                activeTab === tab.id
+                  ? "bg-[#1C1F26] text-[#EDEDEF]"
+                  : "text-[#9296A1] hover:text-[#EDEDEF]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Auto-progression & Deload card */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-base font-bold flex items-center gap-1.5">
-              <TrendingUp className="h-4 w-4 text-[var(--terracotta)]" />
-              Lift &amp; Estimated 1RM Trend
-            </h3>
+      {/* 1. STRENGTH / 1RM VIEW */}
+      {activeTab === "strength" && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-[#EDEDEF]">
+              <TrendingUp className="h-4 w-4 text-[#F59E0B]" />
+              <span>Estimated 1RM Trend</span>
+            </div>
+
             {prs.length > 0 && (
               <select
                 value={activeExName}
                 onChange={(e) => setSelectedExercise(e.target.value)}
                 aria-label="Select exercise for 1RM chart"
-                className="nb-input px-2.5 py-1 text-xs font-bold"
+                className="rounded-md border border-[#252830] bg-[#1C1F26] px-3 py-1.5 text-xs font-medium text-[#EDEDEF] focus:outline-none focus:border-[#F59E0B]"
               >
                 {prs.map((p) => (
                   <option key={p.exerciseName} value={p.exerciseName}>
@@ -146,27 +197,27 @@ export function ProgressAnalytics({
           </div>
 
           {exerciseHistory.length === 0 ? (
-            <p className="text-xs text-[var(--muted)]">
-              Log lifts in Live Workout Mode or below to view estimated 1RM charts and next-session progression targets.
-            </p>
+            <div className="rounded-md bg-[#1C1F26] p-6 text-center text-xs text-[#9296A1]">
+              Log lifts in a live workout or in the Lift Log below to track estimated 1RM progression.
+            </div>
           ) : (
-            <>
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 items-end pt-2">
+            <div className="space-y-4">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 items-end pt-2">
                 {exerciseHistory.map((log) => {
                   const est = estimateOneRepMax(log.weightKg, log.reps);
-                  const pct = Math.max(12, Math.round((est / max1Rm) * 100));
+                  const pct = Math.max(10, Math.round((est / max1Rm) * 100));
                   return (
-                    <div key={log.id} className="text-center space-y-1">
-                      <div className="h-20 w-full border-[2px] border-[var(--border)] bg-[var(--surface)] flex items-end">
+                    <div key={log.id} className="text-center space-y-1.5">
+                      <div className="h-28 w-full rounded bg-[#1C1F26] flex items-end p-1">
                         <div
-                          className="w-full bg-[var(--terracotta)]"
+                          className="w-full rounded-sm bg-[#F59E0B]"
                           style={{ height: `${pct}%` }}
                         />
                       </div>
-                      <p className="text-[10px] font-mono font-bold">
-                        {est}kg
+                      <p className="text-[11px] font-mono font-medium text-[#EDEDEF] tabular-nums">
+                        {est} kg
                       </p>
-                      <p className="text-[9px] font-mono text-[var(--muted)]">
+                      <p className="text-[10px] font-mono text-[#5A5E6B] tabular-nums">
                         {log.date.slice(5)}
                       </p>
                     </div>
@@ -175,79 +226,36 @@ export function ProgressAnalytics({
               </div>
 
               {suggestion && (
-                <div
-                  className={`border-[2px] border-[var(--border)] p-3 text-xs space-y-1 ${
-                    suggestion.deloadRecommended
-                      ? "bg-[var(--mustard)]/30"
-                      : "bg-[var(--olive)]/20"
-                  }`}
-                >
-                  <p className="font-mono font-bold uppercase flex items-center gap-1.5">
+                <div className="rounded-md bg-[#1C1F26] p-3.5 text-xs space-y-1">
+                  <p className="font-mono font-medium text-[#EDEDEF] flex items-center gap-1.5 tabular-nums">
                     {suggestion.deloadRecommended && (
-                      <AlertTriangle className="h-3.5 w-3.5" />
+                      <AlertTriangle className="h-3.5 w-3.5 text-[#F59E0B]" />
                     )}
-                    Next Session Target: {suggestion.suggestedWeightKg} kg ×{" "}
+                    Next Target: {suggestion.suggestedWeightKg} kg ×{" "}
                     {suggestion.suggestedReps} reps
                   </p>
-                  <p>{suggestion.reason}</p>
+                  <p className="text-[#9296A1]">{suggestion.reason}</p>
                 </div>
               )}
-            </>
-          )}
-        </div>
-
-        {/* Body Weight Trend + Personal Records */}
-        <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-4 space-y-3">
-          <h3 className="font-display text-base font-bold">
-            Body Weight Trend &amp; Personal Records
-          </h3>
-          {sortedWeights.length === 0 ? (
-            <p className="text-xs text-[var(--muted)]">
-              Log your body weight below to see your trend chart.
-            </p>
-          ) : (
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 items-end pt-2">
-              {sortedWeights.map((w) => {
-                const span = Math.max(1, maxW - minW);
-                const pct = Math.max(
-                  15,
-                  Math.round(((w.weightKg - minW) / span) * 100)
-                );
-                return (
-                  <div key={w.id} className="text-center space-y-1">
-                    <div className="h-16 w-full border-[2px] border-[var(--border)] bg-[var(--surface)] flex items-end">
-                      <div
-                        className="w-full bg-[var(--dusty-blue)]"
-                        style={{ height: `${pct}%` }}
-                      />
-                    </div>
-                    <p className="text-[10px] font-mono font-bold">
-                      {w.weightKg}kg
-                    </p>
-                    <p className="text-[9px] font-mono text-[var(--muted)]">
-                      {w.date.slice(5)}
-                    </p>
-                  </div>
-                );
-              })}
             </div>
           )}
 
           {prs.length > 0 && (
-            <div className="border-t border-[var(--border)] pt-2 space-y-1 text-xs">
-              <p className="font-mono font-bold uppercase text-[var(--muted)]">
-                Top Personal Records (Est. 1RM)
+            <div className="pt-4 border-t border-[#252830] space-y-2.5">
+              <p className="text-xs font-medium text-[#9296A1] flex items-center gap-1.5">
+                <Award className="h-3.5 w-3.5" />
+                Top Personal Records
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 {prs.slice(0, 4).map((pr) => (
                   <div
                     key={pr.exerciseName}
-                    className="border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 flex justify-between"
+                    className="rounded-md bg-[#1C1F26] px-3 py-2.5 flex items-center justify-between gap-2 text-xs"
                   >
-                    <span className="font-bold truncate pr-2">
+                    <span className="font-medium text-[#EDEDEF] truncate">
                       {pr.exerciseName}
                     </span>
-                    <span className="font-mono shrink-0">
+                    <span className="font-mono text-[#F59E0B] shrink-0 tabular-nums">
                       {pr.bestEst1Rm} kg
                     </span>
                   </div>
@@ -256,84 +264,141 @@ export function ProgressAnalytics({
             </div>
           )}
         </div>
-      </div>
+      )}
 
-      {/* Weekly Muscle Volume Heatmap */}
-      <div className="border-t-[2px] border-[var(--border)] pt-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="font-display text-lg font-bold">
-              Weekly Volume per Muscle Heatmap
-            </h3>
-            <p className="text-xs text-[var(--muted)]">
-              Based on your active weekly schedule. Tap any muscle to inspect its weekly set count.
+      {/* 2. VOLUME VIEW */}
+      {activeTab === "volume" && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-[#9296A1]">
+              Weekly direct + 0.5× secondary sets from your active schedule.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-2 text-[11px] font-mono font-bold">
-            <span className="border border-[var(--border)] bg-[var(--mustard)] text-[#141414] px-2 py-0.5">
-              &lt;6 sets: Neglected
-            </span>
-            <span className="border border-[var(--border)] bg-[var(--olive)] text-[#141414] px-2 py-0.5">
-              6–20 sets: Optimal
-            </span>
-            <span className="border border-[var(--border)] bg-[var(--terracotta)] text-[#141414] px-2 py-0.5">
-              &gt;20 sets: Overworked
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-6">
-            <BodyDiagram
-              selectedMuscles={selectedMuscle ? [selectedMuscle] : []}
-              onToggleMuscle={(m) =>
-                setSelectedMuscle((prev) => (prev === m ? null : m))
-              }
-              heatmap={heatmap}
-            />
+            <button
+              type="button"
+              onClick={() => setShowHeatmap((v) => !v)}
+              className="px-3 py-1.5 rounded-md border border-[#252830] bg-[#1C1F26] text-xs font-medium text-[#EDEDEF] cursor-pointer"
+            >
+              {showHeatmap ? "Hide Body Heatmap" : "Show Body Heatmap"}
+            </button>
           </div>
 
-          <div className="lg:col-span-6 space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              {muscleVolumes.map((v) => (
-                <button
-                  key={v.muscle}
-                  type="button"
-                  onClick={() => setSelectedMuscle(v.muscle)}
-                  className={`border-[2px] border-[var(--border)] p-2 text-left ${
-                    selectedMuscle === v.muscle
-                      ? "ring-2 ring-[var(--ink)]"
-                      : ""
-                  } bg-[var(--bg)]`}
-                >
-                  <p className="font-bold capitalize">{v.muscle}</p>
-                  <p className="font-mono text-[11px]">
-                    {v.weeklySets} sets ·{" "}
-                    <span className="capitalize">{v.status}</span>
-                  </p>
-                </button>
-              ))}
+          <div className="space-y-2">
+            {muscleVolumes.map((v) => {
+              const pct = Math.min(100, Math.round((v.weeklySets / maxMuscleSets) * 100));
+              return (
+                <div key={v.muscle} className="space-y-1 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="capitalize font-medium text-[#EDEDEF]">
+                      {v.muscle}
+                    </span>
+                    <span className="font-mono text-[#9296A1] tabular-nums">
+                      {v.weeklySets} sets ·{" "}
+                      <span
+                        className={
+                          v.status === "optimal"
+                            ? "text-[#22C55E]"
+                            : v.status === "overworked"
+                            ? "text-[#EF4444]"
+                            : "text-[#9296A1]"
+                        }
+                      >
+                        {v.status}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded bg-[#1C1F26] overflow-hidden">
+                    <div
+                      className={`h-full rounded ${
+                        v.status === "optimal"
+                          ? "bg-[#22C55E]"
+                          : v.status === "overworked"
+                          ? "bg-[#F59E0B]"
+                          : "bg-[#5A5E6B]"
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {showHeatmap && (
+            <div className="pt-4 border-t border-[#252830]">
+              <BodyDiagram
+                selectedMuscles={selectedMuscle ? [selectedMuscle] : []}
+                onToggleMuscle={(m) =>
+                  setSelectedMuscle((prev) => (prev === m ? null : m))
+                }
+                heatmap={heatmap}
+              />
             </div>
+          )}
+        </div>
+      )}
 
-            {(neglected.length > 0 || overworked.length > 0) && (
-              <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-1">
-                {neglected.length > 0 && (
-                  <p>
-                    <strong>Neglected (&lt;6 sets/wk):</strong>{" "}
-                    {neglected.map((n) => n.muscle).join(", ")}
-                  </p>
-                )}
-                {overworked.length > 0 && (
-                  <p>
-                    <strong>Overworked (&gt;20 sets/wk):</strong>{" "}
-                    {overworked.map((o) => o.muscle).join(", ")}
-                  </p>
-                )}
+      {/* 3. CONSISTENCY VIEW */}
+      {activeTab === "consistency" && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-md bg-[#1C1F26] p-3.5">
+              <span className="text-xs text-[#9296A1] block">This Week</span>
+              <span className="font-mono text-xl font-semibold text-[#EDEDEF] tabular-nums">
+                {weeklySessions}/{targetDaysPerWeek}
+              </span>
+            </div>
+            <div className="rounded-md bg-[#1C1F26] p-3.5">
+              <span className="text-xs text-[#9296A1] block">Adherence</span>
+              <span className="font-mono text-xl font-semibold text-[#F59E0B] tabular-nums">
+                {consistencyPct}%
+              </span>
+            </div>
+            <div className="rounded-md bg-[#1C1F26] p-3.5">
+              <span className="text-xs text-[#9296A1] block">Streak</span>
+              <span className="font-mono text-xl font-semibold text-[#EDEDEF] tabular-nums">
+                {streak}d
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-[#9296A1]">
+              Body Weight Trend (kg)
+            </p>
+            {sortedWeights.length === 0 ? (
+              <p className="text-xs text-[#5A5E6B]">
+                No body weight logs recorded yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 items-end pt-2">
+                {sortedWeights.map((w) => {
+                  const span = Math.max(1, maxW - minW);
+                  const pct = Math.max(
+                    15,
+                    Math.round(((w.weightKg - minW) / span) * 100)
+                  );
+                  return (
+                    <div key={w.id} className="text-center space-y-1.5">
+                      <div className="h-24 w-full rounded bg-[#1C1F26] flex items-end p-1">
+                        <div
+                          className="w-full rounded-sm bg-[#9296A1]"
+                          style={{ height: `${pct}%` }}
+                        />
+                      </div>
+                      <p className="text-[11px] font-mono font-medium text-[#EDEDEF] tabular-nums">
+                        {w.weightKg}
+                      </p>
+                      <p className="text-[10px] font-mono text-[#5A5E6B] tabular-nums">
+                        {w.date.slice(5)}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

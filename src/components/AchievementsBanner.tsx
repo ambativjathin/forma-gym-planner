@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Trophy } from "lucide-react";
 import { t } from "@/lib/i18n/messages";
 
@@ -17,16 +17,14 @@ export function AchievementsBanner({
   foodLogsCount,
   checkInsCount,
 }: AchievementsBannerProps) {
-  const [enabled, setEnabled] = useState(true);
-
-  useEffect(() => {
+  const [enabled, setEnabled] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
     try {
-      const raw = localStorage.getItem(PREF_KEY);
-      if (raw === "false") setEnabled(false);
+      return window.localStorage.getItem(PREF_KEY) !== "false";
     } catch {
-      // ignore
+      return true;
     }
-  }, []);
+  });
 
   const toggle = (val: boolean) => {
     setEnabled(val);

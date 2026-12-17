@@ -2,19 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
+  Activity,
   BookOpen,
   CalendarDays,
-  Camera,
   Dumbbell,
+  LayoutGrid,
   LogOut,
-  Menu,
   MessageSquare,
-  Moon,
-  ShieldAlert,
-  Sun,
-  User,
+  Settings,
   Utensils,
   X,
 } from "lucide-react";
@@ -22,16 +19,10 @@ import { fitnessRepo } from "@/lib/storage/repository";
 import { enqueueOfflineSync, flushOfflineSync } from "@/lib/storage/offlineSync";
 import { useAuthScope } from "./AuthProvider";
 import { FormaLogo } from "./FormaLogo";
-import { MagnificationDock, type DockItemData } from "./MagnificationDock";
-import { useTheme } from "./ThemeProvider";
 
 function GoogleLogo({ className = "h-4 w-4" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -52,26 +43,24 @@ function GoogleLogo({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-const NAV_ITEMS = [
-  { href: "/", label: "Profile", icon: User },
-  { href: "/workouts", label: "Workouts", icon: Dumbbell },
-  { href: "/planner", label: "Planner", icon: CalendarDays },
-  { href: "/diet", label: "Diet", icon: Utensils },
+const PRIMARY_NAV = [
+  { href: "/", label: "Today", icon: CalendarDays },
+  { href: "/workouts", label: "Programs", icon: LayoutGrid },
+  { href: "/planner", label: "Progress", icon: Activity },
+  { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
-const HEADER_NAV_ITEMS = [
-  { href: "/exercises", label: "Exercise Library", icon: BookOpen },
-  { href: "/coach", label: "Coach Chat", icon: MessageSquare },
+const SECONDARY_NAV = [
+  { href: "/diet", label: "Diet & Intake", icon: Utensils },
+  { href: "/exercises", label: "Exercises", icon: BookOpen },
+  { href: "/coach", label: "Coach", icon: MessageSquare },
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
   const {
     userScope,
     isGoogleSignedIn,
-    googleConfigured,
     cloudSyncStatus,
     user,
     authNotice,
@@ -79,17 +68,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     signInWithGoogle,
     signOutUser,
   } = useAuthScope();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [customName, setCustomName] = useState<string | null>(null);
+
+  const [customName, setCustomName] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return fitnessRepo.getProfile(userScope)?.name?.trim() || null;
+  });
 
   useEffect(() => {
     const syncName = () => {
       const prof = fitnessRepo.getProfile(userScope);
       setCustomName(prof?.name?.trim() || null);
     };
-    syncName();
+    const timer = setTimeout(syncName, 0);
     window.addEventListener("forma-profile-updated", syncName);
-    return () => window.removeEventListener("forma-profile-updated", syncName);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("forma-profile-updated", syncName);
+    };
   }, [userScope]);
 
   useEffect(() => {
@@ -116,234 +111,235 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [isGoogleSignedIn, userScope]);
 
+  const isLiveWorkout = pathname.startsWith("/workouts/live");
   const displayName = customName || user?.name || "Member";
 
-  const dockItems: DockItemData[] = [
-    ...NAV_ITEMS.map((item) => {
-      const Icon = item.icon;
-      const active =
-        item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-      return {
-        icon: <Icon className="h-5 w-5" />,
-        label: item.label,
-        ariaLabel: `Go to ${item.label}`,
-        active,
-        onClick: () => router.push(item.href),
-      };
-    }),
-    {
-      icon: <Camera className="h-5 w-5" />,
-      label: "Log Food",
-      ariaLabel: "Quick add or scan food",
-      active: false,
-      onClick: () => {
-        if (pathname.startsWith("/diet")) {
-          window.dispatchEvent(new CustomEvent("forma-open-food-logger"));
-        } else {
-          router.push("/diet?log=1#intake-meter");
-        }
-      },
-    },
-  ];
+  const isRouteActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href === "/workouts") {
+      return pathname.startsWith("/workouts") && !pathname.startsWith("/workouts/live");
+    }
+    return pathname.startsWith(href);
+  };
+
+  if (isLiveWorkout) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#0B0C0E] text-[#EDEDEF]">
+        <main className="flex-1 w-full">{children}</main>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
-      <header className="no-print sticky top-0 z-40 border-b-[3px] border-[var(--border)] bg-[var(--bg)]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 text-[var(--ink)] hover:opacity-85 transition-opacity"
-          >
-            <FormaLogo className="h-9 w-9 shrink-0" />
-            <span className="font-display text-xl font-bold tracking-tight">
-              Forma
-            </span>
-          </Link>
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#0B0C0E] text-[#EDEDEF]">
+      {/* Desktop Slim Quiet Sidebar */}
+      <aside className="no-print hidden md:flex md:w-56 md:flex-col md:fixed md:inset-y-0 md:left-0 bg-[#0B0C0E] border-r border-[#252830] z-30">
+        <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[#252830]">
+          <FormaLogo className="h-7 w-7 shrink-0" />
+          <span className="font-semibold text-base tracking-[-0.02em] text-[#EDEDEF]">
+            Forma
+          </span>
+        </div>
 
-          <nav
-            aria-label="Main navigation"
-            className="hidden md:flex items-center gap-2"
-          >
-            {HEADER_NAV_ITEMS.map((item) => {
+        <nav
+          aria-label="Primary navigation"
+          className="flex-1 px-3 py-4 space-y-6 overflow-y-auto"
+        >
+          <div className="space-y-1">
+            {PRIMARY_NAV.map((item) => {
               const Icon = item.icon;
-              const active = pathname.startsWith(item.href);
+              const active = isRouteActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`nb-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[var(--mustard)] text-[#141414]"
-                      : "bg-[var(--surface)] text-[var(--ink)]"
+                      ? "bg-[#1C1F26] text-[#EDEDEF] border border-[#252830]"
+                      : "text-[#9296A1] hover:text-[#EDEDEF] hover:bg-[#15171B]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active ? "text-[#F59E0B]" : "text-[#9296A1]"
+                    }`}
+                  />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
-          </nav>
+          </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="pt-4 border-t border-[#252830] space-y-1">
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-[#5A5E6B]">
+              Tools
+            </p>
+            {SECONDARY_NAV.map((item) => {
+              const Icon = item.icon;
+              const active = isRouteActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-[#1C1F26] text-[#EDEDEF] border border-[#252830]"
+                      : "text-[#9296A1] hover:text-[#EDEDEF] hover:bg-[#15171B]"
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active ? "text-[#F59E0B]" : "text-[#9296A1]"
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+
+        <div className="p-3 border-t border-[#252830] space-y-2">
+          <Link
+            href="/workouts/live"
+            className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-md bg-[#15171B] border border-[#252830] hover:border-[#323640] text-xs font-medium text-[#EDEDEF] transition-colors"
+          >
+            <Dumbbell className="h-3.5 w-3.5 text-[#F59E0B]" />
+            Resume Session
+          </Link>
+
+          {isGoogleSignedIn ? (
+            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md bg-[#15171B] border border-[#252830]">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#EDEDEF] truncate">
+                  {displayName}
+                </p>
+                <p className="text-[11px] font-mono text-[#9296A1]">
+                  {cloudSyncStatus === "synced"
+                    ? "Synced"
+                    : cloudSyncStatus === "syncing"
+                    ? "Syncing..."
+                    : "Local"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={signOutUser}
+                aria-label="Sign out"
+                className="p-1.5 rounded text-[#9296A1] hover:text-[#EDEDEF] cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-              className="nb-btn inline-flex h-9 w-9 items-center justify-center bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
+              onClick={signInWithGoogle}
+              className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-md bg-[#15171B] border border-[#252830] hover:border-[#323640] text-xs font-medium text-[#EDEDEF] cursor-pointer"
             >
-              {theme === "light" ? (
-                <Moon className="h-4 w-4" />
-              ) : (
-                <Sun className="h-4 w-4" />
-              )}
+              <GoogleLogo className="h-3.5 w-3.5 shrink-0" />
+              <span>Sign in with Google</span>
             </button>
+          )}
+        </div>
+      </aside>
 
+      {/* Main Content Column */}
+      <div className="flex-1 flex flex-col md:pl-56 min-w-0">
+        {/* Mobile Quiet Top Header */}
+        <header className="no-print md:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between bg-[#0B0C0E] border-b border-[#252830]">
+          <Link href="/" className="flex items-center gap-2 text-[#EDEDEF]">
+            <FormaLogo className="h-7 w-7 shrink-0" />
+            <span className="font-semibold text-base tracking-[-0.02em]">
+              Forma
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-2">
             {isGoogleSignedIn ? (
-              <div className="nb-btn flex items-center gap-2 bg-[var(--mustard)] text-[#141414] px-2.5 py-1.5">
-                <span className="text-xs font-bold truncate max-w-[96px] sm:max-w-[140px]">
-                  {displayName}
-                </span>
-                <button
-                  type="button"
-                  onClick={signOutUser}
-                  aria-label="Sign out"
-                  className="hover:opacity-70 transition-opacity cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ) : googleConfigured ? (
+              <button
+                type="button"
+                onClick={signOutUser}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#15171B] border border-[#252830] text-xs font-medium text-[#EDEDEF] cursor-pointer"
+              >
+                <span className="truncate max-w-[90px]">{displayName}</span>
+                <LogOut className="h-3 w-3 text-[#9296A1]" />
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={signInWithGoogle}
-                className="nb-btn inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap bg-[var(--surface)] px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[var(--ink)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#15171B] border border-[#252830] text-xs font-medium text-[#EDEDEF] cursor-pointer"
               >
                 <GoogleLogo className="h-3.5 w-3.5 shrink-0" />
-                <span>Sign in with Google</span>
+                <span>Sign in</span>
               </button>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle menu"
-              className="nb-btn md:hidden inline-flex h-9 w-9 items-center justify-center bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <Menu className="h-4 w-4" />
-              )}
-            </button>
+            )}
           </div>
-        </div>
+        </header>
 
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              {[...NAV_ITEMS, ...HEADER_NAV_ITEMS].map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-md text-sm font-medium ${
-                      active
-                        ? "bg-[var(--ink)] text-[var(--bg)]"
-                        : "bg-[var(--bg)] text-[var(--ink)] border border-[var(--border)]"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                  </Link>
-                );
-              })}
+        {authNotice && (
+          <div className="no-print border-b border-[#252830] bg-[#15171B] px-4 py-2.5">
+            <div className="mx-auto max-w-5xl flex items-center justify-between gap-3 text-xs text-[#EDEDEF]">
+              <span>{authNotice}</span>
+              <button
+                type="button"
+                onClick={clearAuthNotice}
+                aria-label="Dismiss notice"
+                className="text-[#9296A1] hover:text-[#EDEDEF] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
           </div>
         )}
-      </header>
 
-      {authNotice && (
-        <div className="no-print border-b border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5">
-          <div className="mx-auto max-w-6xl flex items-center justify-between gap-3 text-xs text-[var(--ink)]">
-            <span>{authNotice}</span>
-            <button
-              type="button"
-              onClick={clearAuthNotice}
-              aria-label="Dismiss notice"
-              className="text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+        <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 md:pb-10">
+          {children}
+        </main>
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 py-8">
-        {children}
-      </main>
-
-      <footer className="no-print border-t-[3px] border-[var(--border)] bg-[var(--surface)] pb-32">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--muted)]">
-          <div className="flex items-start sm:items-center gap-2">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--terracotta)] mt-0.5 sm:mt-0" />
+        <footer className="no-print border-t border-[#252830] bg-[#0B0C0E] pb-20 md:pb-6">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] text-[#5A5E6B]">
             <span>
-              <strong>Not medical advice.</strong> Training and nutrition
-              estimates are educational tools based on published guidelines
-              (WHO, ACSM, Mifflin-St Jeor). Consult a qualified clinician before
-              starting a new program, especially if under 18, pregnant, or
-              managing a medical condition.
+              Educational fitness &amp; nutrition planner — not medical advice.
             </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/legal/privacy" className="hover:text-[#9296A1]">
+                Privacy
+              </Link>
+              <Link href="/legal/terms" className="hover:text-[#9296A1]">
+                Terms
+              </Link>
+              <Link href="/legal/sources" className="hover:text-[#9296A1]">
+                Data Sources
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 font-mono min-w-0">
-            <Link href="/legal/privacy" className="underline hover:text-[var(--ink)]">
-              Privacy Policy
-            </Link>
-            <Link href="/legal/terms" className="underline hover:text-[var(--ink)]">
-              Terms & Disclaimer
-            </Link>
-            <Link href="/legal/sources" className="underline hover:text-[var(--ink)]">
-              Data Sources
-            </Link>
-            <span>
-              Exercise metadata &amp; instructions (MIT):{" "}
-              <a
-                href="https://github.com/hasaneyldrm/exercises-dataset"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-[var(--ink)]"
-              >
-                exercises-dataset
-              </a>{" "}
-              (media excluded)
-            </span>
-            {isGoogleSignedIn && (
-              <span>
-                {cloudSyncStatus === "synced"
-                  ? "Cloud synced"
-                  : cloudSyncStatus === "syncing"
-                  ? "Syncing..."
-                  : "Signed in: saved on this device"}
-              </span>
-            )}
-          </div>
-        </div>
-      </footer>
-
-      <div className="no-print forma-dock-wrap fixed left-1/2 -translate-x-1/2 z-40 pointer-events-auto">
-        <MagnificationDock
-          items={dockItems}
-          panelHeight={60}
-          baseItemSize={44}
-          magnification={62}
-          distance={150}
-        />
+        </footer>
       </div>
+
+      {/* Mobile 4-Item Bottom Tab Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B0C0E] border-t border-[#252830] grid grid-cols-4 h-16 pb-[env(safe-area-inset-bottom,0px)]"
+      >
+        {PRIMARY_NAV.map((item) => {
+          const Icon = item.icon;
+          const active = isRouteActive(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                active ? "text-[#F59E0B]" : "text-[#9296A1]"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

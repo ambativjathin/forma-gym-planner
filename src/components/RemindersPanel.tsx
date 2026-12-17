@@ -19,29 +19,32 @@ export function RemindersPanel({
   missedCount: number;
   onRescheduleMissed: () => void;
 }) {
-  const [settings, setSettings] = useState<ReminderSettings>({
-    workoutEnabled: false,
-    workoutTime: "18:00",
-    mealEnabled: false,
-    mealTime: "13:00",
-  });
-  const [permission, setPermission] = useState<string>("default");
-  const [isOnline, setIsOnline] = useState(true);
-  const [testNotice, setTestNotice] = useState<string | null>(null);
-
-  useEffect(() => {
+  const [settings, setSettings] = useState<ReminderSettings>(() => {
+    const defaults: ReminderSettings = {
+      workoutEnabled: false,
+      workoutTime: "18:00",
+      mealEnabled: false,
+      mealTime: "13:00",
+    };
+    if (typeof window === "undefined") return defaults;
     try {
-      const saved = localStorage.getItem(REMINDER_KEY);
-      if (saved) setSettings(JSON.parse(saved) as ReminderSettings);
+      const saved = window.localStorage.getItem(REMINDER_KEY);
+      if (saved) return { ...defaults, ...(JSON.parse(saved) as Partial<ReminderSettings>) };
     } catch {
       // ignore storage errors
     }
-    if (typeof Notification !== "undefined") {
-      setPermission(Notification.permission);
-    } else {
-      setPermission("unsupported");
-    }
-    setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    return defaults;
+  });
+  const [permission, setPermission] = useState<string>(() => {
+    if (typeof Notification !== "undefined") return Notification.permission;
+    return "unsupported";
+  });
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+  const [testNotice, setTestNotice] = useState<string | null>(null);
+
+  useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
     window.addEventListener("online", onOnline);

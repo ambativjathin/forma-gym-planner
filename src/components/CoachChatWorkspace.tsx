@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Check, Loader2, MessageSquare, Send, ShieldAlert, X } from "lucide-react";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { aggregateDailyIntake } from "@/lib/nutrition/intakeTracker";
+import { createId } from "@/lib/utils/id";
 import { getTodayLocalIso } from "./DailyIntakeMeter";
 import { useAuthScope } from "./AuthProvider";
 
@@ -40,9 +41,8 @@ export function CoachChatWorkspace() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [contextSummary, setContextSummary] = useState<Record<string, unknown>>({});
 
-  useEffect(() => {
+  const buildContextSummary = () => {
     const profile = fitnessRepo.getProfile(userScope);
     const sessions = fitnessRepo.getSessions(userScope);
     const lifts = fitnessRepo.getLiftLogs(userScope).slice(-5);
@@ -54,7 +54,7 @@ export function CoachChatWorkspace() {
       todayIso
     );
 
-    setContextSummary({
+    return {
       goal: profile?.goal ?? "general_fitness",
       age: profile?.age ?? null,
       dietType: profile?.dietType ?? null,
@@ -64,15 +64,15 @@ export function CoachChatWorkspace() {
       readiness: todayCheckIn?.readinessScore ?? null,
       todayCalories: intake.totals.calories,
       todayProteinG: intake.totals.proteinG,
-    });
-  }, [userScope]);
+    };
+  };
 
   const sendMessage = async (textToSend: string) => {
     const trimmed = textToSend.trim();
     if (!trimmed || loading) return;
     setError(null);
     const userMsg: ChatMessage = {
-      id: `u_${Date.now()}`,
+      id: createId("u"),
       role: "user",
       text: trimmed,
     };
@@ -84,7 +84,7 @@ export function CoachChatWorkspace() {
       const res = await fetch("/api/coach", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed, context: contextSummary }),
+        body: JSON.stringify({ message: trimmed, context: buildContextSummary() }),
       });
       const json = (await res.json()) as {
         reply?: string;
@@ -97,7 +97,7 @@ export function CoachChatWorkspace() {
         setMessages((prev) => [
           ...prev,
           {
-            id: `c_${Date.now()}`,
+            id: createId("c"),
             role: "coach",
             text: json.reply || "How else can I help with your plan?",
             proposedAction: json.proposedAction ?? null,

@@ -76,6 +76,11 @@ export interface AccountBundle {
 export class FitnessRepository {
   constructor(private readonly adapter: StorageAdapter = defaultStorageAdapter) {}
 
+  private getArrayItem<T>(userScope: string, key: string): T[] {
+    const val = this.adapter.getItem<T[]>(userScope, key);
+    return Array.isArray(val) ? val : [];
+  }
+
   private notifyUpdated(userScope: string): void {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -97,7 +102,7 @@ export class FitnessRepository {
   }
 
   getSessions(userScope: string): WorkoutSession[] {
-    return this.adapter.getItem<WorkoutSession[]>(userScope, KEYS.SESSIONS) ?? [];
+    return this.getArrayItem<WorkoutSession>(userScope, KEYS.SESSIONS);
   }
 
   saveSessions(userScope: string, sessions: WorkoutSession[]): void {
@@ -106,7 +111,7 @@ export class FitnessRepository {
   }
 
   getSchedules(userScope: string): WeeklySchedule[] {
-    return this.adapter.getItem<WeeklySchedule[]>(userScope, KEYS.SCHEDULES) ?? [];
+    return this.getArrayItem<WeeklySchedule>(userScope, KEYS.SCHEDULES);
   }
 
   saveSchedules(userScope: string, schedules: WeeklySchedule[]): void {
@@ -123,7 +128,7 @@ export class FitnessRepository {
   }
 
   getPlannerEntries(userScope: string): PlannerEntry[] {
-    return this.adapter.getItem<PlannerEntry[]>(userScope, KEYS.PLANNER) ?? [];
+    return this.getArrayItem<PlannerEntry>(userScope, KEYS.PLANNER);
   }
 
   savePlannerEntries(userScope: string, entries: PlannerEntry[]): void {
@@ -132,7 +137,7 @@ export class FitnessRepository {
   }
 
   getWeightLogs(userScope: string): WeightLog[] {
-    return this.adapter.getItem<WeightLog[]>(userScope, KEYS.WEIGHT_LOGS) ?? [];
+    return this.getArrayItem<WeightLog>(userScope, KEYS.WEIGHT_LOGS);
   }
 
   saveWeightLogs(userScope: string, logs: WeightLog[]): void {
@@ -141,7 +146,7 @@ export class FitnessRepository {
   }
 
   getLiftLogs(userScope: string): LiftLog[] {
-    return this.adapter.getItem<LiftLog[]>(userScope, KEYS.LIFT_LOGS) ?? [];
+    return this.getArrayItem<LiftLog>(userScope, KEYS.LIFT_LOGS);
   }
 
   saveLiftLogs(userScope: string, logs: LiftLog[]): void {
@@ -170,20 +175,19 @@ export class FitnessRepository {
   }
 
   getWorkoutHistory(userScope: string): WorkoutHistoryRecord[] {
-    return (
-      this.adapter.getItem<WorkoutHistoryRecord[]>(
-        userScope,
-        KEYS.WORKOUT_HISTORY
-      ) ?? []
+    return this.getArrayItem<WorkoutHistoryRecord>(
+      userScope,
+      KEYS.WORKOUT_HISTORY
     );
   }
 
   saveWorkoutHistory(userScope: string, history: WorkoutHistoryRecord[]): void {
     this.adapter.setItem(userScope, KEYS.WORKOUT_HISTORY, history);
+    this.notifyUpdated(userScope);
   }
 
   getFoodLogs(userScope: string): FoodLogEntry[] {
-    return this.adapter.getItem<FoodLogEntry[]>(userScope, KEYS.FOOD_LOGS) ?? [];
+    return this.getArrayItem<FoodLogEntry>(userScope, KEYS.FOOD_LOGS);
   }
 
   saveFoodLogs(userScope: string, logs: FoodLogEntry[]): void {

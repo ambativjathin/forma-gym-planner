@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import {
@@ -14,7 +15,6 @@ import {
   Dumbbell,
   Edit3,
   Plus,
-  Sparkles,
   Utensils,
   X,
 } from "lucide-react";
@@ -32,6 +32,7 @@ import type {
   UserProfile,
 } from "@/types/fitness";
 import { fitnessRepo } from "@/lib/storage/repository";
+import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useAuthScope } from "./AuthProvider";
 
 gsap.registerPlugin(useGSAP);
@@ -283,7 +284,9 @@ function createDefaultProfile(userScope: string): UserProfile {
 }
 
 export function OnboardingWizard() {
+  const router = useRouter();
   const { userScope, isGoogleSignedIn, user } = useAuthScope();
+  const hydrated = useHydrated();
   const [profile, setProfile] = useState<UserProfile>(() =>
     createDefaultProfile(userScope)
   );
@@ -291,7 +294,6 @@ export function OnboardingWizard() {
   const [quickMode, setQuickMode] = useState(true);
   const [healthAcknowledged, setHealthAcknowledged] = useState(false);
   const [isEditing, setIsEditing] = useState(true);
-  const [hydrated, setHydrated] = useState(false);
   const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
   const [weightUnit, setWeightUnit] = useState<"kg" | "lbs">("kg");
   const [customInjury, setCustomInjury] = useState("");
@@ -315,11 +317,13 @@ export function OnboardingWizard() {
         setIsEditing(true);
         setHealthAcknowledged(false);
       }
-      setHydrated(true);
     };
-    loadProfile();
+    const timer = setTimeout(loadProfile, 0);
     window.addEventListener("forma-cloud-synced", loadProfile);
-    return () => window.removeEventListener("forma-cloud-synced", loadProfile);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("forma-cloud-synced", loadProfile);
+    };
   }, [userScope]);
 
   useGSAP(
@@ -361,8 +365,9 @@ export function OnboardingWizard() {
     { scope: stepRef, dependencies: [step, isEditing] }
   );
 
-  const feet = Math.floor(profile.heightCm / 30.48);
-  const inches = Math.round((profile.heightCm / 2.54) % 12);
+  const totalInches = Math.round(profile.heightCm / 2.54);
+  const feet = Math.floor(totalInches / 12);
+  const inches = totalInches % 12;
   const weightLbs = Math.round(profile.weightKg * 2.20462);
 
   const toggleArrayItem = <T extends string>(arr: T[], item: T): T[] =>
@@ -441,6 +446,7 @@ export function OnboardingWizard() {
       setProfile(completed);
       setIsEditing(false);
       window.dispatchEvent(new Event("forma-profile-updated"));
+      router.replace("/");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };

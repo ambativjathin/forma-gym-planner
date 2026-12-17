@@ -3,7 +3,6 @@ import path from "node:path";
 import zlib from "node:zlib";
 import XLSX from "xlsx";
 import {
-  ALL_NUTRIENT_KEYS,
   classifyAllergens,
   classifyDietTags,
   cleanNutrientValue,
@@ -511,7 +510,8 @@ async function main() {
     if (item.recipe) {
       recipesById[item.id] = item.recipe;
     }
-    const { recipe: _omitRecipe, ...compactItem } = item;
+    const compactItem = { ...item };
+    delete compactItem.recipe;
     deduped.push(compactItem);
     report.countsBySource[item.source] = (report.countsBySource[item.source] || 0) + 1;
   }
