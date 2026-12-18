@@ -24,19 +24,13 @@ export function SettingsWorkspace() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const profile = hydrated ? fitnessRepo.getProfile(userScope) : null;
+  const [prefTick, setPrefTick] = useState(0);
+  void prefTick;
   const prefs = hydrated
     ? fitnessRepo.getTrackerPreferences(userScope)
     : { hideCalories: false, keepScannedPhotos: false };
-
-  const [hideCalories, setHideCalories] = useState(false);
-  const [keepPhotos, setKeepPhotos] = useState(false);
-
-  React.useEffect(() => {
-    if (!hydrated) return;
-    const saved = fitnessRepo.getTrackerPreferences(userScope);
-    setHideCalories(saved.hideCalories);
-    setKeepPhotos(saved.keepScannedPhotos);
-  }, [hydrated, userScope]);
+  const hideCalories = prefs.hideCalories;
+  const keepPhotos = prefs.keepScannedPhotos;
 
   const handleExport = () => {
     const bundle = fitnessRepo.exportBundle(userScope);
@@ -229,8 +223,8 @@ export function SettingsWorkspace() {
             checked={hideCalories}
             onChange={(e) => {
               const next = { hideCalories: e.target.checked, keepScannedPhotos: keepPhotos };
-              setHideCalories(e.target.checked);
               fitnessRepo.saveTrackerPreferences(userScope, next);
+              setPrefTick((t) => t + 1);
             }}
             className="h-4 w-4 accent-[#F59E0B]"
           />
@@ -242,8 +236,8 @@ export function SettingsWorkspace() {
             checked={keepPhotos}
             onChange={(e) => {
               const next = { hideCalories, keepScannedPhotos: e.target.checked };
-              setKeepPhotos(e.target.checked);
               fitnessRepo.saveTrackerPreferences(userScope, next);
+              setPrefTick((t) => t + 1);
             }}
             className="h-4 w-4 accent-[#F59E0B]"
           />
