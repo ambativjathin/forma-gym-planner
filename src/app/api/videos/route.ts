@@ -1,4 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import {
+  buildRateLimitIdentity,
+  checkRateLimit,
+} from "@/lib/security/rateLimit";
+import { videoQuerySchema } from "@/lib/security/validation";
 
 const REPUTABLE_CHANNELS = [
   "jeff nippard",
@@ -23,47 +30,31 @@ interface VideoLookupResult {
 const videoCache = new Map<string, VideoLookupResult>();
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
-async function lookupViaPublicSearch(
-  exercise: string,
-  searchUrl: string
-): Promise<VideoLookupResult | null> {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
-    const res = await fetch(searchUrl, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept-Language": "en-US,en;q=0.9",
-      },
-    });
-    clearTimeout(timeout);
-    if (!res.ok) return null;
-    const html = await res.text();
-    const match = html.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
-    if (!match?.[1]) return null;
-    return {
-      videoId: match[1],
-      title: `${exercise} — Form Demo`,
-      channelTitle: "YouTube",
-      searchUrl,
-      source: "YouTube Form Demo",
-      timestamp: Date.now(),
-    };
-  } catch {
-    return null;
-  }
-}
-
 export async function GET(req: NextRequest) {
-  const exercise = req.nextUrl.searchParams.get("exercise")?.trim();
-  if (!exercise) {
+  const session = await getServerSession(authOptions).catch(() => null);
+  const identity = buildRateLimitIdentity(req.headers, session?.user?.email);
+  const rate = await checkRateLimit(identity, {
+    namespace: "videos",
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rate.allowed) {
     return NextResponse.json(
-      { error: "Missing exercise query parameter" },
+      { error: "Too many video lookup requests. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
+  const parsedQuery = videoQuerySchema.safeParse({
+    exercise: req.nextUrl.searchParams.get("exercise") ?? "",
+  });
+  if (!parsedQuery.success) {
+    return NextResponse.json(
+      { error: parsedQuery.error.issues[0]?.message || "Invalid exercise query" },
       { status: 400 }
     );
   }
+  const exercise = parsedQuery.data.exercise;
 
   const cacheKey = exercise.toLowerCase();
   const cached = videoCache.get(cacheKey);
@@ -86,7 +77,10 @@ export async function GET(req: NextRequest) {
       url.searchParams.set("q", `${exercise} exercise form cue`);
       url.searchParams.set("key", apiKey);
 
-      const res = await fetch(url.toString());
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(url.toString(), { signal: controller.signal });
+      clearTimeout(timeout);
       if (res.ok) {
         const data = (await res.json()) as {
           items?: {
@@ -117,14 +111,8 @@ export async function GET(req: NextRequest) {
         }
       }
     } catch {
-      // Fall through to public search lookup
+      // Fall through to direct YouTube search link only (no scraping)
     }
-  }
-
-  const publicHit = await lookupViaPublicSearch(exercise, searchUrl);
-  if (publicHit) {
-    videoCache.set(cacheKey, publicHit);
-    return NextResponse.json({ ...publicHit, cached: false });
   }
 
   const fallback: VideoLookupResult = {

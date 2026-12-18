@@ -8,6 +8,23 @@ export function isGoogleAuthConfigured(): boolean {
   );
 }
 
+function getNextAuthSecret(): string {
+  const secret = process.env.NEXTAUTH_SECRET?.trim();
+  if (secret) return secret;
+
+  const isBuildPhase =
+    process.env.NEXT_PHASE === "phase-production-build" ||
+    process.env.NEXT_PHASE === "phase-export";
+
+  if (process.env.NODE_ENV === "production" && !isBuildPhase) {
+    throw new Error(
+      "NEXTAUTH_SECRET environment variable must be set in production."
+    );
+  }
+
+  return "dev-only-ephemeral-secret-not-for-production";
+}
+
 export const authOptions: NextAuthOptions = {
   providers: isGoogleAuthConfigured()
     ? [
@@ -17,7 +34,7 @@ export const authOptions: NextAuthOptions = {
         }),
       ]
     : [],
-  secret: process.env.NEXTAUTH_SECRET || "local-dev-secret-change-me",
+  secret: getNextAuthSecret(),
   session: {
     strategy: "jwt",
   },

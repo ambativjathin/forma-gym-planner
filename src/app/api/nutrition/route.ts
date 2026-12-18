@@ -1,13 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
 import type { FoodDatabaseMatch } from "@/types/fitness";
+import { authOptions } from "@/lib/auth";
 import { INDIAN_FOOD_CATALOG, searchIndianCatalog } from "@/lib/nutrition/indianFoodCatalog";
 import { scoreAndFilterFoods } from "@/lib/nutrition/foodSearch";
 import {
   extractOffNutrients,
   extractUsdaNutrients,
 } from "@/lib/nutrition/apiParsers";
+import {
+  buildRateLimitIdentity,
+  checkRateLimit,
+} from "@/lib/security/rateLimit";
+import { nutritionQuerySchema } from "@/lib/security/validation";
 
 let serverFoodIndex: FoodDatabaseMatch[] | null = null;
 function getServerFoodIndex(): FoodDatabaseMatch[] {
@@ -42,13 +49,30 @@ const nutritionCache = new Map<string, { timestamp: number; payload: unknown }>(
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
 export async function GET(req: NextRequest) {
-  const query = req.nextUrl.searchParams.get("q")?.trim();
-  if (!query) {
+  const session = await getServerSession(authOptions).catch(() => null);
+  const identity = buildRateLimitIdentity(req.headers, session?.user?.email);
+  const rate = await checkRateLimit(identity, {
+    namespace: "nutrition",
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rate.allowed) {
     return NextResponse.json(
-      { error: "Missing q query parameter" },
+      { error: "Too many nutrition lookup requests. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
+  const parsedQuery = nutritionQuerySchema.safeParse({
+    q: req.nextUrl.searchParams.get("q") ?? "",
+  });
+  if (!parsedQuery.success) {
+    return NextResponse.json(
+      { error: parsedQuery.error.issues[0]?.message || "Missing q query parameter" },
       { status: 400 }
     );
   }
+  const query = parsedQuery.data.q;
 
   const key = query.toLowerCase();
   const cached = nutritionCache.get(key);

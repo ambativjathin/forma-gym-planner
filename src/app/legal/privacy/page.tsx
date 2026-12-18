@@ -78,10 +78,11 @@ export default function PrivacyPolicyPage() {
         <p className="text-[var(--muted)]">
           You can export all of your saved profile, workout, and food log data
           as JSON or delete all saved data at any time from{" "}
-          <strong className="text-[var(--ink)]">
-            Diet → Tracker Settings &amp; Data
-          </strong>
-          , or via your browser&apos;s site data settings.
+          <strong className="text-[var(--ink)]">Settings → Data Management</strong>{" "}
+          (or <strong className="text-[var(--ink)]">Diet → Tracker Settings &amp; Data</strong>).
+          When signed in with Google, deleting all data clears both your local
+          browser storage and your private cloud sync backup via{" "}
+          <code>DELETE /api/sync</code>.
         </p>
       </section>
 

@@ -1,18 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
 import type { FoodDatabaseMatch } from "@/types/fitness";
+import { authOptions } from "@/lib/auth";
 import { extractOffNutrients } from "@/lib/nutrition/apiParsers";
+import {
+  buildRateLimitIdentity,
+  checkRateLimit,
+} from "@/lib/security/rateLimit";
+import { barcodeQuerySchema } from "@/lib/security/validation";
 
 const barcodeCache = new Map<string, { timestamp: number; payload: unknown }>();
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
 export async function GET(req: NextRequest) {
-  const code = req.nextUrl.searchParams.get("code")?.replace(/[^0-9A-Za-z]/g, "").trim();
-  if (!code || code.length < 4) {
+  const session = await getServerSession(authOptions).catch(() => null);
+  const identity = buildRateLimitIdentity(req.headers, session?.user?.email);
+  const rate = await checkRateLimit(identity, {
+    namespace: "barcode",
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rate.allowed) {
     return NextResponse.json(
-      { error: "Please enter a valid barcode (at least 4 digits)." },
+      { error: "Too many barcode lookups. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
+  const parsedCode = barcodeQuerySchema.safeParse({
+    code: req.nextUrl.searchParams.get("code") ?? "",
+  });
+  if (!parsedCode.success) {
+    return NextResponse.json(
+      { error: parsedCode.error.issues[0]?.message || "Please enter a valid barcode." },
       { status: 400 }
     );
   }
+  const code = parsedCode.data.code;
 
   const cached = barcodeCache.get(code);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {

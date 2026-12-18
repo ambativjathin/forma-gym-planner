@@ -1,4 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import {
+  buildRateLimitIdentity,
+  checkRateLimit,
+} from "@/lib/security/rateLimit";
+import {
+  foodScanRequestSchema,
+  MAX_FOOD_SCAN_BASE64_BYTES,
+} from "@/lib/security/validation";
 
 export interface ScannedFoodDetection {
   name: string;
@@ -7,30 +17,7 @@ export interface ScannedFoodDetection {
   confidence: number;
 }
 
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-
-const MAX_BASE64_BYTES = 4 * 1024 * 1024; // ~4 MB base64 limit
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX = 12;
-const ipRequests = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const timestamps = (ipRequests.get(ip) ?? []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS
-  );
-  if (timestamps.length >= RATE_LIMIT_MAX) {
-    ipRequests.set(ip, timestamps);
-    return true;
-  }
-  timestamps.push(now);
-  ipRequests.set(ip, timestamps);
-  return false;
-}
+const RATE_LIMIT_MAX_PER_MIN = 12;
 
 const SYSTEM_PROMPT = `You are a food recognition parser. Inspect the image and return ONLY valid JSON with no markdown or extra text:
 {
@@ -103,39 +90,58 @@ function parseStructuredOutput(rawText: string): {
 }
 
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (isRateLimited(ip)) {
+  const session = await getServerSession(authOptions).catch(() => null);
+  const email = session?.user?.email;
+  if (!email) {
+    return NextResponse.json(
+      {
+        error: "Please sign in with Google to use meal photo scanning.",
+        requiresAuth: true,
+        fallbackToManual: true,
+      },
+      { status: 401 }
+    );
+  }
+
+  const identity = buildRateLimitIdentity(req.headers, email);
+  const rate = await checkRateLimit(identity, {
+    namespace: "food_scan",
+    limit: RATE_LIMIT_MAX_PER_MIN,
+    windowSeconds: 60,
+  });
+  if (!rate.allowed) {
     return NextResponse.json(
       {
         error: "Too many photo scans in a short time. Please wait a minute or enter food manually.",
         fallbackToManual: true,
       },
-      { status: 429 }
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
     );
   }
 
-  let body: { imageBase64?: unknown; mimeType?: unknown };
+  let rawBody: unknown;
   try {
-    body = (await req.json()) as { imageBase64?: unknown; mimeType?: unknown };
+    rawBody = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
-  const rawBase64 =
-    typeof body.imageBase64 === "string"
-      ? body.imageBase64.replace(/^data:[^;]+;base64,/, "").trim()
-      : "";
-
-  if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+  const parsedBody = foodScanRequestSchema.safeParse(rawBody);
+  if (!parsedBody.success) {
     return NextResponse.json(
-      { error: "Unsupported file type. Please upload a JPEG, PNG, or WebP photo." },
+      {
+        error: "Unsupported file type or empty image. Please upload a JPEG, PNG, or WebP photo.",
+      },
       { status: 400 }
     );
   }
 
-  if (!rawBase64 || rawBase64.length > MAX_BASE64_BYTES) {
+  const mimeType = parsedBody.data.mimeType;
+  const rawBase64 = parsedBody.data.imageBase64
+    .replace(/^data:[^;]+;base64,/, "")
+    .trim();
+
+  if (!rawBase64 || rawBase64.length > MAX_FOOD_SCAN_BASE64_BYTES) {
     return NextResponse.json(
       { error: "Image is empty or exceeds the 4 MB upload limit." },
       { status: 400 }

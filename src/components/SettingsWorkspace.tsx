@@ -45,10 +45,29 @@ export function SettingsWorkspace() {
     setStatusMsg("Exported local data backup.");
   };
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
+    let cloudStatus = "";
+    if (isGoogleSignedIn) {
+      try {
+        const res = await fetch("/api/sync", { method: "DELETE" });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            cloudSyncEnabled?: boolean;
+            deleted?: boolean;
+          };
+          cloudStatus = data.cloudSyncEnabled && data.deleted
+            ? " Cloud backup deleted."
+            : " Cloud sync was not enabled on this server.";
+        } else {
+          cloudStatus = " Cloud backup could not be deleted (please retry).";
+        }
+      } catch {
+        cloudStatus = " Cloud backup could not be reached (please retry).";
+      }
+    }
     fitnessRepo.clearAll(userScope);
     setConfirmClear(false);
-    setStatusMsg("All local data cleared.");
+    setStatusMsg(`All local data cleared.${cloudStatus}`);
     window.dispatchEvent(new Event("forma-profile-updated"));
   };
 
@@ -247,16 +266,17 @@ export function SettingsWorkspace() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#252830] bg-[#1C1F26] text-xs font-medium text-[#EF4444] hover:border-[#EF4444]/60 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Reset Local Data
+              Delete All Data
             </button>
           ) : (
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#EF4444] text-xs font-semibold text-[#EDEDEF] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#252830] bg-[#1C1F26] text-xs font-medium text-[#EF4444] hover:border-[#EF4444]/60 cursor-pointer"
               >
-                Confirm Delete Everything
+                <Trash2 className="h-3.5 w-3.5" />
+                Confirm Delete All Data
               </button>
               <button
                 type="button"

@@ -2,38 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { evaluateCoachGuardrails } from "@/lib/coach/coachGuardrails";
+import {
+  buildRateLimitIdentity,
+  checkRateLimit,
+  getTrustedClientIp,
+} from "@/lib/security/rateLimit";
+import { coachRequestSchema } from "@/lib/security/validation";
 
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_PER_MIN = 15;
-const DAILY_LIMIT_MAX = 30;
-const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
-const keyHits = new Map<string, number[]>();
-const dailyHits = new Map<string, number[]>();
-
-function checkRateAndDailyLimit(rateKey: string): string | null {
-  const now = Date.now();
-  const minuteHits = (keyHits.get(rateKey) ?? []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS
-  );
-  if (minuteHits.length >= RATE_LIMIT_MAX_PER_MIN) {
-    keyHits.set(rateKey, minuteHits);
-    return "Too many messages in a short time. Please wait a minute and try again.";
-  }
-
-  const dayHits = (dailyHits.get(rateKey) ?? []).filter(
-    (t) => now - t < DAILY_WINDOW_MS
-  );
-  if (dayHits.length >= DAILY_LIMIT_MAX) {
-    dailyHits.set(rateKey, dayHits);
-    return `Daily coach limit (${DAILY_LIMIT_MAX} messages/day) reached. Please try again tomorrow.`;
-  }
-
-  minuteHits.push(now);
-  dayHits.push(now);
-  keyHits.set(rateKey, minuteHits);
-  dailyHits.set(rateKey, dayHits);
-  return null;
-}
+const SIGNED_IN_DAILY_LIMIT = 30;
+const GUEST_DAILY_LIMIT = Math.max(
+  1,
+  Number.parseInt(process.env.COACH_GUEST_DAILY_LIMIT ?? "5", 10) || 5
+);
 
 const SYSTEM_PROMPT = `You are Forma Coach, an evidence-based fitness and nutrition assistant.
 You can see the user's profile, workout plan, recent lifts, readiness score, and today's food intake.
@@ -97,32 +78,70 @@ function parseCoachJson(raw: string): {
 }
 
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const session = await getServerSession(authOptions).catch(() => null);
-  const sessionKey = session?.user?.email
-    ? `user:${session.user.email.toLowerCase()}`
-    : `ip:${ip}`;
-  const limitErr =
-    checkRateAndDailyLimit(sessionKey) ?? checkRateAndDailyLimit(`ip:${ip}`);
-  if (limitErr) {
-    return NextResponse.json({ error: limitErr }, { status: 429 });
+  const email = session?.user?.email ?? null;
+  const identity = buildRateLimitIdentity(req.headers, email);
+  const ipIdentity = `ip:${getTrustedClientIp(req.headers)}`;
+  const dailyLimit = email ? SIGNED_IN_DAILY_LIMIT : GUEST_DAILY_LIMIT;
+
+  const minCheck = await checkRateLimit(identity, {
+    namespace: "coach_min",
+    limit: RATE_LIMIT_MAX_PER_MIN,
+    windowSeconds: 60,
+  });
+  if (!minCheck.allowed) {
+    return NextResponse.json(
+      { error: "Too many messages in a short time. Please wait a minute and try again." },
+      { status: 429, headers: { "Retry-After": String(minCheck.retryAfterSeconds) } }
+    );
   }
 
-  let body: { message?: unknown; context?: Record<string, unknown> };
+  const dayCheck = await checkRateLimit(identity, {
+    namespace: email ? "coach_day_user" : "coach_day_guest",
+    limit: dailyLimit,
+    windowSeconds: 24 * 60 * 60,
+  });
+  if (!dayCheck.allowed) {
+    const msg = email
+      ? `Daily coach limit (${dailyLimit} messages/day) reached. Please try again tomorrow.`
+      : `Guest daily coach limit (${dailyLimit} messages/day) reached. Sign in with Google for higher limits or try again tomorrow.`;
+    return NextResponse.json(
+      { error: msg },
+      { status: 429, headers: { "Retry-After": String(dayCheck.retryAfterSeconds) } }
+    );
+  }
+
+  if (email) {
+    const ipCheck = await checkRateLimit(ipIdentity, {
+      namespace: "coach_ip_min",
+      limit: RATE_LIMIT_MAX_PER_MIN * 2,
+      windowSeconds: 60,
+    });
+    if (!ipCheck.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests from this network. Please wait a minute." },
+        { status: 429, headers: { "Retry-After": String(ipCheck.retryAfterSeconds) } }
+      );
+    }
+  }
+
+  let rawBody: unknown;
   try {
-    body = (await req.json()) as {
-      message?: unknown;
-      context?: Record<string, unknown>;
-    };
+    rawBody = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-  if (!message) {
-    return NextResponse.json({ error: "Message is required." }, { status: 400 });
+  const parsed = coachRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid request payload." },
+      { status: 400 }
+    );
   }
+
+  const message = parsed.data.message;
+  const contextObj = parsed.data.context;
 
   const guardrail = evaluateCoachGuardrails(message);
   if (guardrail.blocked) {
@@ -136,12 +155,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const contextJson = JSON.stringify(body.context ?? {});
+  const contextJson = JSON.stringify(contextObj);
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
 
   if (!geminiKey && !openaiKey) {
-    const readiness = (body.context?.readiness as number | null | undefined) ?? null;
+    const readiness = (contextObj.readiness as number | null | undefined) ?? null;
     const reply =
       readiness !== null && readiness < 50
         ? `Your readiness is currently ${readiness}/100. I recommend lightening your next session by ~15% or focusing on mobility and hydration today.`
