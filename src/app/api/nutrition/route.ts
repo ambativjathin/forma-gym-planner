@@ -263,7 +263,7 @@ export async function GET(req: NextRequest) {
   if (validCals.length === 0) {
     flag = "missing";
     flagReason =
-      "No nutrition figures returned across IFCT 2017, USDA, or Open Food Facts.";
+      "No nutrition figures returned across the local food index (Anuvaad INDB, USDA, Open Food Facts, Forma Recipes), live USDA, or Open Food Facts.";
   } else if (validCals.length >= 2) {
     const min = Math.min(...validCals);
     const max = Math.max(...validCals);

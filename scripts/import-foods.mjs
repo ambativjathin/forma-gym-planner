@@ -258,6 +258,18 @@ function extractFirstJsonFromZip(buf) {
 }
 
 function extractUsdaNutrientsMap(foodNutrients = []) {
+  const findByIdOrNum = (ids, nums, preferredUnit) => {
+    const match = foodNutrients.find((n) => {
+      const id = n.nutrient?.id ?? n.nutrientId;
+      const num = String(n.nutrient?.number ?? n.nutrientNumber ?? "");
+      const unit = String(n.nutrient?.unitName || n.unitName || "").toLowerCase();
+      const unitOk = preferredUnit ? unit === preferredUnit.toLowerCase() : true;
+      return unitOk && (ids.includes(id) || nums.includes(num));
+    });
+    const val = match?.amount ?? match?.value;
+    return typeof val === "number" ? val : null;
+  };
+
   const find = (patterns, preferredUnit) => {
     const match = foodNutrients.find((n) => {
       const name = String(n.nutrient?.name || n.nutrientName || "").toLowerCase();
@@ -269,24 +281,57 @@ function extractUsdaNutrientsMap(foodNutrients = []) {
     return typeof val === "number" ? val : null;
   };
 
+  const energyKj =
+    findByIdOrNum([1062], ["268"], "kj") ?? find(["energy"], "kj");
+  const calories =
+    findByIdOrNum([1008, 2047, 2048], ["208", "957", "958"], "kcal") ??
+    find(["energy"], "kcal") ??
+    find(["energy (atwater general factors)", "energy (atwater specific factors)"], "kcal") ??
+    (energyKj !== null ? Math.round((energyKj / 4.184) * 10) / 10 : null);
+
   return {
-    calories: find(["energy"], "kcal") ?? find(["energy (atwater general factors)", "energy"]),
-    proteinG: find(["protein"]),
-    carbsG: find(["carbohydrate, by difference", "carbohydrate"]),
-    fatG: find(["total lipid (fat)", "total lipid"]),
-    fibreG: find(["fiber, total dietary", "fiber"]),
-    sugarG: find(["sugars, total", "total sugars"]),
-    sodiumMg: find(["sodium, na", "sodium"], "mg"),
-    ironMg: find(["iron, fe", "iron"], "mg"),
-    calciumMg: find(["calcium, ca", "calcium"], "mg"),
-    vitaminAMcg: find(["vitamin a, rae"], "µg") ?? find(["vitamin a, rae"], "ug"),
-    vitaminCMg: find(["vitamin c, total ascorbic acid", "vitamin c"], "mg"),
-    vitaminDMcg: find(["vitamin d (d2 + d3)", "vitamin d"], "µg") ?? find(["vitamin d"], "ug"),
-    vitaminB12Mcg: find(["vitamin b-12", "vitamin b12"], "µg") ?? find(["vitamin b-12"], "ug"),
-    folateMcg: find(["folate, total", "folate"], "µg") ?? find(["folate"], "ug"),
-    potassiumMg: find(["potassium, k", "potassium"], "mg"),
-    magnesiumMg: find(["magnesium, mg", "magnesium"], "mg"),
-    zincMg: find(["zinc, zn", "zinc"], "mg"),
+    calories,
+    proteinG: findByIdOrNum([1003], ["203"]) ?? find(["protein"]),
+    carbsG:
+      findByIdOrNum([1005], ["205"]) ??
+      find(["carbohydrate, by difference", "carbohydrate"]),
+    fatG:
+      findByIdOrNum([1004], ["204"]) ??
+      find(["total lipid (fat)", "total lipid"]) ??
+      findByIdOrNum([1085], ["298"]) ??
+      find(["total fat (nlea)"]),
+    fibreG:
+      findByIdOrNum([1079], ["291"]) ?? find(["fiber, total dietary", "fiber"]),
+    sugarG:
+      findByIdOrNum([2000, 1063], ["269"]) ??
+      find(["sugars, total", "total sugars"]),
+    sodiumMg: findByIdOrNum([1093], ["307"], "mg") ?? find(["sodium, na", "sodium"], "mg"),
+    ironMg: findByIdOrNum([1089], ["303"], "mg") ?? find(["iron, fe", "iron"], "mg"),
+    calciumMg: findByIdOrNum([1087], ["301"], "mg") ?? find(["calcium, ca", "calcium"], "mg"),
+    vitaminAMcg:
+      findByIdOrNum([1106], ["320"]) ??
+      find(["vitamin a, rae"], "µg") ??
+      find(["vitamin a, rae"], "ug"),
+    vitaminCMg:
+      findByIdOrNum([1162], ["401"], "mg") ??
+      find(["vitamin c, total ascorbic acid", "vitamin c"], "mg"),
+    vitaminDMcg:
+      findByIdOrNum([1114], ["328"]) ??
+      find(["vitamin d (d2 + d3)", "vitamin d"], "µg") ??
+      find(["vitamin d"], "ug"),
+    vitaminB12Mcg:
+      findByIdOrNum([1178], ["418"]) ??
+      find(["vitamin b-12", "vitamin b12"], "µg") ??
+      find(["vitamin b-12"], "ug"),
+    folateMcg:
+      findByIdOrNum([1177], ["417"]) ??
+      find(["folate, total", "folate"], "µg") ??
+      find(["folate"], "ug"),
+    potassiumMg:
+      findByIdOrNum([1092], ["306"], "mg") ?? find(["potassium, k", "potassium"], "mg"),
+    magnesiumMg:
+      findByIdOrNum([1090], ["304"], "mg") ?? find(["magnesium, mg", "magnesium"], "mg"),
+    zincMg: findByIdOrNum([1095], ["309"], "mg") ?? find(["zinc, zn", "zinc"], "mg"),
   };
 }
 
@@ -404,6 +449,19 @@ async function importOpenFoodFactsIndia(report) {
           return typeof v === "number" && Number.isFinite(v) ? v * mult : null;
         };
 
+        // Guard against Open Food Facts India entries where contributors entered mg into sodium_100g (g)
+        const rawSodiumG = num("sodium_100g");
+        const rawSaltG = num("salt_100g");
+        let sodiumMg = null;
+        if (rawSodiumG !== null && rawSodiumG >= 0 && rawSodiumG <= 40) {
+          sodiumMg = rawSodiumG * 1000;
+        } else if (rawSaltG !== null && rawSaltG >= 0 && rawSaltG <= 100) {
+          sodiumMg = rawSaltG * 400;
+        } else if (rawSodiumG !== null && rawSodiumG > 40) {
+          // Leave suspicious unit-mismatched value for quarantine validator
+          sodiumMg = rawSodiumG * 1000;
+        }
+
         const raw = {
           calories: num("energy-kcal_100g"),
           proteinG: num("proteins_100g"),
@@ -411,7 +469,7 @@ async function importOpenFoodFactsIndia(report) {
           fatG: num("fat_100g"),
           fibreG: num("fiber_100g"),
           sugarG: num("sugars_100g"),
-          sodiumMg: num("sodium_100g", 1000) ?? num("salt_100g", 400),
+          sodiumMg,
           ironMg: num("iron_100g", 1000),
           calciumMg: num("calcium_100g", 1000),
           vitaminAMcg: num("vitamin-a_100g", 1_000_000),

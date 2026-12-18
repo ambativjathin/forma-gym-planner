@@ -138,11 +138,12 @@ export function DailyIntakeMeter({
     [gaps, profile]
   );
 
-  const caloriesConsumed = daily.totals.calories ?? 0;
-  const calorieRatio = Math.min(
-    1,
-    adjustedTargets.calories > 0 ? caloriesConsumed / adjustedTargets.calories : 0
-  );
+  const caloriesAreNull = daily.entries.length > 0 && daily.totals.calories === null;
+  const caloriesConsumed = daily.totals.calories;
+  const calorieRatio =
+    caloriesConsumed !== null && adjustedTargets.calories > 0
+      ? Math.min(1, caloriesConsumed / adjustedTargets.calories)
+      : 0;
   const ringRadius = 46;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringTargetOffset = ringCircumference * (1 - calorieRatio);
@@ -212,35 +213,38 @@ export function DailyIntakeMeter({
   const macroRows = [
     {
       label: "Protein",
-      current: daily.totals.proteinG ?? 0,
+      current: daily.entries.length > 0 ? daily.totals.proteinG : 0,
       target: adjustedTargets.proteinG,
       unit: "g",
       color: "bg-[var(--terracotta)]",
     },
     {
       label: "Carbs",
-      current: daily.totals.carbsG ?? 0,
+      current: daily.entries.length > 0 ? daily.totals.carbsG : 0,
       target: adjustedTargets.carbsG,
       unit: "g",
-      color: "bg-[var(--mustard)]",
+      color: "bg-[var(--accent)]",
     },
     {
       label: "Fat",
-      current: daily.totals.fatG ?? 0,
+      current: daily.entries.length > 0 ? daily.totals.fatG : 0,
       target: adjustedTargets.fatG,
       unit: "g",
       color: "bg-[var(--dusty-blue)]",
     },
     {
       label: "Fibre",
-      current: daily.totals.fibreG ?? 0,
+      current: daily.entries.length > 0 ? daily.totals.fibreG : 0,
       target: microTargets.fibreG,
       unit: "g",
       color: "bg-[var(--olive)]",
     },
   ];
 
-  const remainingKcal = Math.round(adjustedTargets.calories - caloriesConsumed);
+  const remainingKcal =
+    caloriesConsumed !== null
+      ? Math.round(adjustedTargets.calories - caloriesConsumed)
+      : null;
 
   return (
     <section
@@ -336,7 +340,9 @@ export function DailyIntakeMeter({
                 textAnchor="middle"
                 className="fill-[var(--ink)] text-base font-bold font-mono"
               >
-                {Math.round(caloriesConsumed)}
+                {caloriesAreNull
+                  ? "N/A"
+                  : Math.round(caloriesConsumed ?? 0)}
               </text>
               <text
                 x="56"
@@ -352,12 +358,17 @@ export function DailyIntakeMeter({
                 Energy Balance
               </p>
               <p className="text-sm font-bold break-words">
-                {remainingKcal >= 0
+                {caloriesAreNull
+                  ? "Not available (missing energy data)"
+                  : remainingKcal !== null && remainingKcal >= 0
                   ? `${remainingKcal} kcal remaining`
-                  : `${Math.abs(remainingKcal)} kcal above target`}
+                  : remainingKcal !== null
+                  ? `${Math.abs(remainingKcal)} kcal above target`
+                  : `${adjustedTargets.calories} kcal target`}
               </p>
               <p className="text-[var(--muted)]">
                 {daily.entries.length} {daily.entries.length === 1 ? "entry" : "entries"} logged
+                {daily.missingNutrients.length > 0 && " · partial data"}
               </p>
             </div>
           </div>
@@ -377,22 +388,25 @@ export function DailyIntakeMeter({
 
         <div className="md:col-span-7 space-y-3">
           {macroRows.map((row) => {
-            const pct = Math.min(
-              100,
-              row.target > 0 ? Math.round((row.current / row.target) * 100) : 0
-            );
+            const isMissing = row.current === null;
+            const pct =
+              !isMissing && row.target > 0
+                ? Math.min(100, Math.round((row.current / row.target) * 100))
+                : 0;
             return (
               <div key={row.label} className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="font-bold uppercase">{row.label}</span>
                   <span>
-                    {Math.round(row.current * 10) / 10} / {row.target} {row.unit} ({pct}%)
+                    {isMissing
+                      ? `not available / ${row.target} ${row.unit}`
+                      : `${Math.round(row.current * 10) / 10} / ${row.target} ${row.unit} (${pct}%)`}
                   </span>
                 </div>
-                <div className="h-3.5 w-full border-[2px] border-[var(--border)] bg-[var(--bg)] overflow-hidden">
+                <div className="h-3 w-full rounded bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
                   <div
                     data-pct={pct}
-                    className={`intake-bar-fill h-full ${row.color}`}
+                    className={`intake-bar-fill h-full ${isMissing ? "bg-[var(--border)]" : row.color}`}
                     style={{ transform: `scaleX(${pct / 100})`, transformOrigin: "left center" }}
                   />
                 </div>
@@ -576,14 +590,20 @@ export function DailyIntakeMeter({
         </p>
         <div className="grid grid-cols-7 gap-1.5 items-end">
           {weeklyTrend.map((day) => {
-            const pct = trackerPrefs.hideCalories
-              ? Math.min(100, Math.round((day.proteinG / Math.max(1, adjustedTargets.proteinG)) * 100))
-              : Math.min(100, Math.round((day.calories / Math.max(1, adjustedTargets.calories)) * 100));
+            const value = trackerPrefs.hideCalories ? day.proteinG : day.calories;
+            const target = trackerPrefs.hideCalories
+              ? adjustedTargets.proteinG
+              : adjustedTargets.calories;
+            const isMissing = value === null;
+            const pct =
+              !isMissing && target > 0
+                ? Math.min(100, Math.round((value / Math.max(1, target)) * 100))
+                : 0;
             return (
               <div key={day.date} className="text-center space-y-1">
-                <div className="h-16 w-full border-[2px] border-[var(--border)] bg-[var(--bg)] flex items-end">
+                <div className="h-16 w-full rounded border border-[var(--border)] bg-[var(--bg)] flex items-end overflow-hidden">
                   <div
-                    className="w-full bg-[var(--terracotta)]"
+                    className={`w-full ${isMissing ? "bg-[var(--border)]" : "bg-[var(--terracotta)]"}`}
                     style={{ height: `${Math.max(day.entriesCount > 0 ? 8 : 0, pct)}%` }}
                   />
                 </div>
@@ -591,9 +611,11 @@ export function DailyIntakeMeter({
                   {day.date.slice(5)}
                 </p>
                 <p className="text-[10px] font-mono text-[var(--muted)]">
-                  {trackerPrefs.hideCalories
-                    ? `${Math.round(day.proteinG)}g P`
-                    : `${Math.round(day.calories)}`}
+                  {isMissing
+                    ? "N/A"
+                    : trackerPrefs.hideCalories
+                    ? `${Math.round(value)}g P`
+                    : `${Math.round(value)}`}
                 </p>
               </div>
             );

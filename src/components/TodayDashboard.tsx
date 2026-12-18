@@ -453,10 +453,16 @@ export function TodayDashboard({ forceEdit = false }: { forceEdit?: boolean }) {
                 <p className="text-xs font-mono text-[#9296A1] tabular-nums">
                   {intake && intake.entries.length > 0
                     ? `${
-                        !prefs?.hideCalories && intake.totals.calories !== null
-                          ? `${Math.round(intake.totals.calories)} kcal · `
+                        !prefs?.hideCalories
+                          ? intake.totals.calories !== null
+                            ? `${Math.round(intake.totals.calories)} kcal · `
+                            : "kcal not available · "
                           : ""
-                      }${Math.round(intake.totals.proteinG ?? 0)}g protein`
+                      }${
+                        intake.totals.proteinG !== null
+                          ? `${Math.round(intake.totals.proteinG)}g protein`
+                          : "protein not available"
+                      }`
                     : "No meals logged yet"}
                 </p>
               </div>

@@ -389,13 +389,18 @@ export function aggregateDailyIntake(
 export function buildWeeklyTrend(
   logs: FoodLogEntry[],
   dates: string[]
-): { date: string; calories: number; proteinG: number; entriesCount: number }[] {
+): {
+  date: string;
+  calories: number | null;
+  proteinG: number | null;
+  entriesCount: number;
+}[] {
   return dates.map((d) => {
     const agg = aggregateDailyIntake(logs, d);
     return {
       date: d,
-      calories: agg.totals.calories ?? 0,
-      proteinG: agg.totals.proteinG ?? 0,
+      calories: agg.entries.length > 0 ? agg.totals.calories : 0,
+      proteinG: agg.entries.length > 0 ? agg.totals.proteinG : 0,
       entriesCount: agg.entries.length,
     };
   });
@@ -421,14 +426,16 @@ export function findMainNutrientGaps(
   for (const key of keys) {
     const target = targets[key];
     if (!target || target <= 0) continue;
-    const current = totals[key] ?? 0;
-    const percent = Math.round((current / target) * 100);
+    const rawCurrent = totals[key];
+    // Never coerce missing/null totals to 0% gaps
+    if (rawCurrent === null || rawCurrent === undefined) continue;
+    const percent = Math.round((rawCurrent / target) * 100);
     if (percent < 75) {
       gaps.push({
         key,
         label: NUTRIENT_META[key].label,
         unit: NUTRIENT_META[key].unit,
-        current: roundNutrient(current),
+        current: roundNutrient(rawCurrent),
         target,
         percent,
       });

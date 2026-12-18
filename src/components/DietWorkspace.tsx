@@ -934,8 +934,9 @@ export function DietWorkspace() {
             Nutrition Data Cross-Referencer
           </h2>
           <p className="text-xs text-[var(--muted)] mt-0.5">
-            Compare per-100g figures across USDA FoodData Central, Open Food
-            Facts, and IFCT 2017 (ICMR-NIN) for Indian foods.
+            Compare per-100g figures across the local food index (Anuvaad INDB,
+            USDA FoodData Central, Open Food Facts India, Forma Recipes) and
+            live USDA/Open Food Facts lookups.
           </p>
         </div>
 

@@ -144,11 +144,23 @@ describe("intakeTracker", () => {
     expect(training.calories).toBe(2400);
     expect(training.proteinG).toBe(155);
 
-    const gaps = findMainNutrientGaps(emptyNutrients(), female.targets, 3);
+    // All-null totals must NOT be coerced to 0% gaps
+    expect(findMainNutrientGaps(emptyNutrients(), female.targets, 3)).toEqual([]);
+
+    // Measured low totals DO surface ranked nutrient gaps
+    const measuredLow = {
+      ...emptyNutrients(),
+      proteinG: 20,
+      fibreG: 4,
+      ironMg: 2,
+      calciumMg: 150,
+    };
+    const gaps = findMainNutrientGaps(measuredLow, female.targets, 3);
     const suggestions = suggestFoodsForGaps(gaps, {
       dietType: "vegan",
       allergies: ["peanuts"],
     });
+    expect(gaps.length).toBeGreaterThan(0);
     expect(suggestions.length).toBeGreaterThan(0);
     expect(
       suggestions.every((s) => !(s.allergens ?? []).includes("peanuts"))

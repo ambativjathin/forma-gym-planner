@@ -445,7 +445,14 @@ export function validateAndNormalizeNutrients(raw, foodName = "") {
     return { nutrients: out, warnings, rejectedReason };
   }
 
-  if (out.sodiumMg !== null && out.sodiumMg > 40000) {
+  const isPureSalt = /\b(salt|namak)\b/i.test(foodName) && !/\b(soup|biscuit|chips|namkeen|ketchup|sauce|mix|lassi|salted)\b/i.test(foodName);
+  const maxAllowedSodiumMg = isPureSalt ? 40000 : 10000;
+  if (out.sodiumMg !== null && out.sodiumMg > maxAllowedSodiumMg) {
+    rejectedReason = `Outlier sodium (${out.sodiumMg}mg/100g > ${maxAllowedSodiumMg}mg)`;
+    return { nutrients: out, warnings, rejectedReason };
+  }
+
+  if (out.sodiumMg !== null && out.sodiumMg > 5000 && !isPureSalt) {
     warnings.push(`High sodium (${out.sodiumMg}mg/100g)`);
   }
 
@@ -456,6 +463,12 @@ export function validateAndNormalizeNutrients(raw, foodName = "") {
     out.fatG !== null
   ) {
     const estKcal = out.proteinG * 4 + out.carbsG * 4 + out.fatG * 9;
+    const denom = Math.max(out.calories, estKcal, 1);
+    const relDiff = Math.abs(estKcal - out.calories) / denom;
+    if (Math.max(out.calories, estKcal) > 60 && relDiff > 0.6) {
+      rejectedReason = `Atwater energy mismatch (${out.calories} kcal vs Atwater ${Math.round(estKcal)} kcal, ${(relDiff * 100).toFixed(0)}% diff)`;
+      return { nutrients: out, warnings, rejectedReason };
+    }
     if (out.calories > 30 && Math.abs(estKcal - out.calories) / out.calories > 0.45) {
       warnings.push(
         `Calorie-macro mismatch for "${foodName}": reported ${out.calories} kcal vs Atwater ${Math.round(estKcal)} kcal`

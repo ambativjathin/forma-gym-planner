@@ -31,6 +31,7 @@ import type {
   SexOption,
   UserProfile,
 } from "@/types/fitness";
+import { calculateNutritionTargets } from "@/lib/nutrition/calculator";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useAuthScope } from "./AuthProvider";
@@ -558,15 +559,14 @@ export function OnboardingWizard() {
               </div>
             </div>
 
-            {(profile.age < 18 ||
-              profile.isPregnantOrNursing ||
-              profile.medicalConditions.length > 0) && (
-              <div className="rounded-[4px] bg-[var(--terracotta)] text-[#141414] p-3.5 flex items-start gap-2.5 text-xs font-medium">
+            {calculateNutritionTargets(profile).deficitBlocked && (
+              <div className="rounded-md bg-[var(--terracotta)] text-[#0B0C0E] p-3.5 flex items-start gap-2.5 text-xs font-medium">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>
-                  Safety mode active: Calorie deficits are disabled for your
-                  profile. We recommend reviewing your plan with a healthcare
-                  professional.
+                  Safety mode active:{" "}
+                  {calculateNutritionTargets(profile).safetyReasons.join(", ")}.
+                  Calorie deficits are disabled for your profile. We recommend
+                  reviewing your plan with a healthcare professional.
                 </span>
               </div>
             )}
@@ -936,13 +936,16 @@ export function OnboardingWizard() {
                   </label>
                 </div>
 
-                {((profile.age > 0 && profile.age < 18) ||
-                  profile.isPregnantOrNursing ||
-                  profile.medicalConditions.length > 0) && (
-                  <div className="border-[2px] border-[var(--border)] bg-[var(--mustard)]/30 p-3 text-xs font-medium">
-                    <strong>Safety Guardrail:</strong> No calorie deficit will be applied for under-18, pregnant/nursing, or medical-condition profiles. Please speak to a qualified healthcare professional before starting.
-                  </div>
-                )}
+                {profile.age > 0 &&
+                  profile.heightCm > 0 &&
+                  profile.weightKg > 0 &&
+                  calculateNutritionTargets(profile).deficitBlocked && (
+                    <div className="rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-3 text-xs text-[#EDEDEF]">
+                      <strong>Safety Guardrail:</strong> No calorie deficit will be applied (
+                      {calculateNutritionTargets(profile).safetyReasons.join(", ")}). Please speak
+                      to a qualified healthcare professional before starting.
+                    </div>
+                  )}
 
                 <label className="flex items-start gap-2.5 border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 text-xs cursor-pointer">
                   <input
