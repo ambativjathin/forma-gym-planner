@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { evaluateCoachGuardrails } from "@/lib/coach/coachGuardrails";
+import {
+  evaluateCoachGuardrails,
+  formatProposedActionReply,
+} from "@/lib/coach/coachGuardrails";
 import {
   buildRateLimitIdentity,
   checkRateLimit,
@@ -161,20 +164,20 @@ export async function POST(req: NextRequest) {
 
   if (!geminiKey && !openaiKey) {
     const readiness = (contextObj.readiness as number | null | undefined) ?? null;
-    const reply =
+    const proposedAction =
       readiness !== null && readiness < 50
-        ? `Your readiness is currently ${readiness}/100. I recommend lightening your next session by ~15% or focusing on mobility and hydration today.`
-        : "Your current plan and intake logs are synced. Ask about adjusting your training days, lightening a session, or hitting protein targets—changes always require your confirmation.";
+        ? {
+            type: "lighten_next_session" as const,
+            summary: "Reduce working weights by 15% on your next session.",
+            payload: { deloadPercent: 15 },
+          }
+        : null;
+    const reply = proposedAction
+      ? formatProposedActionReply(proposedAction)
+      : "Your current plan and intake logs are synced. Ask about adjusting your training days, lightening a session, or hitting protein targets—changes always require your confirmation.";
     return NextResponse.json({
       reply,
-      proposedAction:
-        readiness !== null && readiness < 50
-          ? {
-              type: "lighten_next_session",
-              summary: "Reduce working weights by 15% on your next session.",
-              payload: { deloadPercent: 15 },
-            }
-          : null,
+      proposedAction,
     });
   }
 
@@ -253,6 +256,13 @@ export async function POST(req: NextRequest) {
         reply:
           "I reviewed your plan and logs. Could you rephrase your question around training volume, recovery, or meal targets?",
         proposedAction: null,
+      });
+    }
+
+    if (parsed.proposedAction) {
+      return NextResponse.json({
+        reply: formatProposedActionReply(parsed.proposedAction),
+        proposedAction: parsed.proposedAction,
       });
     }
 

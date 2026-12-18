@@ -54,3 +54,32 @@ export function evaluateCoachGuardrails(message: string): GuardrailResult {
 
   return { blocked: false };
 }
+
+export interface CoachProposedAction {
+  type: "lighten_next_session" | "update_training_days";
+  summary: string;
+  payload: { trainingDaysPerWeek?: number; deloadPercent?: number };
+}
+
+/**
+ * Generates deterministic, non-misleading reply wording whenever a Coach
+ * response includes a `proposedAction` so the assistant never falsely claims
+ * a plan change has already been applied before the user confirms.
+ */
+export function formatProposedActionReply(action: CoachProposedAction): string {
+  if (action.type === "update_training_days") {
+    const days = action.payload.trainingDaysPerWeek;
+    if (typeof days === "number" && Number.isFinite(days)) {
+      const clamped = Math.max(1, Math.min(6, Math.round(days)));
+      return `I can change your schedule to ${clamped} training day${clamped === 1 ? "" : "s"} per week. Nothing has been changed yet—please confirm below to apply.`;
+    }
+    return "I can update your weekly training days. Nothing has been changed yet—please confirm below to apply.";
+  }
+
+  const pct = action.payload.deloadPercent;
+  if (typeof pct === "number" && Number.isFinite(pct)) {
+    const clamped = Math.max(5, Math.min(40, Math.round(pct)));
+    return `I can lighten your next session by ${clamped}%. Nothing has been changed yet—please confirm below to apply.`;
+  }
+  return "I can lighten your next session. Nothing has been changed yet—please confirm below to apply.";
+}

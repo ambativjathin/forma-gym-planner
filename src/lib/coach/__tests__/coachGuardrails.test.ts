@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateCoachGuardrails,
+  formatProposedActionReply,
   MAX_COACH_MESSAGE_LENGTH,
 } from "../coachGuardrails";
 
@@ -34,5 +35,24 @@ describe("evaluateCoachGuardrails", () => {
       "How should I progress my bench press next week?"
     );
     expect(normal.blocked).toBe(false);
+  });
+
+  it("generates deterministic confirmation wording for proposed plan changes (S-01)", () => {
+    const daysReply = formatProposedActionReply({
+      type: "update_training_days",
+      summary: "Change training schedule to 3 days per week",
+      payload: { trainingDaysPerWeek: 3 },
+    });
+    expect(daysReply).toContain("3 training days");
+    expect(daysReply).toContain("confirm below");
+    expect(daysReply.toLowerCase()).not.toContain("i have updated");
+
+    const deloadReply = formatProposedActionReply({
+      type: "lighten_next_session",
+      summary: "Reduce working weights by 15%",
+      payload: { deloadPercent: 15 },
+    });
+    expect(deloadReply).toContain("15%");
+    expect(deloadReply).toContain("confirm below");
   });
 });

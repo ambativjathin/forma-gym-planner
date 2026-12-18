@@ -22,6 +22,29 @@ describe("difficultyRules, normalization, and beginner safety", () => {
     expect(deriveExerciseDifficulty("Mystery Unusual Move", "medicine ball")).toBe("unrated");
   });
 
+  it("never labels the 14 audit-flagged advanced/unstable exercises as beginner (F-01)", () => {
+    const flagged: [string, string][] = [
+      ["Glute-ham Raise", "body weight"],
+      ["Incline Push Up Depth Jump", "body weight"],
+      ["Inverse Leg Curl (bench Support)", "body weight"],
+      ["Side Plank Hip Adduction", "body weight"],
+      ["Captains Chair Straight Leg Raise", "body weight"],
+      ["Vertical Leg Raise (on Parallel Bars)", "body weight"],
+      ["Suspended Reverse Crunch", "body weight"],
+      ["Dumbbell Side Plank With Rear Fly", "dumbbell"],
+      ["Dumbbell Biceps Curl V Sit On Bosu Ball", "dumbbell"],
+      ["Dumbbell One Leg Fly On Exercise Ball", "dumbbell"],
+      ["Dumbbell Pullover Hip Extension On Exercise Ball", "dumbbell"],
+      ["Dumbbell Step Up Single Leg Balance With Bicep Curl", "dumbbell"],
+      ["Dumbbell Bicep Curl With Stork Stance", "dumbbell"],
+      ["Dumbbell Tricep Kickback With Stork Stance", "dumbbell"],
+    ];
+    for (const [name, eq] of flagged) {
+      expect(deriveExerciseDifficulty(name, eq), name).not.toBe("beginner");
+    }
+    expect(DATASET_EXERCISES.every((e) => e.primaryMuscle !== null)).toBe(true);
+  });
+
   it("never gives beginners advanced or unrated exercises in planGenerator", () => {
     const picked = pickExercisesForMuscles(
       ["chest", "back", "quads", "core"],

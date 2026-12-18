@@ -6,17 +6,7 @@ import {
   checkRateLimit,
 } from "@/lib/security/rateLimit";
 import { videoQuerySchema } from "@/lib/security/validation";
-
-const REPUTABLE_CHANNELS = [
-  "jeff nippard",
-  "renaissance periodization",
-  "squat university",
-  "jeremy ethier",
-  "alan thrall",
-  "athlean-x",
-  "megsquats",
-  "rp strength",
-];
+import { selectBestVideoCandidate } from "@/lib/workouts/videoRanker";
 
 interface VideoLookupResult {
   videoId: string | null;
@@ -90,12 +80,7 @@ export async function GET(req: NextRequest) {
         };
 
         const items = (data.items ?? []).filter((it) => it.id?.videoId);
-        const preferred =
-          items.find((it) =>
-            REPUTABLE_CHANNELS.some((ch) =>
-              (it.snippet?.channelTitle || "").toLowerCase().includes(ch)
-            )
-          ) ?? items[0];
+        const preferred = selectBestVideoCandidate(exercise, items);
 
         if (preferred?.id?.videoId) {
           const result: VideoLookupResult = {

@@ -12,7 +12,6 @@ const ADVANCED_PATTERNS = [
   "front lever",
   "back lever",
   "human flag",
-  "muscle-up",
   "muscle up",
   "handstand",
   "pistol",
@@ -20,31 +19,39 @@ const ADVANCED_PATTERNS = [
   "sissy squat",
   "nordic",
   "glute ham",
+  "inverse leg curl",
   "snatch",
   "clean",
   "jerk",
   "arm slinger",
   "hanging",
   "windshield wiper",
-  "l-sit",
-  "v-sit",
+  "l sit",
+  "v sit",
   "one arm",
-  "one-arm",
   "single arm",
-  "single-arm",
+  "one leg",
+  "single leg",
   "weighted",
   "plyo",
   "clap",
   "explosive",
+  "depth jump",
   "ring ",
   "rings",
   "iron cross",
-  "turkish get-up",
+  "turkish get up",
   "ab wheel",
   "rollout",
   "zercher",
   "jefferson",
   "overhead squat",
+  "suspended",
+  "bosu",
+  "stork stance",
+  "side plank",
+  "captains chair",
+  "vertical leg raise",
 ];
 
 const INTERMEDIATE_PATTERNS = [
@@ -54,9 +61,7 @@ const INTERMEDIATE_PATTERNS = [
   "ez barbell",
   "olympic",
   "trap bar",
-  "pull-up",
   "pull up",
-  "chin-up",
   "chin up",
   "dip",
   "deadlift",
@@ -73,93 +78,116 @@ const INTERMEDIATE_PATTERNS = [
   "assisted",
   "decline",
   "incline",
-  "push-up",
   "push up",
   "inverted row",
   "hip thrust",
   "bench press",
+  "exercise ball",
+  "stability ball",
+  "upright row",
+  "good morning",
 ];
 
-const BEGINNER_BODYWEIGHT_PATTERNS = [
-  "wall ",
-  "knee ",
-  "kneeling",
-  "incline push",
+const BEGINNER_ALLOWLIST_PATTERNS = [
+  "wall push up",
+  "knee push up",
+  "incline push up",
   "glute bridge",
   "bird dog",
   "dead bug",
   "plank",
   "crunch",
   "march",
-  "step-up",
   "step up",
   "calf raise",
   "jumping jack",
   "stretch",
   "cat cow",
   "child",
-  "seated ",
-  "lying ",
-];
-
-const BEGINNER_ISOLATION_PATTERNS = [
-  "curl",
-  "pushdown",
-  "extension",
-  "raise",
-  "fly",
-  "pulldown",
-  "row",
+  "seated biceps curl",
+  "seated bicep curl",
+  "standing biceps curl",
+  "standing bicep curl",
+  "hammer curl",
+  "concentration curl",
+  "wrist curl",
+  "biceps curl",
+  "bicep curl",
+  "triceps kickback",
+  "tricep kickback",
+  "lateral raise",
+  "front raise",
+  "rear fly",
+  "reverse fly",
   "chest press",
   "shoulder press",
+  "lat pulldown",
+  "seated row",
+  "leg extension",
+  "leg curl",
+  "hip abduction",
+  "hip adduction",
   "shrug",
-  "kickback",
+  "bent over row",
 ];
 
 /**
- * Derives exercise difficulty using explicit, documented rules.
- * Never defaults unknown exercises to "beginner" — unknowns are labeled "unrated".
+ * Derives exercise difficulty using explicit, documented rules with hyphen
+ * normalisation and an inverted allowlist for beginner:
+ * 1. Check ADVANCED_PATTERNS unconditionally before any exception.
+ * 2. Only simple allowlisted patterns on basic gear earn "beginner".
+ * 3. Compound/loaded movements default to "intermediate"; unknowns stay "unrated".
  */
 export function deriveExerciseDifficulty(
   name: string,
   equipment: string
 ): ExerciseDifficulty {
-  const n = name.toLowerCase().trim();
-  const eq = equipment.toLowerCase().trim();
+  const n = name.toLowerCase().replace(/[-_]/g, " ").replace(/\s+/g, " ").trim();
+  const eq = equipment
+    .toLowerCase()
+    .replace(/[-_]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
+  // 1. Advanced ALWAYS wins before any exception
   if (ADVANCED_PATTERNS.some((p) => n.includes(p))) {
     return "advanced";
+  }
+
+  // 2. Simple bodyweight/wall/knee regressions that explicitly earn beginner
+  const isBasicBeginnerGear =
+    eq === "body weight" ||
+    eq === "bodyweight" ||
+    eq === "dumbbell" ||
+    eq === "band" ||
+    eq === "resistance band" ||
+    eq === "leverage machine" ||
+    eq === "machine";
+
+  if (
+    (n.includes("wall push up") ||
+      n.includes("knee push up") ||
+      n === "incline push up") &&
+    !eq.includes("barbell")
+  ) {
+    return "beginner";
   }
 
   if (
     eq.includes("barbell") ||
     eq.includes("kettlebell") ||
     eq.includes("olympic") ||
+    eq.includes("smith machine") ||
     INTERMEDIATE_PATTERNS.some((p) => n.includes(p))
   ) {
-    // Allow wall/knee/incline push-up or basic machine isolation to still be beginner if explicitly matched
-    if (
-      (n.includes("wall ") || n.includes("knee ") || n.includes("incline push")) &&
-      !eq.includes("barbell")
-    ) {
-      return "beginner";
-    }
     return "intermediate";
   }
 
-  if (BEGINNER_BODYWEIGHT_PATTERNS.some((p) => n.includes(p))) {
-    return "beginner";
-  }
-
-  const isBeginnerGear =
-    eq === "body weight" ||
-    eq === "bodyweight" ||
-    eq === "dumbbell" ||
-    eq === "band" ||
-    eq === "resistance band" ||
-    eq.includes("machine");
-
-  if (isBeginnerGear && BEGINNER_ISOLATION_PATTERNS.some((p) => n.includes(p))) {
+  // 3. Inverted allowlist: beginner must be explicitly earned
+  if (
+    isBasicBeginnerGear &&
+    BEGINNER_ALLOWLIST_PATTERNS.some((p) => n.includes(p))
+  ) {
     return "beginner";
   }
 
