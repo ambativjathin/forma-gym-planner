@@ -310,7 +310,11 @@ export function DailyIntakeMeter({
               viewBox="0 0 112 112"
               className="h-28 w-28 shrink-0"
               role="img"
-              aria-label={`Calories consumed: ${Math.round(caloriesConsumed)} of ${adjustedTargets.calories} kcal`}
+              aria-label={
+                caloriesConsumed === null
+                  ? `Calories consumed: not available of ${adjustedTargets.calories} kcal`
+                  : `Calories consumed: ${Math.round(caloriesConsumed)} of ${adjustedTargets.calories} kcal`
+              }
             >
               <circle
                 cx="56"
@@ -388,19 +392,20 @@ export function DailyIntakeMeter({
 
         <div className="md:col-span-7 space-y-3">
           {macroRows.map((row) => {
-            const isMissing = row.current === null;
+            const currentVal = row.current;
+            const isMissing = currentVal === null;
             const pct =
-              !isMissing && row.target > 0
-                ? Math.min(100, Math.round((row.current / row.target) * 100))
+              currentVal !== null && row.target > 0
+                ? Math.min(100, Math.round((currentVal / row.target) * 100))
                 : 0;
             return (
               <div key={row.label} className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="font-bold uppercase">{row.label}</span>
                   <span>
-                    {isMissing
+                    {currentVal === null
                       ? `not available / ${row.target} ${row.unit}`
-                      : `${Math.round(row.current * 10) / 10} / ${row.target} ${row.unit} (${pct}%)`}
+                      : `${Math.round(currentVal * 10) / 10} / ${row.target} ${row.unit} (${pct}%)`}
                   </span>
                 </div>
                 <div className="h-3 w-full rounded bg-[var(--bg)] border border-[var(--border)] overflow-hidden">

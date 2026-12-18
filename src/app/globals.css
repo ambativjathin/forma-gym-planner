@@ -10,7 +10,7 @@
   --surface-alt: #1c1f26;
   --ink: #ededef;
   --muted: #9296a1;
-  --muted-2: #5a5e6b;
+  --muted-2: #8a8e9b;
   --border: #252830;
   --shadow-color: transparent;
 
@@ -27,7 +27,7 @@
   /* Legacy token aliases mapped to Carbon & Amber palette */
   --terracotta: #f59e0b;
   --terracotta-hover: #d97706;
-  --mustard: #1c1f26;
+  --mustard: #f59e0b;
   --olive: #22c55e;
   --olive-hover: #16a34a;
   --dusty-blue: #9296a1;

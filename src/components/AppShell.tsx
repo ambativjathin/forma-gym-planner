@@ -10,6 +10,7 @@ import {
   Dumbbell,
   LayoutGrid,
   LogOut,
+  Menu,
   MessageSquare,
   Settings,
   Utensils,
@@ -46,7 +47,7 @@ function GoogleLogo({ className = "h-4 w-4" }: { className?: string }) {
 const PRIMARY_NAV = [
   { href: "/", label: "Today", icon: CalendarDays },
   { href: "/workouts", label: "Programs", icon: LayoutGrid },
-  { href: "/planner", label: "Progress", icon: Activity },
+  { href: "/planner", label: "Planner", icon: Activity },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -54,8 +55,7 @@ const MOBILE_NAV = [
   { href: "/", label: "Today", icon: CalendarDays },
   { href: "/workouts", label: "Programs", icon: LayoutGrid },
   { href: "/diet", label: "Diet", icon: Utensils },
-  { href: "/planner", label: "Progress", icon: Activity },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/planner", label: "Planner", icon: Activity },
 ] as const;
 
 const SECONDARY_NAV = [
@@ -81,19 +81,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (typeof window === "undefined") return null;
     return fitnessRepo.getProfile(userScope)?.name?.trim() || null;
   });
+  const [hasLiveSession, setHasLiveSession] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   useEffect(() => {
-    const syncName = () => {
+    const syncNameAndSession = () => {
       const prof = fitnessRepo.getProfile(userScope);
       setCustomName(prof?.name?.trim() || null);
+      setHasLiveSession(Boolean(fitnessRepo.getLiveWorkout(userScope)));
     };
-    const timer = setTimeout(syncName, 0);
-    window.addEventListener("forma-profile-updated", syncName);
+    const timer = setTimeout(syncNameAndSession, 0);
+    window.addEventListener("forma-profile-updated", syncNameAndSession);
+    window.addEventListener("forma-storage-updated", syncNameAndSession);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("forma-profile-updated", syncName);
+      window.removeEventListener("forma-profile-updated", syncNameAndSession);
+      window.removeEventListener("forma-storage-updated", syncNameAndSession);
     };
-  }, [userScope]);
+  }, [userScope, pathname]);
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -179,7 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="pt-4 border-t border-[#252830] space-y-1">
-            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-[#5A5E6B]">
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-[#8A8E9B]">
               Tools
             </p>
             {SECONDARY_NAV.map((item) => {
@@ -208,13 +213,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-3 border-t border-[#252830] space-y-2">
-          <Link
-            href="/workouts/live"
-            className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-md bg-[#15171B] border border-[#252830] hover:border-[#323640] text-xs font-medium text-[#EDEDEF] transition-colors"
-          >
-            <Dumbbell className="h-3.5 w-3.5 text-[#F59E0B]" />
-            Resume Session
-          </Link>
+          {hasLiveSession && (
+            <Link
+              href="/workouts/live"
+              className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-md bg-[#15171B] border border-[#252830] hover:border-[#323640] text-xs font-medium text-[#EDEDEF] transition-colors"
+            >
+              <Dumbbell className="h-3.5 w-3.5 text-[#F59E0B]" />
+              Resume Session
+            </Link>
+          )}
 
           {isGoogleSignedIn ? (
             <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md bg-[#15171B] border border-[#252830]">
@@ -240,23 +247,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-md bg-[#15171B] border border-[#252830] hover:border-[#323640] text-xs font-medium text-[#EDEDEF] cursor-pointer"
-            >
-              <GoogleLogo className="h-3.5 w-3.5 shrink-0" />
-              <span>Sign in with Google</span>
-            </button>
+            <p className="px-2 text-[11px] text-[#8A8E9B]">
+              Guest mode · Local storage
+            </p>
           )}
         </div>
       </aside>
 
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col md:pl-56 min-w-0">
-        {/* Mobile Quiet Top Header */}
-        <header className="no-print md:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between bg-[#0B0C0E] border-b border-[#252830]">
-          <Link href="/" className="flex items-center gap-2 text-[#EDEDEF]">
+        {/* Single Top Header (mobile brand + single DOM Sign-in control for all widths) */}
+        <header className="no-print sticky top-0 z-30 h-14 px-4 sm:px-6 flex items-center justify-between md:justify-end bg-[#0B0C0E] border-b border-[#252830]">
+          <Link href="/" className="md:hidden flex items-center gap-2 text-[#EDEDEF]">
             <FormaLogo className="h-7 w-7 shrink-0" />
             <span className="font-semibold text-base tracking-[-0.02em]">
               Forma
@@ -270,17 +272,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={signOutUser}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#15171B] border border-[#252830] text-xs font-medium text-[#EDEDEF] cursor-pointer"
               >
-                <span className="truncate max-w-[90px]">{displayName}</span>
+                <span className="truncate max-w-[120px]">{displayName}</span>
                 <LogOut className="h-3 w-3 text-[#9296A1]" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={signInWithGoogle}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#15171B] border border-[#252830] text-xs font-medium text-[#EDEDEF] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#15171B] border border-[#252830] hover:border-[#323640] text-xs font-medium text-[#EDEDEF] cursor-pointer"
               >
                 <GoogleLogo className="h-3.5 w-3.5 shrink-0" />
-                <span>Sign in</span>
+                <span>Sign in with Google</span>
               </button>
             )}
           </div>
@@ -307,24 +309,88 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
 
         <footer className="no-print border-t border-[#252830] bg-[#0B0C0E] pb-20 md:pb-6">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] text-[#5A5E6B]">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] text-[#8A8E9B]">
             <span>
               Educational fitness &amp; nutrition planner — not medical advice.
             </span>
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/legal/privacy" className="hover:text-[#9296A1]">
+              <Link href="/legal/privacy" className="hover:text-[#EDEDEF]">
                 Privacy
               </Link>
-              <Link href="/legal/terms" className="hover:text-[#9296A1]">
+              <Link href="/legal/terms" className="hover:text-[#EDEDEF]">
                 Terms
               </Link>
-              <Link href="/legal/sources" className="hover:text-[#9296A1]">
+              <Link href="/legal/sources" className="hover:text-[#EDEDEF]">
                 Data Sources
               </Link>
             </div>
           </div>
         </footer>
       </div>
+
+      {/* Mobile "More" Drawer (Exercises, Coach, Settings, optional Resume Session) */}
+      {mobileMoreOpen && (
+        <div
+          className="no-print md:hidden fixed inset-0 z-50 bg-black/60 flex items-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="More navigation links"
+          onClick={() => setMobileMoreOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-xl border-t border-[#252830] bg-[#15171B] p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-[#252830]">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#9296A1]">
+                More Tools
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileMoreOpen(false)}
+                aria-label="Close menu"
+                className="p-1 text-[#9296A1] hover:text-[#EDEDEF] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <Link
+              href="/exercises"
+              onClick={() => setMobileMoreOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-md bg-[#1C1F26] text-sm font-medium text-[#EDEDEF]"
+            >
+              <BookOpen className="h-4 w-4 text-[#F59E0B]" />
+              Exercises
+            </Link>
+            <Link
+              href="/coach"
+              onClick={() => setMobileMoreOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-md bg-[#1C1F26] text-sm font-medium text-[#EDEDEF]"
+            >
+              <MessageSquare className="h-4 w-4 text-[#F59E0B]" />
+              Coach
+            </Link>
+            <Link
+              href="/settings"
+              onClick={() => setMobileMoreOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-md bg-[#1C1F26] text-sm font-medium text-[#EDEDEF]"
+            >
+              <Settings className="h-4 w-4 text-[#9296A1]" />
+              Settings
+            </Link>
+            {hasLiveSession && (
+              <Link
+                href="/workouts/live"
+                onClick={() => setMobileMoreOpen(false)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-sm font-medium text-[#EDEDEF]"
+              >
+                <Dumbbell className="h-4 w-4 text-[#F59E0B]" />
+                Resume Session
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Mobile 5-Item Bottom Tab Bar */}
       <nav
@@ -347,6 +413,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setMobileMoreOpen((v) => !v)}
+          aria-expanded={mobileMoreOpen}
+          aria-label="More tools"
+          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
+            mobileMoreOpen ||
+            isRouteActive("/exercises") ||
+            isRouteActive("/coach") ||
+            isRouteActive("/settings")
+              ? "text-[#F59E0B]"
+              : "text-[#9296A1]"
+          }`}
+        >
+          <Menu className="h-4 w-4" />
+          <span>More</span>
+        </button>
       </nav>
     </div>
   );

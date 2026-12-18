@@ -1,5 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import importReport from "@/data/foodImportReport.json";
+
+export const metadata: Metadata = {
+  title: "Data Sources & Licences — Forma",
+  description:
+    "Attribution and licence provenance for Anuvaad INDB, USDA FoodData Central, Open Food Facts (ODbL extract), Exercise Dataset, and YouTube Data API.",
+  alternates: { canonical: "/legal/sources" },
+  openGraph: {
+    title: "Data Sources & Licences — Forma",
+    description:
+      "Attribution and licence provenance for Anuvaad INDB, USDA FoodData Central, Open Food Facts (ODbL extract), Exercise Dataset, and YouTube Data API.",
+    url: "https://forma-gym-planner.vercel.app/legal/sources",
+  },
+};
 
 const SOURCES = [
   {

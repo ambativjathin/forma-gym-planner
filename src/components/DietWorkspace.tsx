@@ -378,7 +378,7 @@ export function DietWorkspace() {
         </p>
         <Link
           href="/#plan-builder"
-          className="inline-flex items-center rounded-md bg-[var(--terracotta)] hover:bg-[var(--terracotta-hover)] text-white px-5 py-2.5 text-sm font-semibold transition-colors"
+          className="inline-flex items-center rounded-md bg-[var(--terracotta)] hover:bg-[var(--terracotta-hover)] text-[#0B0C0E] px-5 py-2.5 text-sm font-semibold transition-colors"
         >
           Build my plan
         </Link>

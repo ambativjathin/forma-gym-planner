@@ -28,8 +28,15 @@ export function SettingsWorkspace() {
     ? fitnessRepo.getTrackerPreferences(userScope)
     : { hideCalories: false, keepScannedPhotos: false };
 
-  const [hideCalories, setHideCalories] = useState(prefs.hideCalories);
-  const [keepPhotos, setKeepPhotos] = useState(prefs.keepScannedPhotos);
+  const [hideCalories, setHideCalories] = useState(false);
+  const [keepPhotos, setKeepPhotos] = useState(false);
+
+  React.useEffect(() => {
+    if (!hydrated) return;
+    const saved = fitnessRepo.getTrackerPreferences(userScope);
+    setHideCalories(saved.hideCalories);
+    setKeepPhotos(saved.keepScannedPhotos);
+  }, [hydrated, userScope]);
 
   const handleExport = () => {
     const bundle = fitnessRepo.exportBundle(userScope);
@@ -244,7 +251,7 @@ export function SettingsWorkspace() {
       </section>
 
       {/* Reminders */}
-      <RemindersPanel missedCount={0} onRescheduleMissed={() => {}} />
+      <RemindersPanel missedCount={0} />
 
       {/* Data Backup & Reset */}
       <section className="rounded-lg border border-[#252830] bg-[#15171B] p-5 space-y-3">

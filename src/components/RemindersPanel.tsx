@@ -17,7 +17,7 @@ export function RemindersPanel({
   onRescheduleMissed,
 }: {
   missedCount: number;
-  onRescheduleMissed: () => void;
+  onRescheduleMissed?: () => void;
 }) {
   const [settings, setSettings] = useState<ReminderSettings>(() => {
     const defaults: ReminderSettings = {
@@ -92,32 +92,32 @@ export function RemindersPanel({
   };
 
   return (
-    <section className="no-print nb-card bg-[var(--surface)] p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-[2px] border-[var(--border)] pb-3">
+    <section className="no-print rounded-lg border border-[#252830] bg-[#15171B] p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252830] pb-3">
         <div>
-          <p className="text-xs font-mono font-bold uppercase text-[var(--muted)]">
-            Offline Mode &amp; Reminders
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#9296A1]">
+            Offline Mode &amp; Reminders (In-App Only)
           </p>
-          <h2 className="font-display text-xl font-bold">
+          <h2 className="text-sm font-semibold text-[#EDEDEF] mt-0.5">
             Workout &amp; Meal Reminders
           </h2>
         </div>
 
         <div className="flex items-center gap-2">
           {!isOnline && (
-            <span className="inline-flex items-center gap-1 border-[2px] border-[var(--border)] bg-[var(--mustard)] text-[#141414] px-2.5 py-1 text-xs font-mono font-bold">
+            <span className="inline-flex items-center gap-1 rounded border border-[#252830] bg-[#F59E0B] text-[#0B0C0E] px-2.5 py-1 text-xs font-mono font-bold">
               <WifiOff className="h-3.5 w-3.5" /> Offline (Autosaving Locally)
             </span>
           )}
           <button
             type="button"
             onClick={requestNotificationPermission}
-            className="nb-btn inline-flex items-center gap-1.5 bg-[var(--bg)] px-3 py-1.5 text-xs font-bold"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#252830] bg-[#1C1F26] px-3 py-1.5 text-xs font-medium text-[#EDEDEF] hover:border-[#323640] cursor-pointer"
           >
             {permission === "granted" ? (
-              <Bell className="h-3.5 w-3.5 text-[var(--olive)]" />
+              <Bell className="h-3.5 w-3.5 text-[#22C55E]" />
             ) : (
-              <BellOff className="h-3.5 w-3.5" />
+              <BellOff className="h-3.5 w-3.5 text-[#9296A1]" />
             )}
             {permission === "granted"
               ? "Notifications Active"
@@ -127,15 +127,15 @@ export function RemindersPanel({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 flex items-center justify-between gap-2">
-          <label className="flex items-center gap-2 font-bold cursor-pointer">
+        <div className="rounded-md border border-[#252830] bg-[#0B0C0E] p-3 flex items-center justify-between gap-2">
+          <label className="flex items-center gap-2 font-medium text-[#EDEDEF] cursor-pointer">
             <input
               type="checkbox"
               checked={settings.workoutEnabled}
               onChange={(e) =>
                 updateSettings({ ...settings, workoutEnabled: e.target.checked })
               }
-              className="h-4 w-4 accent-[var(--terracotta)]"
+              className="h-4 w-4 accent-[#F59E0B]"
             />
             Workout Reminder
           </label>
@@ -146,19 +146,19 @@ export function RemindersPanel({
             onChange={(e) =>
               updateSettings({ ...settings, workoutTime: e.target.value })
             }
-            className="nb-input px-2 py-1 font-mono"
+            className="rounded border border-[#252830] bg-[#15171B] px-2 py-1 font-mono text-[#EDEDEF]"
           />
         </div>
 
-        <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 flex items-center justify-between gap-2">
-          <label className="flex items-center gap-2 font-bold cursor-pointer">
+        <div className="rounded-md border border-[#252830] bg-[#0B0C0E] p-3 flex items-center justify-between gap-2">
+          <label className="flex items-center gap-2 font-medium text-[#EDEDEF] cursor-pointer">
             <input
               type="checkbox"
               checked={settings.mealEnabled}
               onChange={(e) =>
                 updateSettings({ ...settings, mealEnabled: e.target.checked })
               }
-              className="h-4 w-4 accent-[var(--terracotta)]"
+              className="h-4 w-4 accent-[#F59E0B]"
             />
             Meal Log Reminder
           </label>
@@ -169,15 +169,15 @@ export function RemindersPanel({
             onChange={(e) =>
               updateSettings({ ...settings, mealTime: e.target.value })
             }
-            className="nb-input px-2 py-1 font-mono"
+            className="rounded border border-[#252830] bg-[#15171B] px-2 py-1 font-mono text-[#EDEDEF]"
           />
         </div>
       </div>
 
-      {missedCount > 0 && (
-        <div className="border-[2px] border-[var(--border)] bg-[var(--mustard)]/25 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      {missedCount > 0 && onRescheduleMissed && (
+        <div className="rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#EDEDEF]">
           <div className="flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 shrink-0" />
+            <CalendarClock className="h-4 w-4 shrink-0 text-[#F59E0B]" />
             <span>
               You have <strong>{missedCount}</strong> unfinished workout
               {missedCount > 1 ? "s" : ""} this week. Move them forward without
@@ -187,17 +187,17 @@ export function RemindersPanel({
           <button
             type="button"
             onClick={onRescheduleMissed}
-            className="nb-btn bg-[var(--terracotta)] text-[#141414] px-3 py-1 font-bold"
+            className="rounded-md bg-[#F59E0B] text-[#0B0C0E] px-3 py-1 font-semibold cursor-pointer"
           >
             Reschedule to Next Open Day
           </button>
         </div>
       )}
 
-      <p className="text-[11px] text-[var(--muted)]">
-        On iOS/iPadOS, push/web notifications require installing Forma to your
-        Home Screen first (Share → Add to Home Screen). If notification
-        permission is denied, Forma degrades gracefully with in-app reminders.
+      <p className="text-[11px] text-[#9296A1]">
+        Reminder preferences are saved locally on this device (in-app only;
+        background push scheduling is not active yet). On iOS/iPadOS, web
+        notifications require adding Forma to your Home Screen.
       </p>
 
       {testNotice && (

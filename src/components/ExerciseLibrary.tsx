@@ -12,13 +12,11 @@ import {
   Search,
   X,
 } from "lucide-react";
+import type { DatasetExercise } from "@/lib/workouts/datasetMapper";
 import {
-  DATASET_EXERCISES,
   filterDatasetExercises,
-  OTHER_RAW_EQUIPMENT,
-  UNIQUE_BODY_PARTS,
   type SortOption,
-} from "@/lib/workouts/exerciseLibrary";
+} from "@/lib/workouts/exerciseFilter";
 import { EQUIPMENT_GROUPS } from "@/lib/workouts/exerciseNormalization";
 
 const MUSCLE_OPTIONS = [
@@ -43,6 +41,50 @@ export function ExerciseLibrary() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const [exercises, setExercises] = useState<DatasetExercise[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/data/exercises-dataset.json")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<DatasetExercise[]>;
+      })
+      .then((data) => {
+        if (active) {
+          setExercises(Array.isArray(data) ? data : []);
+          setLoadingData(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setLoadError(true);
+          setLoadingData(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const uniqueBodyParts = useMemo(
+    () => Array.from(new Set(exercises.map((e) => e.bodyPart))).sort(),
+    [exercises]
+  );
+  const otherRawEquipment = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          exercises
+            .filter((e) => e.equipmentGroup === "Other")
+            .map((e) => e.equipmentRaw)
+        )
+      ).sort(),
+    [exercises]
+  );
 
   const [queryInput, setQueryInput] = useState(
     () => searchParams.get("q") ?? ""
@@ -124,7 +166,7 @@ export function ExerciseLibrary() {
 
   const filtered = useMemo(
     () =>
-      filterDatasetExercises(DATASET_EXERCISES, {
+      filterDatasetExercises(exercises, {
         query: debouncedQuery,
         muscle,
         equipment,
@@ -135,6 +177,7 @@ export function ExerciseLibrary() {
         sort,
       }),
     [
+      exercises,
       debouncedQuery,
       muscle,
       equipment,
@@ -228,7 +271,11 @@ export function ExerciseLibrary() {
       <section className="border-b-[3px] border-[var(--border)] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <span className="inline-block px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--olive)] text-[#141414] rounded-[2px]">
-            {DATASET_EXERCISES.length.toLocaleString()} Exercises · Normalized Library
+            {loadingData
+              ? "Loading exercise library..."
+              : loadError
+              ? "Could not load exercise library"
+              : `${exercises.length.toLocaleString()} Exercises · Normalized Library`}
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
             Exercise Library
@@ -353,7 +400,7 @@ export function ExerciseLibrary() {
           <div className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-mono font-bold uppercase">
-                Rare Equipment Items ({OTHER_RAW_EQUIPMENT.length})
+                Rare Equipment Items ({otherRawEquipment.length})
               </span>
               <button
                 type="button"
@@ -376,7 +423,7 @@ export function ExerciseLibrary() {
                 >
                   All Other
                 </button>
-                {OTHER_RAW_EQUIPMENT.map((rawEq) => (
+                {otherRawEquipment.map((rawEq) => (
                   <button
                     key={rawEq}
                     type="button"
@@ -463,7 +510,7 @@ export function ExerciseLibrary() {
                 className="nb-input w-full px-2.5 py-2 text-sm capitalize"
               >
                 <option value="all">All Body Parts</option>
-                {UNIQUE_BODY_PARTS.map((bp) => (
+                {uniqueBodyParts.map((bp) => (
                   <option key={bp} value={bp}>
                     {bp}
                   </option>

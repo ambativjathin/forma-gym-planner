@@ -37,6 +37,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/programs",
+        destination: "/workouts",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

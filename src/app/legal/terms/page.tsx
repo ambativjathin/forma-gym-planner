@@ -1,9 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Terms of Use & Medical Disclaimer — Forma",
+  description:
+    "Educational fitness and nutrition disclaimer, safety guidance, allergy notes, and terms of use for Forma.",
+  alternates: { canonical: "/legal/terms" },
+  openGraph: {
+    title: "Terms of Use & Medical Disclaimer — Forma",
+    description:
+      "Educational fitness and nutrition disclaimer, safety guidance, allergy notes, and terms of use for Forma.",
+    url: "https://forma-gym-planner.vercel.app/legal/terms",
+  },
+};
 
 export default function TermsPage() {
   return (
-    <article className="nb-card mx-auto max-w-3xl space-y-6 p-6 sm:p-8">
-      <header className="border-b-2 border-[var(--border)] pb-4 space-y-1">
+    <article className="mx-auto max-w-3xl rounded-lg border border-[#252830] bg-[#15171B] space-y-6 p-6 sm:p-8">
+      <header className="border-b border-[#252830] pb-4 space-y-1">
         <p className="text-xs font-mono uppercase tracking-widest text-[var(--terracotta)]">
           Legal
         </p>
