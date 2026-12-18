@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/share?sample=1",
     "/legal/privacy",
     "/legal/terms",
+    "/legal/sources",
   ];
   return routes.map((route) => ({
     url: `${base}${route}`,

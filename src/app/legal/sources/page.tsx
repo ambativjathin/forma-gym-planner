@@ -44,24 +44,51 @@ const SOURCES = [
   },
 ];
 
+const OTHER_SOURCES = [
+  {
+    name: "hasaneyldrm/exercises-dataset (Text & Metadata Only)",
+    licence: "MIT License (text/metadata); Media NOT licensed or bundled",
+    url: "https://github.com/hasaneyldrm/exercises-dataset",
+    attribution:
+      "Exercise names, target muscles, equipment, and text metadata adapted under the MIT License. Proprietary exercise GIFs and images (© Gym visual) are NOT bundled, redistributed, or displayed in Forma.",
+    scope:
+      "1,316 deduplicated exercises used in the Exercise Library with normalized equipment/muscle filters and estimated difficulty rules.",
+  },
+  {
+    name: "YouTube Data API v3",
+    licence: "YouTube API Services Terms of Service",
+    url: "https://developers.google.com/youtube/terms/api-services-terms-of-service",
+    attribution:
+      "Form demo embeds and metadata are retrieved via the official YouTube Data API v3 and rendered with unmodified YouTube embedded players. When unavailable or below the title-match threshold, Forma links directly to YouTube search without scraping.",
+    scope: "Optional form demonstration videos in the Exercise Library and workout modal.",
+  },
+  {
+    name: "wger.de REST API v2",
+    licence: "AGPL-3.0 (API) / CC BY-SA (community content)",
+    url: "https://wger.de/",
+    attribution: "Optional supplemental exercise samples retrieved from wger.de REST API v2.",
+    scope: "Optional supplemental sample listing in GET /api/exercises.",
+  },
+];
+
 export default function DataSourcesPage() {
   return (
-    <article className="nb-card mx-auto max-w-3xl space-y-6 p-6 sm:p-8">
-      <header className="border-b-2 border-[var(--border)] pb-4 space-y-1">
-        <p className="text-xs font-mono uppercase tracking-widest text-[var(--terracotta)]">
+    <article className="mx-auto max-w-3xl rounded-lg border border-[#252830] bg-[#15171B] space-y-6 p-6 sm:p-8">
+      <header className="border-b border-[#252830] pb-4 space-y-1">
+        <p className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
           Credits &amp; Provenance
         </p>
-        <h1 className="font-display text-3xl font-semibold">
-          Nutrition &amp; Food Data Sources
+        <h1 className="font-display text-3xl font-semibold text-[#EDEDEF]">
+          Data Sources &amp; Licences
         </h1>
-        <p className="text-xs text-[var(--muted)]">
+        <p className="text-xs text-[#9296A1]">
           Last imported: {importReport.importDate} · {importReport.totalExported}{" "}
           foods indexed
         </p>
       </header>
 
-      <section className="space-y-2 text-sm text-[var(--ink)] leading-relaxed">
-        <p className="text-[var(--muted)]">
+      <section className="space-y-2 text-sm text-[#EDEDEF] leading-relaxed">
+        <p className="text-[#9296A1]">
           Every food entry in Forma carries its named source, source ID, licence,
           import date, and confidence level (<code>measured</code>,{" "}
           <code>computed from recipe</code>, or <code>estimated</code>). Missing
@@ -72,41 +99,88 @@ export default function DataSourcesPage() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold text-[#EDEDEF]">
+          Nutrition &amp; Food Sources
+        </h2>
         {SOURCES.map((src) => (
           <div
             key={src.name}
-            className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-4 space-y-1.5 text-sm"
+            className="rounded-md border border-[#252830] bg-[#0B0C0E] p-4 space-y-1.5 text-sm"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-base font-semibold">{src.name}</h2>
-              <span className="font-mono text-xs bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5">
+              <h3 className="font-display text-base font-semibold text-[#EDEDEF]">
+                {src.name}
+              </h3>
+              <span className="font-mono text-xs bg-[#1C1F26] border border-[#252830] text-[#EDEDEF] rounded px-2 py-0.5">
                 {src.count} entries
               </span>
             </div>
-            <p className="text-xs font-mono text-[var(--terracotta)]">
+            <p className="text-xs font-mono text-[#F59E0B]">
               Licence: {src.licence}
             </p>
-            <p className="text-xs text-[var(--muted)]">{src.scope}</p>
-            <p className="text-xs text-[var(--ink)]">
+            <p className="text-xs text-[#9296A1]">{src.scope}</p>
+            <p className="text-xs text-[#EDEDEF]">
+              <strong>Attribution:</strong> {src.attribution}
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <a
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-xs underline text-[#F59E0B]"
+              >
+                Visit source
+              </a>
+              {src.name.startsWith("Open Food Facts") && (
+                <a
+                  href="/data/open-food-facts-adapted.json"
+                  download
+                  className="inline-block text-xs underline text-[#F59E0B]"
+                >
+                  Download adapted ODbL extract (JSON)
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold text-[#EDEDEF]">
+          Exercise &amp; Video Sources
+        </h2>
+        {OTHER_SOURCES.map((src) => (
+          <div
+            key={src.name}
+            className="rounded-md border border-[#252830] bg-[#0B0C0E] p-4 space-y-1.5 text-sm"
+          >
+            <h3 className="font-display text-base font-semibold text-[#EDEDEF]">
+              {src.name}
+            </h3>
+            <p className="text-xs font-mono text-[#F59E0B]">
+              Licence: {src.licence}
+            </p>
+            <p className="text-xs text-[#9296A1]">{src.scope}</p>
+            <p className="text-xs text-[#EDEDEF]">
               <strong>Attribution:</strong> {src.attribution}
             </p>
             <a
               href={src.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-xs underline text-[var(--terracotta)]"
+              className="inline-block text-xs underline text-[#F59E0B]"
             >
-              Visit source
+              View terms / repository
             </a>
           </div>
         ))}
       </section>
 
-      <section className="border-[2px] border-[var(--border)] bg-[var(--surface-alt)] p-4 space-y-1.5 text-xs">
-        <h2 className="font-display text-sm font-semibold">
+      <section className="rounded-md border border-[#252830] bg-[#1C1F26] p-4 space-y-1.5 text-xs">
+        <h2 className="font-display text-sm font-semibold text-[#EDEDEF]">
           Validation Reference Only: IFCT 2017 (ICMR-NIN)
         </h2>
-        <p className="text-[var(--muted)] leading-relaxed">
+        <p className="text-[#9296A1] leading-relaxed">
           The Indian Food Composition Tables 2017 (National Institute of
           Nutrition, ICMR, Hyderabad) restricts electronic storage or
           reproduction for creating a product without prior written permission.
@@ -116,14 +190,14 @@ export default function DataSourcesPage() {
         </p>
       </section>
 
-      <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs">
-        <Link href="/legal/privacy" className="underline text-[var(--terracotta)]">
+      <div className="pt-4 border-t border-[#252830] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <Link href="/legal/privacy" className="underline text-[#F59E0B]">
           Read Privacy Policy
         </Link>
-        <Link href="/legal/terms" className="underline text-[var(--terracotta)]">
+        <Link href="/legal/terms" className="underline text-[#F59E0B]">
           Read Terms of Use
         </Link>
-        <Link href="/" className="underline text-[var(--muted)]">
+        <Link href="/" className="underline text-[#9296A1]">
           Back to Forma
         </Link>
       </div>

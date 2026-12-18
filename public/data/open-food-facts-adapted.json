@@ -1,0 +1,4437 @@
+{
+  "title": "Forma — Adapted Open Food Facts India Extract",
+  "licence": "Open Database License (ODbL 1.0) & Database Contents License (DbCL 1.0)",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source": "Open Food Facts (https://in.openfoodfacts.org/)",
+  "attribution": "Contains data from Open Food Facts, available under the Open Database License (ODbL).",
+  "importDate": "2026-12-18",
+  "recordCount": 77,
+  "records": [
+    {
+      "id": "off-3017620425035",
+      "name": "Nutella (Nutella)",
+      "brand": "Nutella, FERRERO FRANCE COMMERCIALE",
+      "barcode": "3017620425035",
+      "source": "Open Food Facts",
+      "sourceId": "3017620425035",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (3017620425035)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 539,
+        "proteinG": 6.3,
+        "carbsG": 57.5,
+        "fatG": 30.9,
+        "fibreG": null,
+        "sugarG": 56.3,
+        "sodiumMg": 42.8,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "33 (100g)",
+      "portions": [
+        {
+          "label": "33 (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "nuts",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-5449000000996",
+      "name": "Coca-Cola Original (COCA-COLA SERVICES SA/NV)",
+      "brand": "COCA-COLA SERVICES SA/NV",
+      "barcode": "5449000000996",
+      "source": "Open Food Facts",
+      "sourceId": "5449000000996",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (5449000000996)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 44,
+        "proteinG": 0,
+        "carbsG": 10.9,
+        "fatG": 0,
+        "fibreG": null,
+        "sugarG": 10.9,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 330,
+      "householdUnit": "1 portion (330 ml) (330ml)",
+      "portions": [
+        {
+          "label": "1 portion (330 ml) (330ml)",
+          "grams": 330,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719134845",
+      "name": "Parle-G Biscuit (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719134845",
+      "source": "Open Food Facts",
+      "sourceId": "8901719134845",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719134845)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 448,
+        "proteinG": 7,
+        "carbsG": 78.4,
+        "fatG": 11.8,
+        "fibreG": 0.7,
+        "sugarG": 25.5,
+        "sodiumMg": 300,
+        "ironMg": 0.2,
+        "calciumMg": 3,
+        "vitaminAMcg": 0,
+        "vitaminCMg": 0,
+        "vitaminDMcg": 0,
+        "vitaminB12Mcg": 0,
+        "folateMcg": null,
+        "potassiumMg": 29,
+        "magnesiumMg": 7,
+        "zincMg": 0.2
+      },
+      "defaultServingGrams": 15,
+      "householdUnit": "15 g (15g)",
+      "portions": [
+        {
+          "label": "15 g (15g)",
+          "grams": 15,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8902080000227",
+      "name": "Sting Energy (PepsiCo)",
+      "brand": "PepsiCo",
+      "barcode": "8902080000227",
+      "source": "Open Food Facts",
+      "sourceId": "8902080000227",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8902080000227)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 28,
+        "proteinG": 0,
+        "carbsG": 7,
+        "fatG": 0,
+        "fibreG": 9,
+        "sugarG": 7,
+        "sodiumMg": 53,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": 0.2,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901063139329",
+      "name": "bourbon (Britannia)",
+      "brand": "Britannia",
+      "barcode": "8901063139329",
+      "source": "Open Food Facts",
+      "sourceId": "8901063139329",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901063139329)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 492,
+        "proteinG": 4.7,
+        "carbsG": 73.4,
+        "fatG": 19.9,
+        "fibreG": null,
+        "sugarG": 37,
+        "sodiumMg": 118,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 10,
+      "householdUnit": "10 g (10g)",
+      "portions": [
+        {
+          "label": "10 g (10g)",
+          "grams": 10,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500764",
+      "name": "balaji wafers chataka pataka (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010500764",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500764",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500764)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 514,
+        "proteinG": 7,
+        "carbsG": 63.3,
+        "fatG": 25,
+        "fibreG": 4,
+        "sugarG": 2,
+        "sodiumMg": 868,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 30,
+      "householdUnit": "30 g (30g)",
+      "portions": [
+        {
+          "label": "30 g (30g)",
+          "grams": 30,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901063093522",
+      "name": "Good Day - Cashew Cookies (Britannia)",
+      "brand": "Britannia",
+      "barcode": "8901063093522",
+      "source": "Open Food Facts",
+      "sourceId": "8901063093522",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901063093522)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 512,
+        "proteinG": 7,
+        "carbsG": 67,
+        "fatG": 24,
+        "fibreG": 0,
+        "sugarG": 22,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 15,
+      "householdUnit": "15g (15g)",
+      "portions": [
+        {
+          "label": "15g (15g)",
+          "grams": 15,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "nuts",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901058017687",
+      "name": "maggi (Maggi)",
+      "brand": "Maggi",
+      "barcode": "8901058017687",
+      "source": "Open Food Facts",
+      "sourceId": "8901058017687",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901058017687)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 384,
+        "proteinG": 8.2,
+        "carbsG": 59.4,
+        "fatG": 12.5,
+        "fibreG": null,
+        "sugarG": 1.8,
+        "sodiumMg": 1000,
+        "ironMg": 6.9,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 70,
+      "householdUnit": "1 portion (70 g) (70g)",
+      "portions": [
+        {
+          "label": "1 portion (70 g) (70g)",
+          "grams": 70,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "nuts",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901063162914",
+      "name": "Marie Gold Biscuit (Britannia)",
+      "brand": "Britannia",
+      "barcode": "8901063162914",
+      "source": "Open Food Facts",
+      "sourceId": "8901063162914",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901063162914)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 445,
+        "proteinG": 7.9,
+        "carbsG": 79.5,
+        "fatG": 10.6,
+        "fibreG": 0,
+        "sugarG": 21.2,
+        "sodiumMg": 316,
+        "ironMg": 2.9,
+        "calciumMg": 150,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 15,
+      "householdUnit": "15 g (15g)",
+      "portions": [
+        {
+          "label": "15 g (15g)",
+          "grams": 15,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500559",
+      "name": "Mung Dal (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010500559",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500559",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500559)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 504,
+        "proteinG": 22.7,
+        "carbsG": 54.5,
+        "fatG": 17.5,
+        "fibreG": null,
+        "sugarG": 1,
+        "sodiumMg": 385,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 180,
+      "householdUnit": "1 katori (180g)",
+      "portions": [
+        {
+          "label": "1 katori (180g)",
+          "grams": 180,
+          "source": "Standard Indian medium katori (~180g)"
+        },
+        {
+          "label": "1 ladle (120g)",
+          "grams": 120,
+          "source": "Standard serving ladle (~120g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764042911",
+      "name": "Thums up (Thums Up)",
+      "brand": "Thums Up",
+      "barcode": "8901764042911",
+      "source": "Open Food Facts",
+      "sourceId": "8901764042911",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764042911)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 39,
+        "proteinG": 0,
+        "carbsG": 9.7,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 9.5,
+        "sodiumMg": 22,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "200 ml (200ml)",
+      "portions": [
+        {
+          "label": "200 ml (200ml)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500245",
+      "name": "Balaji Wafers Masala Sev Murmura (Balaji Wafers)",
+      "brand": "Balaji Wafers",
+      "barcode": "8906010500245",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500245",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500245)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 482,
+        "proteinG": 10.9,
+        "carbsG": 53.8,
+        "fatG": 23.2,
+        "fibreG": 7,
+        "sugarG": 9.4,
+        "sodiumMg": 811,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "25 (100g)",
+      "portions": [
+        {
+          "label": "25 (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 katori (180g)",
+          "grams": 180,
+          "source": "Standard Indian medium katori (~180g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010502232",
+      "name": "Balaji wafers panjabi tadka (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010502232",
+      "source": "Open Food Facts",
+      "sourceId": "8906010502232",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010502232)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 608,
+        "proteinG": 7.7,
+        "carbsG": 42.3,
+        "fatG": 43.9,
+        "fibreG": 6.5,
+        "sugarG": 2,
+        "sodiumMg": 1033,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 30,
+      "householdUnit": "30 g (30g)",
+      "portions": [
+        {
+          "label": "30 g (30g)",
+          "grams": 30,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500900",
+      "name": "Wheelos Masala Flavour (Balaji Wafers)",
+      "brand": "Balaji Wafers",
+      "barcode": "8906010500900",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500900",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500900)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 484,
+        "proteinG": 7.5,
+        "carbsG": 62.6,
+        "fatG": 21.5,
+        "fibreG": 0,
+        "sugarG": 2,
+        "sodiumMg": 1423,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 180,
+      "householdUnit": "1 katori (180g)",
+      "portions": [
+        {
+          "label": "1 katori (180g)",
+          "grams": 180,
+          "source": "Standard Indian medium katori (~180g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764032912",
+      "name": "Sprite (Coca-Cola)",
+      "brand": "Coca-Cola, Sprite",
+      "barcode": "8901764032912",
+      "source": "Open Food Facts",
+      "sourceId": "8901764032912",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764032912)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 40,
+        "proteinG": 0,
+        "carbsG": 10,
+        "fatG": 0,
+        "fibreG": null,
+        "sugarG": 9.8,
+        "sodiumMg": 14,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "200 ml (200ml)",
+      "portions": [
+        {
+          "label": "200 ml (200ml)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-5999884034469",
+      "name": "HELL (Hell)",
+      "brand": "Hell",
+      "barcode": "5999884034469",
+      "source": "Open Food Facts",
+      "sourceId": "5999884034469",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (5999884034469)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 46,
+        "proteinG": 0,
+        "carbsG": 11,
+        "fatG": 0,
+        "fibreG": null,
+        "sugarG": 11,
+        "sodiumMg": 200,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 250,
+      "householdUnit": "250 ml (250ml)",
+      "portions": [
+        {
+          "label": "250 ml (250ml)",
+          "grams": 250,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-7622202225512",
+      "name": "Original Oreo (Cadbury)",
+      "brand": "Cadbury",
+      "barcode": "7622202225512",
+      "source": "Open Food Facts",
+      "sourceId": "7622202225512",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (7622202225512)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 483,
+        "proteinG": 5.2,
+        "carbsG": 71.9,
+        "fatG": 19.6,
+        "fibreG": null,
+        "sugarG": 38.9,
+        "sodiumMg": 420,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100 g (100g)",
+      "portions": [
+        {
+          "label": "100 g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8904043901015",
+      "name": "Tata Salt (Tata)",
+      "brand": "Tata",
+      "barcode": "8904043901015",
+      "source": "Open Food Facts",
+      "sourceId": "8904043901015",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8904043901015)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 0,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 0,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 1,
+      "householdUnit": "1 g (1g)",
+      "portions": [
+        {
+          "label": "1 g (1g)",
+          "grams": 1,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-5000108478119",
+      "name": "Quaker White Oats (Quaker)",
+      "brand": "Quaker",
+      "barcode": "5000108478119",
+      "source": "Open Food Facts",
+      "sourceId": "5000108478119",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (5000108478119)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 374,
+        "proteinG": 11,
+        "carbsG": 60,
+        "fatG": 8,
+        "fibreG": 9,
+        "sugarG": 1.1,
+        "sodiumMg": 400,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 40,
+      "householdUnit": "1 portion (40 g) (40g)",
+      "portions": [
+        {
+          "label": "1 portion (40 g) (40g)",
+          "grams": 40,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901063092853",
+      "name": "Good Day cashew cookie (Britannia)",
+      "brand": "Britannia",
+      "barcode": "8901063092853",
+      "source": "Open Food Facts",
+      "sourceId": "8901063092853",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901063092853)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 504,
+        "proteinG": 7,
+        "carbsG": 65,
+        "fatG": 24,
+        "fibreG": null,
+        "sugarG": 22,
+        "sodiumMg": 218,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "nuts"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906017290040",
+      "name": "Bisleri 1ltr MADE IN INDIA (Bisleri)",
+      "brand": "Bisleri",
+      "barcode": "8906017290040",
+      "source": "Open Food Facts",
+      "sourceId": "8906017290040",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906017290040)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 0,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 0,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": 1,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": 0.1,
+        "magnesiumMg": 0.5,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719129988",
+      "name": "Happy happy - Parl (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719129988",
+      "source": "Open Food Facts",
+      "sourceId": "8901719129988",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719129988)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 469,
+        "proteinG": 6.1,
+        "carbsG": 75.2,
+        "fatG": 15.9,
+        "fibreG": 0,
+        "sugarG": 31,
+        "sodiumMg": 205,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 18,
+      "householdUnit": "18g (18g)",
+      "portions": [
+        {
+          "label": "18g (18g)",
+          "grams": 18,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-7622202334009",
+      "name": "dairy milk (Cadbury)",
+      "brand": "Cadbury, Dairy Milk",
+      "barcode": "7622202334009",
+      "source": "Open Food Facts",
+      "sourceId": "7622202334009",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (7622202334009)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 525,
+        "proteinG": 6.8,
+        "carbsG": 62.6,
+        "fatG": 27.9,
+        "fibreG": 0,
+        "sugarG": 58.8,
+        "sodiumMg": 107,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 11,
+      "householdUnit": "1 mini (11 g) (11ml)",
+      "portions": [
+        {
+          "label": "1 mini (11 g) (11ml)",
+          "grams": 11,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (200ml)",
+          "grams": 200,
+          "source": "Standard Indian tea/beverage cup (~200ml)"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500627",
+      "name": "Chataka Pataka Tangy Tomato (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010500627",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500627",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500627)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 554,
+        "proteinG": 6.5,
+        "carbsG": 56.2,
+        "fatG": 33.2,
+        "fibreG": null,
+        "sugarG": 5,
+        "sodiumMg": 710,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 30,
+      "householdUnit": "30 g (30g)",
+      "portions": [
+        {
+          "label": "30 g (30g)",
+          "grams": 30,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901491100519",
+      "name": "Kurkure (Kurkure)",
+      "brand": "Kurkure",
+      "barcode": "8901491100519",
+      "source": "Open Food Facts",
+      "sourceId": "8901491100519",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901491100519)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 557,
+        "proteinG": 6,
+        "carbsG": 57.7,
+        "fatG": 33.7,
+        "fibreG": 0,
+        "sugarG": 2.2,
+        "sodiumMg": 796,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 20,
+      "householdUnit": "20 g (20g)",
+      "portions": [
+        {
+          "label": "20 g (20g)",
+          "grams": 20,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901030921667",
+      "name": "kissan (Kissan)",
+      "brand": "Kissan",
+      "barcode": "8901030921667",
+      "source": "Open Food Facts",
+      "sourceId": "8901030921667",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901030921667)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 133.3,
+        "proteinG": 1.3,
+        "carbsG": 30.7,
+        "fatG": 0.7,
+        "fibreG": 0.7,
+        "sugarG": 29.3,
+        "sodiumMg": 946.7,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 15,
+      "householdUnit": "15 g (15g)",
+      "portions": [
+        {
+          "label": "15 g (15g)",
+          "grams": 15,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764092206",
+      "name": "Maaza (Mazza)",
+      "brand": "Mazza, The Coca-Cola Company",
+      "barcode": "8901764092206",
+      "source": "Open Food Facts",
+      "sourceId": "8901764092206",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764092206)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 63,
+        "proteinG": 0,
+        "carbsG": 15.8,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 14.9,
+        "sodiumMg": 24.9,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "200 (100g)",
+      "portions": [
+        {
+          "label": "200 (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764082405",
+      "name": "Kinley Mineral Water 1ltr (Kinley)",
+      "brand": "Kinley",
+      "barcode": "8901764082405",
+      "source": "Open Food Facts",
+      "sourceId": "8901764082405",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764082405)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 0,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 0,
+        "fibreG": null,
+        "sugarG": 0,
+        "sodiumMg": 0.1,
+        "ironMg": null,
+        "calciumMg": 1.2,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": 0.8,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901030897542",
+      "name": "kissan fresh tomato (Kissan)",
+      "brand": "Kissan",
+      "barcode": "8901030897542",
+      "source": "Open Food Facts",
+      "sourceId": "8901030897542",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901030897542)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 133,
+        "proteinG": 1.1,
+        "carbsG": 31,
+        "fatG": 0.4,
+        "fibreG": 0.6,
+        "sugarG": 29.2,
+        "sodiumMg": 948,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 15,
+      "householdUnit": "15 g (15g)",
+      "portions": [
+        {
+          "label": "15 g (15g)",
+          "grams": 15,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500337",
+      "name": "Aloo Sev (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010500337",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500337",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500337)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 594,
+        "proteinG": 8.8,
+        "carbsG": 45.7,
+        "fatG": 39.9,
+        "fibreG": 8.5,
+        "sugarG": 0.9,
+        "sodiumMg": 681,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 30,
+      "householdUnit": "30 g (30g)",
+      "portions": [
+        {
+          "label": "30 g (30g)",
+          "grams": 30,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901063029255",
+      "name": "Jimjam 57g (57) (Britannia)",
+      "brand": "Britannia",
+      "barcode": "8901063029255",
+      "source": "Open Food Facts",
+      "sourceId": "8901063029255",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901063029255)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 483,
+        "proteinG": 5,
+        "carbsG": 73,
+        "fatG": 19,
+        "fibreG": 0,
+        "sugarG": 32.9,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901262010016",
+      "name": "Amul Pasteurized Butter (Amul)",
+      "brand": "Amul",
+      "barcode": "8901262010016",
+      "source": "Open Food Facts",
+      "sourceId": "8901262010016",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901262010016)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 724,
+        "proteinG": 1,
+        "carbsG": 0,
+        "fatG": 80,
+        "fibreG": 0,
+        "sugarG": 0,
+        "sodiumMg": 836,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": 650,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g (100g)",
+      "portions": [
+        {
+          "label": "100g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 tbsp (15g)",
+          "grams": 15,
+          "source": "Standard 1 tablespoon (~15g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764042904",
+      "name": "Thumsup (Coca-Cola)",
+      "brand": "Coca-Cola",
+      "barcode": "8901764042904",
+      "source": "Open Food Facts",
+      "sourceId": "8901764042904",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764042904)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 39,
+        "proteinG": 0,
+        "carbsG": 9.7,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 9.5,
+        "sodiumMg": 22,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100ml (100g)",
+      "portions": [
+        {
+          "label": "100ml (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901262200196",
+      "name": "Amul Masti Spiced Buttermilk 200ml (Amul)",
+      "brand": "Amul",
+      "barcode": "8901262200196",
+      "source": "Open Food Facts",
+      "sourceId": "8901262200196",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901262200196)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 28.5,
+        "proteinG": 1.5,
+        "carbsG": 1.8,
+        "fatG": 1.5,
+        "fibreG": null,
+        "sugarG": 1.8,
+        "sodiumMg": 250,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "200mL (200ml)",
+      "portions": [
+        {
+          "label": "200mL (200ml)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (200ml)",
+          "grams": 200,
+          "source": "Standard Indian tea/beverage cup (~200ml)"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010502119",
+      "name": "Chataka pataka (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010502119",
+      "source": "Open Food Facts",
+      "sourceId": "8906010502119",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010502119)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 551,
+        "proteinG": 6.8,
+        "carbsG": 55.5,
+        "fatG": 32.7,
+        "fibreG": 1,
+        "sugarG": 1,
+        "sodiumMg": 400,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 25,
+      "householdUnit": "25 g (25g)",
+      "portions": [
+        {
+          "label": "25 g (25g)",
+          "grams": 25,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010502294",
+      "name": "Flaming hot nachos",
+      "barcode": "8906010502294",
+      "source": "Open Food Facts",
+      "sourceId": "8906010502294",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010502294)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 557,
+        "proteinG": 9,
+        "carbsG": 57,
+        "fatG": 30.9,
+        "fibreG": null,
+        "sugarG": 0.1,
+        "sodiumMg": 716,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500078",
+      "name": "Balaji Farali Chivda (Balaji Namkeen)",
+      "brand": "Balaji Namkeen",
+      "barcode": "8906010500078",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500078",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500078)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 589,
+        "proteinG": 15.2,
+        "carbsG": 8,
+        "fatG": 38.9,
+        "fibreG": 7.6,
+        "sugarG": 8,
+        "sodiumMg": 404,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [
+        "nuts"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901491366052",
+      "name": "Puffcorn (Kurkure)",
+      "brand": "Kurkure",
+      "barcode": "8901491366052",
+      "source": "Open Food Facts",
+      "sourceId": "8901491366052",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901491366052)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 555,
+        "proteinG": 6,
+        "carbsG": 56.2,
+        "fatG": 34.5,
+        "fibreG": 0,
+        "sugarG": 4.4,
+        "sodiumMg": 892,
+        "ironMg": 0,
+        "calciumMg": 0,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": 0,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": 0,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 20,
+      "householdUnit": "1 serving (20 g) (20g)",
+      "portions": [
+        {
+          "label": "1 serving (20 g) (20g)",
+          "grams": 20,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719135248",
+      "name": "Krackjack (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719135248",
+      "source": "Open Food Facts",
+      "sourceId": "8901719135248",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719135248)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 489,
+        "proteinG": 6.8,
+        "carbsG": 70.5,
+        "fatG": 19.9,
+        "fibreG": null,
+        "sugarG": 19.6,
+        "sodiumMg": 371,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100 g (100g)",
+      "portions": [
+        {
+          "label": "100 g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010501570",
+      "name": "Balaji Wafers Crunchex (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010501570",
+      "source": "Open Food Facts",
+      "sourceId": "8906010501570",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010501570)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 545,
+        "proteinG": 7.5,
+        "carbsG": 55,
+        "fatG": 30.7,
+        "fibreG": 9.3,
+        "sugarG": 3.8,
+        "sodiumMg": 1,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "nuts",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8996001312506",
+      "name": "SİLİBAN (Mayora)",
+      "brand": "Mayora",
+      "barcode": "8996001312506",
+      "source": "Open Food Facts",
+      "sourceId": "8996001312506",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8996001312506)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 491,
+        "proteinG": 7.7,
+        "carbsG": 63.7,
+        "fatG": 22.8,
+        "fibreG": null,
+        "sugarG": 16.5,
+        "sodiumMg": 543,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": 0.8,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 18,
+      "householdUnit": "1 biscuit (18 g) (18g)",
+      "portions": [
+        {
+          "label": "1 biscuit (18 g) (18g)",
+          "grams": 18,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901058005233",
+      "name": "Kitkat mini chocolate coated wafer (KitKat)",
+      "brand": "KitKat, Nestle nutrition",
+      "barcode": "8901058005233",
+      "source": "Open Food Facts",
+      "sourceId": "8901058005233",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901058005233)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 438,
+        "proteinG": 6.4,
+        "carbsG": 47.4,
+        "fatG": 24.8,
+        "fibreG": 0,
+        "sugarG": 35.1,
+        "sodiumMg": 97.4,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 12,
+      "householdUnit": "11.9 g (12g)",
+      "portions": [
+        {
+          "label": "11.9 g (12g)",
+          "grams": 12,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901063023901",
+      "name": "Marie Gold (Britannia)",
+      "brand": "Britannia",
+      "barcode": "8901063023901",
+      "source": "Open Food Facts",
+      "sourceId": "8901063023901",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901063023901)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 445,
+        "proteinG": 8.4,
+        "carbsG": 78.9,
+        "fatG": 10.7,
+        "fibreG": null,
+        "sugarG": 21.9,
+        "sodiumMg": 319,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 15,
+      "householdUnit": "15 g (15g)",
+      "portions": [
+        {
+          "label": "15 g (15g)",
+          "grams": 15,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8902080104581",
+      "name": "Pepsi (Pepsi)",
+      "brand": "Pepsi",
+      "barcode": "8902080104581",
+      "source": "Open Food Facts",
+      "sourceId": "8902080104581",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8902080104581)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 43,
+        "proteinG": 0,
+        "carbsG": 10.9,
+        "fatG": 0,
+        "fibreG": null,
+        "sugarG": 10.9,
+        "sodiumMg": 3,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "200ml (200g)",
+      "portions": [
+        {
+          "label": "200ml (200g)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-3948764061257",
+      "name": "Diet coke (Coca-Cola)",
+      "brand": "Coca-Cola",
+      "barcode": "3948764061257",
+      "source": "Open Food Facts",
+      "sourceId": "3948764061257",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (3948764061257)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 0,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 0,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719135118",
+      "name": "MONACO (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719135118",
+      "source": "Open Food Facts",
+      "sourceId": "8901719135118",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719135118)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 492,
+        "proteinG": 7.9,
+        "carbsG": 68,
+        "fatG": 20.9,
+        "fibreG": 0,
+        "sugarG": 8.4,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "52.3 (100g)",
+      "portions": [
+        {
+          "label": "52.3 (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901491361026",
+      "name": "Kurkure Masala Munch (Kurkure)",
+      "brand": "Kurkure, PepsiCo",
+      "barcode": "8901491361026",
+      "source": "Open Food Facts",
+      "sourceId": "8901491361026",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901491361026)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 558,
+        "proteinG": 6.4,
+        "carbsG": 55.2,
+        "fatG": 34.7,
+        "fibreG": 0,
+        "sugarG": 1,
+        "sodiumMg": 892,
+        "ironMg": 0,
+        "calciumMg": null,
+        "vitaminAMcg": 0,
+        "vitaminCMg": 0,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": 0,
+        "zincMg": 0
+      },
+      "defaultServingGrams": 50,
+      "householdUnit": "50g (50g)",
+      "portions": [
+        {
+          "label": "50g (50g)",
+          "grams": 50,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 katori (180g)",
+          "grams": 180,
+          "source": "Standard Indian medium katori (~180g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "nuts",
+        "soy",
+        "sesame"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8904272600291",
+      "name": "Storia 100% Tender Coconut Water 1L (Storia Foods & Beverages)",
+      "brand": "Storia Foods & Beverages",
+      "barcode": "8904272600291",
+      "source": "Open Food Facts",
+      "sourceId": "8904272600291",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8904272600291)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 20,
+        "proteinG": 0.1,
+        "carbsG": 4.9,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 4.9,
+        "sodiumMg": 21,
+        "ironMg": null,
+        "calciumMg": 24,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": 200,
+        "magnesiumMg": 15,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100 ml (100ml)",
+      "portions": [
+        {
+          "label": "100 ml (100ml)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901262260121",
+      "name": "Amul Taaza Milky Milk (Amul)",
+      "brand": "Amul, Amul taaza",
+      "barcode": "8901262260121",
+      "source": "Open Food Facts",
+      "sourceId": "8901262260121",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901262260121)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 62,
+        "proteinG": 3,
+        "carbsG": 4.7,
+        "fatG": 3.5,
+        "fibreG": null,
+        "sugarG": 4.7,
+        "sodiumMg": 40,
+        "ironMg": null,
+        "calciumMg": 110,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "1 serving (200 ml) (200ml)",
+      "portions": [
+        {
+          "label": "1 serving (200 ml) (200ml)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (200ml)",
+          "grams": 200,
+          "source": "Standard Indian tea/beverage cup (~200ml)"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764092305",
+      "name": "Maaza Origina (HINDUSTAN COCA-COLA BEVERAGES PVT LTD.)",
+      "brand": "HINDUSTAN COCA-COLA BEVERAGES PVT LTD.",
+      "barcode": "8901764092305",
+      "source": "Open Food Facts",
+      "sourceId": "8901764092305",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764092305)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 54,
+        "proteinG": 0,
+        "carbsG": 13.5,
+        "fatG": 0,
+        "fibreG": null,
+        "sugarG": 13,
+        "sodiumMg": 400,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901725016258",
+      "name": "Dark fantasy bourbon (Sunfeast)",
+      "brand": "Sunfeast",
+      "barcode": "8901725016258",
+      "source": "Open Food Facts",
+      "sourceId": "8901725016258",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901725016258)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 479,
+        "proteinG": 5.4,
+        "carbsG": 73.5,
+        "fatG": 18.2,
+        "fibreG": null,
+        "sugarG": 36.4,
+        "sodiumMg": 93.2,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 60,
+      "householdUnit": "1 Packet (60 g) (60g)",
+      "portions": [
+        {
+          "label": "1 Packet (60 g) (60g)",
+          "grams": 60,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500863",
+      "name": "Shing Bhujiya - Nimbu Chatka (Balaji Wafers)",
+      "brand": "Balaji Wafers",
+      "barcode": "8906010500863",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500863",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500863)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 616,
+        "proteinG": 20.2,
+        "carbsG": 28.1,
+        "fatG": 44.2,
+        "fibreG": null,
+        "sugarG": 3.1,
+        "sodiumMg": 1109,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [
+        "nuts",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764061257",
+      "name": "Diet Coke Can 250ml (Coca-Cola)",
+      "brand": "Coca-Cola",
+      "barcode": "8901764061257",
+      "source": "Open Food Facts",
+      "sourceId": "8901764061257",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764061257)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 0,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 0,
+        "sodiumMg": 8.3,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "200 ml (200ml)",
+      "portions": [
+        {
+          "label": "200 ml (200ml)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500481",
+      "name": "Crunchm (Balaji)",
+      "brand": "Balaji",
+      "barcode": "8906010500481",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500481",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500481)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 556,
+        "proteinG": 6.5,
+        "carbsG": 53.5,
+        "fatG": 33.8,
+        "fibreG": 5.6,
+        "sugarG": 6,
+        "sodiumMg": 691,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-1234567890128",
+      "name": "Test Apple (Harvest Box)",
+      "brand": "Harvest Box",
+      "barcode": "1234567890128",
+      "source": "Open Food Facts",
+      "sourceId": "1234567890128",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (1234567890128)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 94.6,
+        "proteinG": 0.3,
+        "carbsG": 14,
+        "fatG": 0.2,
+        "fibreG": null,
+        "sugarG": 7.9,
+        "sodiumMg": 3,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g (100g)",
+      "portions": [
+        {
+          "label": "100g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901764362804",
+      "name": "Pulpy Orange (Minute Maid)",
+      "brand": "Minute Maid",
+      "barcode": "8901764362804",
+      "source": "Open Food Facts",
+      "sourceId": "8901764362804",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901764362804)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 52,
+        "proteinG": 0,
+        "carbsG": 13.1,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 12.7,
+        "sodiumMg": 9.6,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "200 ml (200ml)",
+      "portions": [
+        {
+          "label": "200 ml (200ml)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8850389100684",
+      "name": "Mogu lychee (Sappe Public Company Limited)",
+      "brand": "Sappe Public Company Limited",
+      "barcode": "8850389100684",
+      "source": "Open Food Facts",
+      "sourceId": "8850389100684",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8850389100684)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 53,
+        "proteinG": 0,
+        "carbsG": 13,
+        "fatG": 0,
+        "fibreG": 0.5,
+        "sugarG": 12,
+        "sodiumMg": 20,
+        "ironMg": 0.1,
+        "calciumMg": 15.6,
+        "vitaminAMcg": null,
+        "vitaminCMg": 1.1,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": 0,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 320,
+      "householdUnit": "1 serving (320 g) (320g)",
+      "portions": [
+        {
+          "label": "1 serving (320 g) (320g)",
+          "grams": 320,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719123870",
+      "name": "Parle-G 250g (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719123870",
+      "source": "Open Food Facts",
+      "sourceId": "8901719123870",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719123870)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 454,
+        "proteinG": 6.9,
+        "carbsG": 77.3,
+        "fatG": 13,
+        "fibreG": null,
+        "sugarG": 25.5,
+        "sodiumMg": 296,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500214",
+      "name": "Balaji Wafers Sev Murmura (Balaji Wafers)",
+      "brand": "Balaji Wafers",
+      "barcode": "8906010500214",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500214",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500214)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 507,
+        "proteinG": 10.9,
+        "carbsG": 60.6,
+        "fatG": 23.4,
+        "fibreG": 5,
+        "sugarG": 0,
+        "sodiumMg": 808,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 25,
+      "householdUnit": "25g (25g)",
+      "portions": [
+        {
+          "label": "25g (25g)",
+          "grams": 25,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906032018513",
+      "name": "Doodh Biscuits (Patanjali)",
+      "brand": "Patanjali",
+      "barcode": "8906032018513",
+      "source": "Open Food Facts",
+      "sourceId": "8906032018513",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906032018513)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 468,
+        "proteinG": 7.2,
+        "carbsG": 72,
+        "fatG": 17,
+        "fibreG": 6,
+        "sugarG": 24,
+        "sodiumMg": 349,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 10,
+      "householdUnit": "10g (10g)",
+      "portions": [
+        {
+          "label": "10g (10g)",
+          "grams": 10,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906010500016",
+      "name": "Simply Salted (Balaji Wafers)",
+      "brand": "Balaji Wafers",
+      "barcode": "8906010500016",
+      "source": "Open Food Facts",
+      "sourceId": "8906010500016",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906010500016)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 554,
+        "proteinG": 7.7,
+        "carbsG": 53.4,
+        "fatG": 32.9,
+        "fibreG": 7.2,
+        "sugarG": 0.8,
+        "sodiumMg": 385,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 30,
+      "householdUnit": "30g (30g)",
+      "portions": [
+        {
+          "label": "30g (30g)",
+          "grams": 30,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901491001168",
+      "name": "Masala munch (Kurkure)",
+      "brand": "Kurkure",
+      "barcode": "8901491001168",
+      "source": "Open Food Facts",
+      "sourceId": "8901491001168",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901491001168)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 554,
+        "proteinG": 6,
+        "carbsG": 57.5,
+        "fatG": 33.4,
+        "fibreG": null,
+        "sugarG": 1.4,
+        "sodiumMg": 694,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100 g (100g)",
+      "portions": [
+        {
+          "label": "100 g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 katori (180g)",
+          "grams": 180,
+          "source": "Standard Indian medium katori (~180g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901725118938",
+      "name": "Bingo Tedhe Medhe (Bingo)",
+      "brand": "Bingo",
+      "barcode": "8901725118938",
+      "source": "Open Food Facts",
+      "sourceId": "8901725118938",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901725118938)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 546,
+        "proteinG": 5.5,
+        "carbsG": 57.3,
+        "fatG": 32.8,
+        "fibreG": null,
+        "sugarG": 1.7,
+        "sodiumMg": 738.4,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 20,
+      "householdUnit": "20 g (20g)",
+      "portions": [
+        {
+          "label": "20 g (20g)",
+          "grams": 20,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-0716270001660",
+      "name": "Ginger Crystallized In Dark Chocolate (Chocolove)",
+      "brand": "Chocolove",
+      "barcode": "0716270001660",
+      "source": "Open Food Facts",
+      "sourceId": "0716270001660",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (0716270001660)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 500,
+        "proteinG": 6.7,
+        "carbsG": 53.3,
+        "fatG": 33.3,
+        "fibreG": 10,
+        "sugarG": 40,
+        "sodiumMg": 0,
+        "ironMg": 15,
+        "calciumMg": 67,
+        "vitaminAMcg": 0,
+        "vitaminCMg": 0,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 30,
+      "householdUnit": "30 g (30g)",
+      "portions": [
+        {
+          "label": "30 g (30g)",
+          "grams": 30,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719105913",
+      "name": "parle hide & seek 120g (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719105913",
+      "source": "Open Food Facts",
+      "sourceId": "8901719105913",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719105913)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 479,
+        "proteinG": 5.9,
+        "carbsG": 73.4,
+        "fatG": 18,
+        "fibreG": 0,
+        "sugarG": 32.2,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g (100g)",
+      "portions": [
+        {
+          "label": "100g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719121630",
+      "name": "20-20 (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719121630",
+      "source": "Open Food Facts",
+      "sourceId": "8901719121630",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719121630)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 482,
+        "proteinG": 6.7,
+        "carbsG": 71.9,
+        "fatG": 18.6,
+        "fibreG": null,
+        "sugarG": 24.1,
+        "sodiumMg": 240,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100 g (100g)",
+      "portions": [
+        {
+          "label": "100 g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901030831690",
+      "name": "kissan mixed fruit jam (kissan)",
+      "brand": "kissan",
+      "barcode": "8901030831690",
+      "source": "Open Food Facts",
+      "sourceId": "8901030831690",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901030831690)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 285,
+        "proteinG": 0.3,
+        "carbsG": 70.5,
+        "fatG": 0.1,
+        "fibreG": 0.8,
+        "sugarG": 68.1,
+        "sodiumMg": 51,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": 472.5,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": 4.4
+      },
+      "defaultServingGrams": 20,
+      "householdUnit": "1 serve (20 g) (20g)",
+      "portions": [
+        {
+          "label": "1 serve (20 g) (20g)",
+          "grams": 20,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 tbsp (15g)",
+          "grams": 15,
+          "source": "Standard 1 tablespoon (~15g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719130014",
+      "name": "Happy happy biscuit - Parle - Parle (Parle)",
+      "brand": "Parle",
+      "barcode": "8901719130014",
+      "source": "Open Food Facts",
+      "sourceId": "8901719130014",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719130014)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 489,
+        "proteinG": 5.5,
+        "carbsG": 71.5,
+        "fatG": 20.1,
+        "fibreG": 0,
+        "sugarG": 31,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 63,
+      "householdUnit": "63.0g (63g)",
+      "portions": [
+        {
+          "label": "63.0g (63g)",
+          "grams": 63,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901491101844",
+      "name": "Lay's Potato Chips (Lay's)",
+      "brand": "Lay's",
+      "barcode": "8901491101844",
+      "source": "Open Food Facts",
+      "sourceId": "8901491101844",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901491101844)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 539,
+        "proteinG": 6.9,
+        "carbsG": 53.4,
+        "fatG": 33.1,
+        "fibreG": null,
+        "sugarG": 2.5,
+        "sodiumMg": 826,
+        "ironMg": 0.5,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": 10,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 20,
+      "householdUnit": "1 serving (20 g) (20g)",
+      "portions": [
+        {
+          "label": "1 serving (20 g) (20g)",
+          "grams": 20,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8904004400731",
+      "name": "Aloo Bhujia Sev (Haldiram's)",
+      "brand": "Haldiram's",
+      "barcode": "8904004400731",
+      "source": "Open Food Facts",
+      "sourceId": "8904004400731",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8904004400731)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 569,
+        "proteinG": 9,
+        "carbsG": 47.7,
+        "fatG": 37.5,
+        "fibreG": 4,
+        "sugarG": 0,
+        "sodiumMg": 984,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 20,
+      "householdUnit": "20 g (20g)",
+      "portions": [
+        {
+          "label": "20 g (20g)",
+          "grams": 20,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-3948764042904",
+      "name": "Thumbs Up",
+      "barcode": "3948764042904",
+      "source": "Open Food Facts",
+      "sourceId": "3948764042904",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (3948764042904)",
+      "unitBasis": "100ml",
+      "per100g": {
+        "calories": 42,
+        "proteinG": 0,
+        "carbsG": 10.6,
+        "fatG": 0,
+        "fibreG": null,
+        "sugarG": 10.4,
+        "sodiumMg": 0.8,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 200,
+      "householdUnit": "200 ml (200ml)",
+      "portions": [
+        {
+          "label": "200 ml (200ml)",
+          "grams": 200,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 cup (240ml)",
+          "grams": 240,
+          "source": "Standard metric cup (240ml)"
+        },
+        {
+          "label": "1 tbsp (15ml)",
+          "grams": 15,
+          "source": "Standard tablespoon (15ml)"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8904004400236",
+      "name": "Haldiram's Soya sticks (Haldiram's)",
+      "brand": "Haldiram's",
+      "barcode": "8904004400236",
+      "source": "Open Food Facts",
+      "sourceId": "8904004400236",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8904004400236)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 554,
+        "proteinG": 7.5,
+        "carbsG": 45,
+        "fatG": 38.2,
+        "fibreG": 5.3,
+        "sugarG": 1.9,
+        "sodiumMg": 0,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 20,
+      "householdUnit": "20 g (20g)",
+      "portions": [
+        {
+          "label": "20 g (20g)",
+          "grams": 20,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8906032018520",
+      "name": "Patanjali",
+      "barcode": "8906032018520",
+      "source": "Open Food Facts",
+      "sourceId": "8906032018520",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8906032018520)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 468,
+        "proteinG": 7.2,
+        "carbsG": 72,
+        "fatG": 17,
+        "fibreG": 6,
+        "sugarG": 24,
+        "sodiumMg": 349,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g",
+      "portions": [
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8904004403718",
+      "name": "Moong Dal (Haldiram's)",
+      "brand": "Haldiram's",
+      "barcode": "8904004403718",
+      "source": "Open Food Facts",
+      "sourceId": "8904004403718",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8904004403718)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 476,
+        "proteinG": 21.3,
+        "carbsG": 50.7,
+        "fatG": 20.9,
+        "fibreG": 7.5,
+        "sugarG": 0,
+        "sodiumMg": 390,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 100,
+      "householdUnit": "100g (100g)",
+      "portions": [
+        {
+          "label": "100g (100g)",
+          "grams": 100,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "1 katori (180g)",
+          "grams": 180,
+          "source": "Standard Indian medium katori (~180g)"
+        },
+        {
+          "label": "1 ladle (120g)",
+          "grams": 120,
+          "source": "Standard serving ladle (~120g)"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901499008169",
+      "name": "Chocos (Kellogg's)",
+      "brand": "Kellogg's",
+      "barcode": "8901499008169",
+      "source": "Open Food Facts",
+      "sourceId": "8901499008169",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901499008169)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 373,
+        "proteinG": 9,
+        "carbsG": 81,
+        "fatG": 3,
+        "fibreG": 7,
+        "sugarG": 27.5,
+        "sodiumMg": 250,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 23,
+      "householdUnit": "22.5 g (23g)",
+      "portions": [
+        {
+          "label": "22.5 g (23g)",
+          "grams": 23,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-0074305001161",
+      "name": "Apple Cider Vinegar (Bragg)",
+      "brand": "Bragg",
+      "barcode": "0074305001161",
+      "source": "Open Food Facts",
+      "sourceId": "0074305001161",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (0074305001161)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 0,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 0,
+        "fibreG": 0,
+        "sugarG": 0,
+        "sodiumMg": 0,
+        "ironMg": 0,
+        "calciumMg": 0,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": 0,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": 0,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 15,
+      "householdUnit": "15ml (15g)",
+      "portions": [
+        {
+          "label": "15ml (15g)",
+          "grams": 15,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "vegan",
+        "jain"
+      ],
+      "allergens": [],
+      "isIndianDish": false,
+      "isDish": false
+    },
+    {
+      "id": "off-8901719117183",
+      "name": "Hide & Seek (Parle)",
+      "brand": "Parle, Parle platina",
+      "barcode": "8901719117183",
+      "source": "Open Food Facts",
+      "sourceId": "8901719117183",
+      "licence": "ODbL 1.0",
+      "importDate": "2026-12-18",
+      "confidence": "measured",
+      "sourceDetail": "Open Food Facts India (8901719117183)",
+      "unitBasis": "100g",
+      "per100g": {
+        "calories": 474,
+        "proteinG": 6,
+        "carbsG": 74.2,
+        "fatG": 17,
+        "fibreG": null,
+        "sugarG": 32.6,
+        "sodiumMg": 120,
+        "ironMg": null,
+        "calciumMg": null,
+        "vitaminAMcg": null,
+        "vitaminCMg": null,
+        "vitaminDMcg": null,
+        "vitaminB12Mcg": null,
+        "folateMcg": null,
+        "potassiumMg": null,
+        "magnesiumMg": null,
+        "zincMg": null
+      },
+      "defaultServingGrams": 17,
+      "householdUnit": "16.5 g (17g)",
+      "portions": [
+        {
+          "label": "16.5 g (17g)",
+          "grams": 17,
+          "source": "Anuvaad INDB serving unit"
+        },
+        {
+          "label": "100g",
+          "grams": 100,
+          "source": "Standard 100g reference"
+        }
+      ],
+      "dietTags": [
+        "vegetarian",
+        "eggetarian",
+        "non_vegetarian",
+        "jain"
+      ],
+      "allergens": [
+        "dairy",
+        "gluten",
+        "soy"
+      ],
+      "isIndianDish": false,
+      "isDish": false
+    }
+  ]
+}
