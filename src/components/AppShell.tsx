@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { enqueueOfflineSync, flushOfflineSync } from "@/lib/storage/offlineSync";
+import { detectVisitorState, type VisitorState } from "@/lib/visitorState";
 import { useAuthScope } from "./AuthProvider";
 import { FormaLogo } from "./FormaLogo";
 
@@ -83,20 +84,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   });
   const [hasLiveSession, setHasLiveSession] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [visitorState, setVisitorState] = useState<VisitorState>("new");
 
   useEffect(() => {
     const syncNameAndSession = () => {
       const prof = fitnessRepo.getProfile(userScope);
       setCustomName(prof?.name?.trim() || null);
       setHasLiveSession(Boolean(fitnessRepo.getLiveWorkout(userScope)));
+      const nextVisitor = detectVisitorState();
+      setVisitorState(nextVisitor);
+      document.documentElement.dataset.formaVisitor = nextVisitor;
     };
     const timer = setTimeout(syncNameAndSession, 0);
     window.addEventListener("forma-profile-updated", syncNameAndSession);
     window.addEventListener("forma-storage-updated", syncNameAndSession);
+    window.addEventListener("forma-cloud-synced", syncNameAndSession);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("forma-profile-updated", syncNameAndSession);
       window.removeEventListener("forma-storage-updated", syncNameAndSession);
+      window.removeEventListener("forma-cloud-synced", syncNameAndSession);
     };
   }, [userScope, pathname]);
 
@@ -125,6 +132,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [isGoogleSignedIn, userScope]);
 
   const isLiveWorkout = pathname.startsWith("/workouts/live");
+  const hasProfile = visitorState === "returning";
+  const ctaLabel =
+    visitorState === "partial" ? "Continue your plan" : "Build my plan";
   const displayName = customName || user?.name || "Member";
 
   const isRouteActive = (href: string) => {
@@ -145,7 +155,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#0B0C0E] text-[#EDEDEF]">
-      {/* Desktop Slim Quiet Sidebar */}
+      {/* Desktop Slim Quiet Sidebar (only for returning users with saved profile/data) */}
+      {hasProfile && (
       <aside className="no-print hidden md:flex md:w-56 md:flex-col md:fixed md:inset-y-0 md:left-0 bg-[#0B0C0E] border-r border-[#252830] z-30">
         <div className="h-14 px-4 flex items-center gap-2.5 border-b border-[#252830]">
           <FormaLogo className="h-7 w-7 shrink-0" />
@@ -253,19 +264,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </aside>
+      )}
 
       {/* Main Content Column */}
-      <div className="flex-1 flex flex-col md:pl-56 min-w-0">
-        {/* Single Top Header (mobile brand + single DOM Sign-in control for all widths) */}
-        <header className="no-print sticky top-0 z-30 h-14 px-4 sm:px-6 flex items-center justify-between md:justify-end bg-[#0B0C0E] border-b border-[#252830]">
-          <Link href="/" className="md:hidden flex items-center gap-2 text-[#EDEDEF]">
+      <div className={`flex-1 flex flex-col min-w-0 ${hasProfile ? "md:pl-56" : ""}`}>
+        {/* Single Top Header (slim visitor header for new users, single DOM Sign-in control for all widths) */}
+        <header className="no-print sticky top-0 z-30 h-14 px-4 sm:px-6 flex items-center justify-between bg-[#0B0C0E] border-b border-[#252830]">
+          <Link
+            href="/"
+            className={`flex items-center gap-2 text-[#EDEDEF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] rounded-sm ${
+              hasProfile ? "md:hidden" : ""
+            }`}
+          >
             <FormaLogo className="h-7 w-7 shrink-0" />
             <span className="font-semibold text-base tracking-[-0.02em]">
               Forma
             </span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className={`flex items-center gap-2 ${hasProfile ? "md:ml-auto" : ""}`}>
+            {!hasProfile && pathname !== "/start" && (
+              <Link
+                href="/start"
+                className="inline-flex items-center px-3 py-1.5 rounded-md bg-[#F59E0B] hover:bg-[#D97706] text-xs font-semibold text-[#0B0C0E] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
+              >
+                {ctaLabel}
+              </Link>
+            )}
             {isGoogleSignedIn ? (
               <button
                 type="button"
@@ -328,8 +353,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
 
-      {/* Mobile "More" Drawer (Exercises, Coach, Settings, optional Resume Session) */}
-      {mobileMoreOpen && (
+      {/* Mobile "More" Drawer (only for returning users) */}
+      {hasProfile && mobileMoreOpen && (
         <div
           className="no-print md:hidden fixed inset-0 z-50 bg-black/60 flex items-end"
           role="dialog"
@@ -392,7 +417,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Mobile 5-Item Bottom Tab Bar */}
+      {/* Mobile 5-Item Bottom Tab Bar (only for returning users) */}
+      {hasProfile && (
       <nav
         aria-label="Mobile navigation"
         className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B0C0E] border-t border-[#252830] grid grid-cols-5 h-16 pb-[env(safe-area-inset-bottom,0px)]"
@@ -431,6 +457,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span>More</span>
         </button>
       </nav>
+      )}
     </div>
   );
 }

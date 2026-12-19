@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { AppShell } from "@/components/AppShell";
+import { VISITOR_BOOTSTRAP_SCRIPT } from "@/lib/visitorState";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -53,6 +54,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`dark ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: VISITOR_BOOTSTRAP_SCRIPT }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-[#0B0C0E] text-[#EDEDEF]">
         <AuthProvider>
           <AppShell>{children}</AppShell>

@@ -119,6 +119,27 @@ h1, h2, h3, .font-display {
   border-color: #34343b;
 }
 
+/* Zero-flash visitor gating driven by synchronous <head> bootstrap script */
+html[data-forma-visitor="returning"] .forma-landing-shell {
+  display: none !important;
+}
+
+html:not([data-forma-visitor="returning"]) .forma-dashboard-shell {
+  display: none !important;
+}
+
+.forma-cta-partial {
+  display: none;
+}
+
+html[data-forma-visitor="partial"] .forma-cta-new {
+  display: none;
+}
+
+html[data-forma-visitor="partial"] .forma-cta-partial {
+  display: inline;
+}
+
 .nb-btn:active:not(:disabled),
 .tp-btn:active:not(:disabled) {
   opacity: 0.9;

@@ -34,6 +34,7 @@ import type {
 import { calculateNutritionTargets } from "@/lib/nutrition/calculator";
 import { fitnessRepo } from "@/lib/storage/repository";
 import { useHydrated } from "@/lib/hooks/useHydrated";
+import { ONBOARDING_DRAFT_KEY, STORAGE_PREFIX } from "@/lib/visitorState";
 import { useAuthScope } from "./AuthProvider";
 
 gsap.registerPlugin(useGSAP);
@@ -433,7 +434,17 @@ export function OnboardingWizard() {
     if (!validateStep(step)) return;
     const totalSteps = quickMode ? 2 : 4;
     if (step < totalSteps) {
-      setStep((s) => s + 1);
+      const nextStep = step + 1;
+      setStep(nextStep);
+      try {
+        window.localStorage.setItem(
+          `${STORAGE_PREFIX}:${userScope}:${ONBOARDING_DRAFT_KEY}`,
+          JSON.stringify({ step: nextStep, profile, updatedAt: new Date().toISOString() })
+        );
+        window.dispatchEvent(new Event("forma-storage-updated"));
+      } catch {
+        // Ignore storage errors
+      }
     } else {
       const completed: UserProfile = {
         ...profile,
@@ -444,6 +455,13 @@ export function OnboardingWizard() {
         updatedAt: new Date().toISOString(),
       };
       fitnessRepo.saveProfile(userScope, completed);
+      try {
+        window.localStorage.removeItem(
+          `${STORAGE_PREFIX}:${userScope}:${ONBOARDING_DRAFT_KEY}`
+        );
+      } catch {
+        // Ignore
+      }
       setProfile(completed);
       setIsEditing(false);
       window.dispatchEvent(new Event("forma-profile-updated"));

@@ -3,87 +3,91 @@
 import React, { Suspense, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, Printer } from "lucide-react";
 import { t } from "@/lib/i18n/messages";
-
-interface SharedPlanPayload {
-  title?: string;
-  weekStartIso?: string;
-  days?: { day: string; kind: string; title: string }[];
-}
-
-const SAMPLE_PLAN: SharedPlanPayload = {
-  title: "Sample 4-Day Upper / Lower Plan",
-  weekStartIso: "Example Week (Mon–Sun)",
-  days: [
-    { day: "MON", kind: "workout", title: "Upper Body A (Bench Press, Row, OHP, Curls)" },
-    { day: "TUE", kind: "workout", title: "Lower Body A (Squat, RDL, Split Squat, Calves)" },
-    { day: "WED", kind: "rest", title: "Rest & Light Mobility (15 min)" },
-    { day: "THU", kind: "workout", title: "Upper Body B (Incline DB Press, Pulldown, Lateral Raise)" },
-    { day: "FRI", kind: "workout", title: "Lower Body B (Leg Press, Hamstring Curl, Glute Bridge)" },
-    { day: "SAT", kind: "meal", title: "Batch-Cook Prep + Walk" },
-    { day: "SUN", kind: "rest", title: "Rest Day" },
-  ],
-};
+import { resolveSharedPlan } from "@/lib/samplePlan";
 
 function SharedPlanView() {
   const params = useSearchParams();
   const raw = params.get("plan");
   const isSample = params.get("sample") === "1";
 
-  const payload = useMemo<SharedPlanPayload | null>(() => {
-    if (isSample) return SAMPLE_PLAN;
-    if (!raw) return null;
-    try {
-      const jsonStr = decodeURIComponent(escape(atob(raw)));
-      return JSON.parse(jsonStr) as SharedPlanPayload;
-    } catch {
-      return null;
-    }
-  }, [raw, isSample]);
+  const payload = useMemo(
+    () => resolveSharedPlan(isSample, raw),
+    [raw, isSample]
+  );
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div className="no-print flex flex-wrap items-center justify-between gap-2">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/planner"
-          className="nb-btn bg-[var(--surface)] px-3 py-1.5 text-xs font-bold"
+          href={isSample ? "/" : "/planner"}
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#252830] bg-[#15171B] hover:border-[#323640] px-3 py-1.5 text-xs font-medium text-[#EDEDEF] transition-colors"
         >
-          ← Back to Planner
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          {isSample ? "Back to Forma" : "Back to Planner"}
         </Link>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="nb-btn inline-flex items-center gap-1.5 bg-[var(--terracotta)] text-[#141414] px-3 py-1.5 text-xs font-bold"
-        >
-          <Printer className="h-3.5 w-3.5" />
-          {t("share.print")}
-        </button>
+        <div className="flex items-center gap-2">
+          {isSample && (
+            <Link
+              href="/start"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#F59E0B] hover:bg-[#D97706] px-3 py-1.5 text-xs font-semibold text-[#0B0C0E] transition-colors"
+            >
+              Build my plan
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#252830] bg-[#15171B] hover:border-[#323640] px-3 py-1.5 text-xs font-medium text-[#EDEDEF] transition-colors cursor-pointer"
+          >
+            <Printer className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+            {t("share.print")}
+          </button>
+        </div>
       </div>
 
-      <article className="nb-card bg-[var(--surface)] p-6 space-y-4">
-        <h1 className="font-display text-3xl font-bold">
-          {payload?.title || t("share.title")}
-        </h1>
-        {payload?.weekStartIso && (
-          <p className="text-xs font-mono text-[var(--muted)]">
-            Week of {payload.weekStartIso}
-          </p>
-        )}
+      <article className="rounded-lg border border-[#252830] bg-[#15171B] p-6 space-y-5">
+        <div className="space-y-2">
+          {isSample && (
+            <span className="inline-block rounded-full border border-[#252830] bg-[#1C1F26] px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-wider text-[#F59E0B]">
+              Sample plan · Read-only example
+            </span>
+          )}
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            {payload?.title || t("share.title")}
+          </h1>
+          {payload?.weekStartIso && (
+            <p className="text-xs font-mono text-[#9296A1]">
+              {payload.weekStartIso}
+            </p>
+          )}
+          {payload?.dietNote && (
+            <p className="text-xs text-[#9296A1]">{payload.dietNote}</p>
+          )}
+        </div>
 
         {!payload || !payload.days?.length ? (
-          <p className="text-sm text-[var(--muted)]">{t("share.empty")}</p>
+          <p className="text-sm text-[#9296A1]">{t("share.empty")}</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {payload.days.map((d, i) => (
               <div
-                key={i}
-                className="border-[2px] border-[var(--border)] bg-[var(--bg)] p-3 text-sm"
+                key={`${d.day}-${i}`}
+                className="rounded-md border border-[#252830] bg-[#0B0C0E] p-3.5 text-sm space-y-1"
               >
-                <p className="text-xs font-mono font-bold uppercase text-[var(--muted)]">
-                  {d.day} · {d.kind}
-                </p>
-                <p className="font-bold mt-0.5">{d.title}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-mono font-semibold uppercase text-[#9296A1]">
+                    {d.day} · {d.kind}
+                  </p>
+                  {d.focus && (
+                    <span className="text-[11px] font-mono text-[#F59E0B]">
+                      {d.focus}
+                    </span>
+                  )}
+                </div>
+                <p className="font-medium text-[#EDEDEF]">{d.title}</p>
               </div>
             ))}
           </div>
@@ -97,7 +101,7 @@ export default function SharePage() {
   return (
     <Suspense
       fallback={
-        <div className="nb-card bg-[var(--surface)] p-6 animate-pulse">
+        <div className="rounded-lg border border-[#252830] bg-[#15171B] p-6 animate-pulse text-sm text-[#9296A1]">
           Loading shared plan...
         </div>
       }
