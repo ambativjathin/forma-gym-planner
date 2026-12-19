@@ -358,9 +358,35 @@ export function DietWorkspace() {
 
   if (!hydrated) {
     return (
-      <div className="space-y-4 animate-pulse">
-        <div className="h-8 w-64 rounded bg-[var(--surface-alt)]" />
-        <div className="h-64 rounded-lg bg-[var(--surface-alt)]" />
+      <div className="space-y-6">
+        <header className="space-y-1.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            Diet &amp; Food Intake Tracker
+          </h1>
+          <p className="text-sm text-[#9296A1]">
+            Search sourced Indian and global foods, scan barcodes, and track daily
+            calories, macros and micronutrients.
+          </p>
+        </header>
+        <div className="rounded-lg border border-[#252830] bg-[#15171B] p-4">
+          <input
+            type="search"
+            readOnly
+            aria-label="Search foods"
+            placeholder="Search Indian dishes, USDA ingredients or packaged foods..."
+            className="w-full rounded-md border border-[#252830] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#EDEDEF] placeholder:text-[#8A8E9B]"
+          />
+        </div>
+        <div className="rounded-lg border border-[#252830] bg-[#15171B] p-6 space-y-3 max-w-xl">
+          <h2 className="text-base font-semibold text-[#EDEDEF]">
+            Enter your details to calculate nutrition targets
+          </h2>
+          <p className="text-sm text-[#9296A1]">
+            Forma never estimates calories or meals from default age, height or
+            weight. Complete your profile to see targets, recipes and
+            diet-filtered meals.
+          </p>
+        </div>
       </div>
     );
   }
@@ -377,7 +403,7 @@ export function DietWorkspace() {
           and diet-filtered meals.
         </p>
         <Link
-          href="/#plan-builder"
+          href="/start"
           className="inline-flex items-center rounded-md bg-[var(--terracotta)] hover:bg-[var(--terracotta-hover)] text-[#0B0C0E] px-5 py-2.5 text-sm font-semibold transition-colors"
         >
           Build my plan

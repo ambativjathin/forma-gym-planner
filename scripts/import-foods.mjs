@@ -404,7 +404,12 @@ async function importUsda(report) {
         source: "USDA FoodData Central",
       });
       if (rejectedReason) {
-        report.rejected.push({ source: "USDA FoodData Central", sourceId: fdcId, name, reason: rejectedReason });
+        const isReplacedTarget = USDA_FRUIT_FALLBACK_QUERIES.some(
+          (t) => t.foundationId === fdcId
+        );
+        if (!isReplacedTarget) {
+          report.rejected.push({ source: "USDA FoodData Central", sourceId: fdcId, name, reason: rejectedReason });
+        }
         continue;
       }
       if (warnings.length > 0) {
@@ -443,7 +448,15 @@ async function importUsda(report) {
   for (const target of USDA_FRUIT_FALLBACK_QUERIES) {
     try {
       const sr = await fetchUsdaSrLegacyFallback(target.query, target.mustInclude, apiKey);
-      if (!sr) continue;
+      if (!sr) {
+        report.rejected.push({
+          source: "USDA FoodData Central",
+          sourceId: target.foundationId,
+          name: target.query,
+          reason: "Missing all energy and macronutrient values (SR Legacy fallback not found)",
+        });
+        continue;
+      }
       const fdcId = String(sr.fdcId);
       if (seenFdcIds.has(fdcId)) continue;
       const name = String(sr.description || target.query).trim();
@@ -451,8 +464,22 @@ async function importUsda(report) {
       const { nutrients, warnings, checkValues, rejectedReason } = validateAndNormalizeNutrients(raw, name, {
         source: "USDA FoodData Central",
       });
-      if (rejectedReason) continue;
+      if (rejectedReason) {
+        report.rejected.push({
+          source: "USDA FoodData Central",
+          sourceId: target.foundationId,
+          name: target.query,
+          reason: `Foundation missing macros and SR Legacy ${fdcId} rejected: ${rejectedReason}`,
+        });
+        continue;
+      }
       seenFdcIds.add(fdcId);
+      report.replacedBySrLegacy.push({
+        foundationId: target.foundationId,
+        srLegacyId: fdcId,
+        name,
+        reason: "Foundation Foods record omitted macro IDs; replaced by verified SR Legacy entry",
+      });
       if (warnings.length > 0) {
         report.suspicious.push({ source: "USDA FoodData Central", sourceId: fdcId, name, warnings });
       }
@@ -556,28 +583,74 @@ function parseOffNutrients(nutr = {}, servingQty = null) {
     return typeof v === "number" && Number.isFinite(v) ? v * mult : null;
   };
 
-  // Prefer explicit per-100g; fall back to scaling per-serving ONLY when valid serving_quantity is known
+  // Prefer *_100g, then *_prepared_100g (e.g. Maggi noodles), then scaled *_serving when valid serving_quantity exists
   const val100 = (baseKey, mult = 1) => {
     const direct = num(`${baseKey}_100g`, mult);
     if (direct !== null) return direct;
+    const prepared = num(`${baseKey}_prepared_100g`, mult);
+    if (prepared !== null) return prepared;
     const perServing = num(`${baseKey}_serving`, mult);
     if (perServing !== null && validServing !== null) {
       return (perServing / validServing) * 100;
     }
+    const perPreparedServing = num(`${baseKey}_prepared_serving`, mult);
+    if (perPreparedServing !== null && validServing !== null) {
+      return (perPreparedServing / validServing) * 100;
+    }
     return null;
   };
 
-  // Energy: prefer kcal, then kJ / 4.184, then energy_100g respecting energy_unit
+  const proteinG = val100("proteins");
+  const carbsG = val100("carbohydrates");
+  const fatG = val100("fat");
+  const estKcal =
+    proteinG !== null && carbsG !== null && fatG !== null
+      ? proteinG * 4 + carbsG * 4 + fatG * 9
+      : null;
+
+  // Energy: prefer kcal, then kJ / 4.184, then energy_100g respecting energy_unit.
+  // Also recover contributor kcal-in-kJ / corrupt energy-kcal mistakes (e.g. Parle-G, Chyawanprash)
+  // ONLY when another explicit source field agrees with Atwater energy within 20%.
   let calories = val100("energy-kcal");
-  if (calories === null) {
-    const kj = val100("energy-kj");
-    if (kj !== null) {
-      calories = kj / 4.184;
-    } else {
-      const generic = val100("energy");
-      if (generic !== null) {
-        const unit = String(nutr.energy_unit || "").toLowerCase();
-        calories = unit === "kj" ? generic / 4.184 : unit === "kcal" ? generic : null;
+  const kj = val100("energy-kj");
+  const generic = val100("energy");
+  const genericUnit = String(nutr.energy_unit || "").toLowerCase();
+  const candidates = [];
+  if (calories !== null) candidates.push({ val: calories, note: null });
+  if (kj !== null) {
+    candidates.push({ val: kj / 4.184, note: "Derived kcal from energy-kj / 4.184" });
+    candidates.push({ val: kj, note: "Recovered kcal mistakenly stored in energy-kj field" });
+  }
+  if (generic !== null) {
+    if (genericUnit === "kj") {
+      candidates.push({ val: generic / 4.184, note: "Derived kcal from energy (kJ) / 4.184" });
+    } else if (genericUnit === "kcal") {
+      candidates.push({ val: generic, note: "Used energy (kcal)" });
+    }
+  }
+
+  let parserNote = null;
+  if (calories === null && kj !== null) {
+    calories = kj / 4.184;
+    parserNote = "Derived kcal from energy-kj / 4.184";
+  } else if (calories === null && generic !== null && genericUnit === "kj") {
+    calories = generic / 4.184;
+    parserNote = "Derived kcal from energy (kJ) / 4.184";
+  } else if (calories === null && generic !== null && genericUnit === "kcal") {
+    calories = generic;
+  } else if (estKcal !== null && estKcal > 30 && calories !== null) {
+    const primaryDiff = Math.abs(calories - estKcal) / Math.max(calories, estKcal, 1);
+    if (primaryDiff > 0.45) {
+      const bestAlt = candidates
+        .slice(1)
+        .map((c) => ({
+          ...c,
+          diff: Math.abs(c.val - estKcal) / Math.max(c.val, estKcal, 1),
+        }))
+        .sort((a, b) => a.diff - b.diff)[0];
+      if (bestAlt && bestAlt.diff <= 0.2) {
+        calories = Math.round(bestAlt.val * 10) / 10;
+        parserNote = bestAlt.note;
       }
     }
   }
@@ -596,23 +669,26 @@ function parseOffNutrients(nutr = {}, servingQty = null) {
   }
 
   return {
-    calories,
-    proteinG: val100("proteins"),
-    carbsG: val100("carbohydrates"),
-    fatG: val100("fat"),
-    fibreG: val100("fiber"),
-    sugarG: val100("sugars"),
-    sodiumMg,
-    ironMg: val100("iron", 1000),
-    calciumMg: val100("calcium", 1000),
-    vitaminAMcg: val100("vitamin-a", 1_000_000),
-    vitaminCMg: val100("vitamin-c", 1000),
-    vitaminDMcg: val100("vitamin-d", 1_000_000),
-    vitaminB12Mcg: val100("vitamin-b12", 1_000_000),
-    folateMcg: val100("vitamin-b9", 1_000_000),
-    potassiumMg: val100("potassium", 1000),
-    magnesiumMg: val100("magnesium", 1000),
-    zincMg: val100("zinc", 1000),
+    raw: {
+      calories,
+      proteinG,
+      carbsG,
+      fatG,
+      fibreG: val100("fiber"),
+      sugarG: val100("sugars"),
+      sodiumMg,
+      ironMg: val100("iron", 1000),
+      calciumMg: val100("calcium", 1000),
+      vitaminAMcg: val100("vitamin-a", 1_000_000),
+      vitaminCMg: val100("vitamin-c", 1000),
+      vitaminDMcg: val100("vitamin-d", 1_000_000),
+      vitaminB12Mcg: val100("vitamin-b12", 1_000_000),
+      folateMcg: val100("vitamin-b9", 1_000_000),
+      potassiumMg: val100("potassium", 1000),
+      magnesiumMg: val100("magnesium", 1000),
+      zincMg: val100("zinc", 1000),
+    },
+    parserNote,
   };
 }
 
@@ -641,14 +717,26 @@ async function importOpenFoodFactsIndia(report) {
   console.log("Fetching Open Food Facts India (ODbL 1.0)...");
   const items = [];
   const seenBarcodes = new Set();
+  const cacheDir = path.resolve(process.cwd(), "scripts/cache/off", IMPORT_DATE);
+  fs.mkdirSync(cacheDir, { recursive: true });
   report.offPagesFetched = 0;
+  report.offPagesRequired = 4;
+  report.offCacheDir = `scripts/cache/off/${IMPORT_DATE}`;
 
-  for (let page = 1; page <= 4; page++) {
+  for (let page = 1; page <= report.offPagesRequired; page++) {
     const url = `https://world.openfoodfacts.org/api/v2/search?countries_tags_en=en:india&sort_by=unique_scans_n&page=${page}&page_size=100&fields=code,product_name,brands,nutriments,allergens_tags,serving_size,serving_quantity,ingredients_text`;
-    const json = await fetchOffPageWithRetry(url, 3);
-    if (!json || !Array.isArray(json.products)) {
-      console.warn(`OFF page ${page} skipped after retries`);
-      continue;
+    const cacheFile = path.join(cacheDir, `page-${page}.json`);
+    let json = await fetchOffPageWithRetry(url, 3);
+    if (json && Array.isArray(json.products) && json.products.length > 0) {
+      fs.writeFileSync(cacheFile, JSON.stringify(json));
+    } else if (fs.existsSync(cacheFile)) {
+      console.warn(`OFF page ${page} live fetch failed — loading today's cached snapshot ${cacheFile}`);
+      json = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
+    }
+    if (!json || !Array.isArray(json.products) || json.products.length === 0) {
+      throw new Error(
+        `Open Food Facts page ${page}/${report.offPagesRequired} incomplete after retries — aborting import so existing exports are NOT overwritten.`
+      );
     }
     report.offPagesFetched += 1;
 
@@ -673,7 +761,7 @@ async function importOpenFoodFactsIndia(report) {
       const validServingQty =
         Number.isFinite(servingQty) && servingQty > 0 && servingQty <= 1000 ? servingQty : null;
 
-      const raw = parseOffNutrients(p.nutriments || {}, validServingQty);
+      const { raw, parserNote } = parseOffNutrients(p.nutriments || {}, validServingQty);
 
       const { nutrients, warnings, checkValues, rejectedReason } = validateAndNormalizeNutrients(raw, name, {
         source: "Open Food Facts",
@@ -683,8 +771,10 @@ async function importOpenFoodFactsIndia(report) {
         report.rejected.push({ source: "Open Food Facts", sourceId: code, name, reason: rejectedReason });
         continue;
       }
-      if (warnings.length > 0) {
-        report.suspicious.push({ source: "Open Food Facts", sourceId: code, name, warnings });
+      const allWarnings = parserNote ? [parserNote, ...warnings] : warnings;
+      const flagged = checkValues || Boolean(parserNote);
+      if (allWarnings.length > 0) {
+        report.suspicious.push({ source: "Open Food Facts", sourceId: code, name, warnings: allWarnings });
       }
 
       const defaultServing = validServingQty ?? 100;
@@ -712,7 +802,7 @@ async function importOpenFoodFactsIndia(report) {
         allergens: classifyAllergens(name, ingList, p.allergens_tags || []),
         isIndianDish: false,
         isDish: false,
-        ...(checkValues ? { checkValues: true, warnings } : {}),
+        ...(flagged ? { checkValues: true, warnings: allWarnings } : {}),
       });
     }
   }
@@ -732,6 +822,7 @@ async function main() {
     totalExported: 0,
     rejectedCount: 0,
     suspiciousCount: 0,
+    replacedBySrLegacy: [],
     rejected: [],
     suspicious: [],
   };

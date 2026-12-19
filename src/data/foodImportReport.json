@@ -3,14 +3,52 @@
   "countsBySource": {
     "Forma Standard Recipe": 13,
     "Anuvaad INDB": 971,
-    "USDA FoodData Central": 437,
-    "Open Food Facts": 217
+    "USDA FoodData Central": 438,
+    "Open Food Facts": 287
   },
-  "totalBeforeDedup": 1676,
-  "duplicatesRemoved": 38,
-  "totalExported": 1638,
-  "rejectedCount": 82,
-  "suspiciousCount": 5,
+  "totalBeforeDedup": 1765,
+  "duplicatesRemoved": 55,
+  "totalExported": 1709,
+  "rejectedCount": 83,
+  "suspiciousCount": 11,
+  "replacedBySrLegacy": [
+    {
+      "foundationId": "2758975",
+      "srLegacyId": "167758",
+      "name": "Rhubarb, raw",
+      "reason": "Foundation Foods record omitted macro IDs; replaced by verified SR Legacy entry"
+    },
+    {
+      "foundationId": "2758976",
+      "srLegacyId": "171723",
+      "name": "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)",
+      "reason": "Foundation Foods record omitted macro IDs; replaced by verified SR Legacy entry"
+    },
+    {
+      "foundationId": "2758977",
+      "srLegacyId": "174675",
+      "name": "Grapefruit, raw, pink and red, Florida",
+      "reason": "Foundation Foods record omitted macro IDs; replaced by verified SR Legacy entry"
+    },
+    {
+      "foundationId": "2758978",
+      "srLegacyId": "168162",
+      "name": "Plums, dried (prunes), uncooked",
+      "reason": "Foundation Foods record omitted macro IDs; replaced by verified SR Legacy entry"
+    },
+    {
+      "foundationId": "2758979",
+      "srLegacyId": "168164",
+      "name": "Raisins, golden, seedless",
+      "reason": "Foundation Foods record omitted macro IDs; replaced by verified SR Legacy entry"
+    },
+    {
+      "foundationId": "2758980",
+      "srLegacyId": "168165",
+      "name": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+      "reason": "Foundation Foods record omitted macro IDs; replaced by verified SR Legacy entry"
+    }
+  ],
   "rejected": [
     {
       "source": "Anuvaad INDB",
@@ -199,58 +237,10 @@
       "reason": "Atwater energy mismatch (109.2 kcal vs Atwater 283 kcal, 61% diff)"
     },
     {
-      "source": "USDA FoodData Central",
-      "sourceId": "2758975",
-      "name": "Rhubarb, stalk, raw",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "USDA FoodData Central",
-      "sourceId": "2758976",
-      "name": "Cranberries, dried, sweetened",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "USDA FoodData Central",
-      "sourceId": "2758977",
-      "name": "Grapefruit, raw",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "USDA FoodData Central",
-      "sourceId": "2758978",
-      "name": "Plums, dried (prunes), uncooked",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "USDA FoodData Central",
-      "sourceId": "2758979",
-      "name": "Raisins, golden, seedless",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "USDA FoodData Central",
-      "sourceId": "2758980",
-      "name": "Raisins, dark, seedless",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
       "source": "Open Food Facts",
       "sourceId": "7613035833272",
       "name": "PERRIER eau minérale naturelle gazeuse 1L",
       "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8901719134852",
-      "name": "Parle-G",
-      "reason": "Atwater energy mismatch (3.4 kcal vs Atwater 454 kcal, 99% diff)"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "90162602",
-      "name": "Red Bull Energy Drink",
-      "reason": "Atwater energy mismatch (463 kcal vs Atwater 44 kcal, 90% diff)"
     },
     {
       "source": "Open Food Facts",
@@ -260,26 +250,8 @@
     },
     {
       "source": "Open Food Facts",
-      "sourceId": "8901058000290",
-      "name": "maggi",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "3948764032912",
-      "name": "Sprite",
-      "reason": "Atwater energy mismatch (40 kcal vs Atwater 128 kcal, 69% diff)"
-    },
-    {
-      "source": "Open Food Facts",
       "sourceId": "8901030535895",
       "name": "Bru Instant Coffee",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "5000354908248",
-      "name": "Original Custard powder",
       "reason": "Missing all energy and macronutrient values"
     },
     {
@@ -292,6 +264,90 @@
       "source": "Open Food Facts",
       "sourceId": "8906010500818",
       "name": "Potato chips",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "0020357122682",
+      "name": "Milk",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901030902932",
+      "name": "Fresh Tomato Ketchup",
+      "reason": "Outlier sodium for general (378666.7mg/100g > 10000mg)"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764032905",
+      "name": "3948764032905",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063092839",
+      "name": "Good day 5rs",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "9300633929169",
+      "name": "Chunk Light Tuna",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901725005856",
+      "name": "Yippee Magic Masala",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764082405",
+      "name": "Kinley 1ltr",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764092206",
+      "name": "Mazza",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906017290064",
+      "name": "Bisleri Water Bottle",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "89009758",
+      "name": "NESCAFE classic",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8908003872315",
+      "name": "Poha",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622202237393",
+      "name": "Bournvita 70g",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901030869013",
+      "name": "POND'S DREAMFLOWER fragrant talcum powder",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764092305",
+      "name": "3948764092305",
       "reason": "Missing all energy and macronutrient values"
     },
     {
@@ -470,12 +526,6 @@
     },
     {
       "source": "Open Food Facts",
-      "sourceId": "8901207040337",
-      "name": "Chyawanprash Awaleha",
-      "reason": "Atwater energy mismatch (0.3 kcal vs Atwater 293 kcal, 100% diff)"
-    },
-    {
-      "source": "Open Food Facts",
       "sourceId": "8901595863594",
       "name": "Schezwan Chutney",
       "reason": "Missing all energy and macronutrient values"
@@ -496,12 +546,6 @@
       "source": "Open Food Facts",
       "sourceId": "8901063163331",
       "name": "Tiger glucose biscuit",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8903241110434",
-      "name": "Kolhapuri Thecha",
       "reason": "Missing all energy and macronutrient values"
     }
   ],
@@ -540,12 +584,62 @@
     },
     {
       "source": "Open Food Facts",
+      "sourceId": "8901719134852",
+      "name": "Parle-G",
+      "warnings": [
+        "Recovered kcal mistakenly stored in energy-kj field"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "90162602",
+      "name": "Red Bull Energy Drink",
+      "warnings": [
+        "Derived kcal from energy-kj / 4.184"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764032912",
+      "name": "Sprite",
+      "warnings": [
+        "Derived kcal from energy-kj / 4.184"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
       "sourceId": "89080153",
       "name": "Maggi masala magic",
       "warnings": [
         "High sodium (10916mg/100g, spice/seasoning)"
       ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622202225550",
+      "name": "Oreo choco",
+      "warnings": [
+        "Derived kcal from energy-kj / 4.184"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901499010513",
+      "name": "Muesli Fruit, Nut & Seeds",
+      "warnings": [
+        "Derived kcal from energy-kj / 4.184"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901207040337",
+      "name": "Chyawanprash Awaleha",
+      "warnings": [
+        "Derived kcal from energy-kj / 4.184"
+      ]
     }
   ],
-  "offPagesFetched": 3
+  "offPagesFetched": 4,
+  "offPagesRequired": 4,
+  "offCacheDir": "scripts/cache/off/2026-12-19"
 }
