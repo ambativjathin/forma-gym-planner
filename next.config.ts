@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
+// Note: 'unsafe-eval' is stripped in production (only needed by React dev error stacks).
+// 'unsafe-inline' remains on script-src so `/` and other marketing/app shells stay statically
+// rendered (switching to per-request nonces in proxy.ts forces dynamic rendering on every route).
 const cspHeader = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://lh3.googleusercontent.com https://i.ytimg.com",
   "font-src 'self' data:",
