@@ -410,10 +410,14 @@ export function cleanNutrientValue(val) {
 
 /**
  * Validates and normalises a per-100g/100ml nutrient object.
- * Missing values remain null (never 0).
- * Rejects entries with no calories & no macros, or impossible outliers (>920 kcal/100g, >105g macros/100g).
+ * Missing values remain null (never 0), while genuine zeros (such as table salt's 0 kcal) are preserved.
+ * Uses category-aware sodium bounds and tighter Atwater checks for Open Food Facts.
  */
-export function validateAndNormalizeNutrients(raw, foodName = "") {
+export function validateAndNormalizeNutrients(raw, foodName = "", options = {}) {
+  const source = options.source || "";
+  const strictAtwater = Boolean(options.strictAtwater || source === "Open Food Facts");
+  const isIndb = source === "Anuvaad INDB";
+
   const out = {};
   for (const key of ALL_NUTRIENT_KEYS) {
     out[key] = cleanNutrientValue(raw?.[key]);
@@ -421,6 +425,31 @@ export function validateAndNormalizeNutrients(raw, foodName = "") {
 
   const warnings = [];
   let rejectedReason = null;
+
+  const nameLower = String(foodName || "").toLowerCase();
+  const isPureSalt =
+    /\b(salt|namak)\b/i.test(nameLower) &&
+    !/\b(soup|biscuit|chips|wafer|namkeen|ketchup|sauce|mix|lassi|salted|pickle|achaar|masala|seasoning|cracker|butter|cheese|nut|peanut|cashew|almond)\b/i.test(
+      nameLower
+    );
+  const isSpiceBlend =
+    /\b(masala|seasoning|spice|spices|chaat|chat masala|garam masala|magic masala|dry rub|bouillon|stock cube|papad)\b/i.test(
+      nameLower
+    ) && !/\b(curry|paneer|chicken|mutton|dal|chana|rajma|aloo|bhindi|rice|dosa|khichdi|soup)\b/i.test(nameLower);
+  const isPickleOrSauce =
+    /\b(pickle|achaar|achar|soy sauce|tamari|fish sauce|brown sauce|worcestershire|sauce|chutney|miso|paste)\b/i.test(
+      nameLower
+    );
+  const isSoup = /\b(soup|consomme|broth|ramen)\b/i.test(nameLower);
+
+  // Genuine zero handling: pure table/rock/sea salt legitimately has 0 kcal and 0 macros.
+  // If sodium is present and macros are missing/zero, treat them as genuine 0 rather than rejecting as missing.
+  if (isPureSalt && out.sodiumMg !== null && out.sodiumMg > 0) {
+    if (out.calories === null) out.calories = 0;
+    if (out.proteinG === null) out.proteinG = 0;
+    if (out.carbsG === null) out.carbsG = 0;
+    if (out.fatG === null) out.fatG = 0;
+  }
 
   const hasAnyMacro =
     out.calories !== null ||
@@ -430,30 +459,54 @@ export function validateAndNormalizeNutrients(raw, foodName = "") {
 
   if (!hasAnyMacro) {
     rejectedReason = "Missing all energy and macronutrient values";
-    return { nutrients: out, warnings, rejectedReason };
+    return { nutrients: out, warnings, checkValues: false, rejectedReason };
   }
 
   if (out.calories !== null && out.calories > 920) {
     rejectedReason = `Outlier calories (${out.calories} kcal/100g > 920)`;
-    return { nutrients: out, warnings, rejectedReason };
+    return { nutrients: out, warnings, checkValues: false, rejectedReason };
   }
 
   const macroSum =
     (out.proteinG ?? 0) + (out.carbsG ?? 0) + (out.fatG ?? 0);
   if (macroSum > 105) {
     rejectedReason = `Outlier macro sum (${macroSum.toFixed(1)}g/100g > 105g)`;
-    return { nutrients: out, warnings, rejectedReason };
+    return { nutrients: out, warnings, checkValues: false, rejectedReason };
   }
 
-  const isPureSalt = /\b(salt|namak)\b/i.test(foodName) && !/\b(soup|biscuit|chips|namkeen|ketchup|sauce|mix|lassi|salted)\b/i.test(foodName);
-  const maxAllowedSodiumMg = isPureSalt ? 40000 : 10000;
+  // Category-aware sodium limits (mg/100g)
+  let maxAllowedSodiumMg = 10000;
+  let warnSodiumMg = 5000;
+  let categoryLabel = "general";
+
+  if (isPureSalt) {
+    maxAllowedSodiumMg = 40000;
+    warnSodiumMg = 39500;
+    categoryLabel = "salt";
+  } else if (isSpiceBlend) {
+    maxAllowedSodiumMg = 20000;
+    warnSodiumMg = 8000;
+    categoryLabel = "spice/seasoning";
+  } else if (isPickleOrSauce) {
+    maxAllowedSodiumMg = 15000;
+    warnSodiumMg = 5000;
+    categoryLabel = "pickle/sauce";
+  } else if (isSoup) {
+    maxAllowedSodiumMg = isIndb ? 1500 : 2500;
+    warnSodiumMg = 1000;
+    categoryLabel = "soup";
+  }
+
   if (out.sodiumMg !== null && out.sodiumMg > maxAllowedSodiumMg) {
-    rejectedReason = `Outlier sodium (${out.sodiumMg}mg/100g > ${maxAllowedSodiumMg}mg)`;
-    return { nutrients: out, warnings, rejectedReason };
+    rejectedReason =
+      isSoup && isIndb
+        ? `Quarantined INDB soup sodium (${out.sodiumMg}mg/100g > 1500mg — verify against raw INDB source)`
+        : `Outlier sodium for ${categoryLabel} (${out.sodiumMg}mg/100g > ${maxAllowedSodiumMg}mg)`;
+    return { nutrients: out, warnings, checkValues: false, rejectedReason };
   }
 
-  if (out.sodiumMg !== null && out.sodiumMg > 5000 && !isPureSalt) {
-    warnings.push(`High sodium (${out.sodiumMg}mg/100g)`);
+  if (out.sodiumMg !== null && out.sodiumMg > warnSodiumMg && !isPureSalt) {
+    warnings.push(`High sodium (${out.sodiumMg}mg/100g, ${categoryLabel})`);
   }
 
   if (
@@ -465,18 +518,21 @@ export function validateAndNormalizeNutrients(raw, foodName = "") {
     const estKcal = out.proteinG * 4 + out.carbsG * 4 + out.fatG * 9;
     const denom = Math.max(out.calories, estKcal, 1);
     const relDiff = Math.abs(estKcal - out.calories) / denom;
-    if (Math.max(out.calories, estKcal) > 60 && relDiff > 0.6) {
+    const rejectDiff = strictAtwater ? 0.45 : 0.6;
+    const warnDiff = strictAtwater ? 0.25 : 0.45;
+
+    if (Math.max(out.calories, estKcal) > 60 && relDiff > rejectDiff) {
       rejectedReason = `Atwater energy mismatch (${out.calories} kcal vs Atwater ${Math.round(estKcal)} kcal, ${(relDiff * 100).toFixed(0)}% diff)`;
-      return { nutrients: out, warnings, rejectedReason };
+      return { nutrients: out, warnings, checkValues: false, rejectedReason };
     }
-    if (out.calories > 30 && Math.abs(estKcal - out.calories) / out.calories > 0.45) {
+    if (out.calories > 30 && relDiff > warnDiff) {
       warnings.push(
-        `Calorie-macro mismatch for "${foodName}": reported ${out.calories} kcal vs Atwater ${Math.round(estKcal)} kcal`
+        `Calorie-macro mismatch for "${foodName}": reported ${out.calories} kcal vs Atwater ${Math.round(estKcal)} kcal (${(relDiff * 100).toFixed(0)}% diff)`
       );
     }
   }
 
-  return { nutrients: out, warnings, rejectedReason };
+  return { nutrients: out, warnings, checkValues: warnings.length > 0, rejectedReason };
 }
 
 /**

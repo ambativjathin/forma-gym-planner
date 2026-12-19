@@ -155,7 +155,9 @@ async function importIndb(report) {
       zincMg: row.zinc_mg,
     };
 
-    const { nutrients, warnings, rejectedReason } = validateAndNormalizeNutrients(raw, name);
+    const { nutrients, warnings, checkValues, rejectedReason } = validateAndNormalizeNutrients(raw, name, {
+      source: "Anuvaad INDB",
+    });
     if (rejectedReason) {
       report.rejected.push({ source: "Anuvaad INDB", sourceId: code, name, reason: rejectedReason });
       continue;
@@ -199,6 +201,7 @@ async function importIndb(report) {
       allergens,
       isIndianDish: true,
       isDish: true,
+      ...(checkValues ? { checkValues: true, warnings } : {}),
       recipe:
         ingredients.length > 0
           ? {
@@ -335,10 +338,52 @@ function extractUsdaNutrientsMap(foodNutrients = []) {
   };
 }
 
+function readUsdaApiKey() {
+  if (process.env.USDA_API_KEY?.trim()) return process.env.USDA_API_KEY.trim();
+  try {
+    const envPath = path.resolve(process.cwd(), ".env.local");
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, "utf8");
+      const m = content.match(/^USDA_API_KEY=(.+)$/m);
+      if (m?.[1]) return m[1].trim().replace(/^["']|["']$/g, "");
+    }
+  } catch {
+    // Ignore
+  }
+  return "DEMO_KEY";
+}
+
+const USDA_FRUIT_FALLBACK_QUERIES = [
+  { foundationId: "2758975", query: "Rhubarb, raw", mustInclude: "rhubarb" },
+  { foundationId: "2758976", query: "Cranberries, dried, sweetened", mustInclude: "cranberr" },
+  { foundationId: "2758977", query: "Grapefruit, raw, pink and red", mustInclude: "grapefruit" },
+  { foundationId: "2758978", query: "Plums, dried (prunes), uncooked", mustInclude: "prune" },
+  { foundationId: "2758979", query: "Raisins, golden seedless", mustInclude: "golden" },
+  { foundationId: "2758980", query: "Raisins, dark, seedless", mustInclude: "dark" },
+];
+
+async function fetchUsdaSrLegacyFallback(query, mustInclude, apiKey) {
+  const url = `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(apiKey)}&dataType=SR%20Legacy&pageSize=10&query=${encodeURIComponent(query)}`;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const json = await res.json();
+  const foods = json.foods ?? [];
+  const hasEnergy = (f) =>
+    (f.foodNutrients ?? []).some((n) => n.nutrientId === 1008 || n.nutrientId === 2047);
+  return (
+    foods.find(
+      (f) =>
+        hasEnergy(f) &&
+        String(f.description || "").toLowerCase().includes(mustInclude.toLowerCase())
+    ) ?? null
+  );
+}
+
 async function importUsda(report) {
   console.log("Fetching USDA FoodData Central Foundation Foods bulk JSON (CC0 1.0)...");
   const items = [];
   const seenFdcIds = new Set();
+  const apiKey = readUsdaApiKey();
 
   try {
     const res = await fetch(USDA_FOUNDATION_ZIP_URL);
@@ -354,7 +399,9 @@ async function importUsda(report) {
       seenFdcIds.add(fdcId);
 
       const raw = extractUsdaNutrientsMap(food.foodNutrients);
-      const { nutrients, warnings, rejectedReason } = validateAndNormalizeNutrients(raw, name);
+      const { nutrients, warnings, checkValues, rejectedReason } = validateAndNormalizeNutrients(raw, name, {
+        source: "USDA FoodData Central",
+      });
       if (rejectedReason) {
         report.rejected.push({ source: "USDA FoodData Central", sourceId: fdcId, name, reason: rejectedReason });
         continue;
@@ -384,10 +431,55 @@ async function importUsda(report) {
         allergens: classifyAllergens(name),
         isIndianDish: false,
         isDish: false,
+        ...(checkValues ? { checkValues: true, warnings } : {}),
       });
     }
   } catch (err) {
     console.warn("USDA bulk download failed, using SOURCED_INGREDIENTS fallback:", err.message);
+  }
+
+  // Re-import the 6 fruits whose Foundation Foods records omit macro IDs using live USDA SR Legacy API
+  for (const target of USDA_FRUIT_FALLBACK_QUERIES) {
+    try {
+      const sr = await fetchUsdaSrLegacyFallback(target.query, target.mustInclude, apiKey);
+      if (!sr) continue;
+      const fdcId = String(sr.fdcId);
+      if (seenFdcIds.has(fdcId)) continue;
+      const name = String(sr.description || target.query).trim();
+      const raw = extractUsdaNutrientsMap(sr.foodNutrients);
+      const { nutrients, warnings, checkValues, rejectedReason } = validateAndNormalizeNutrients(raw, name, {
+        source: "USDA FoodData Central",
+      });
+      if (rejectedReason) continue;
+      seenFdcIds.add(fdcId);
+      if (warnings.length > 0) {
+        report.suspicious.push({ source: "USDA FoodData Central", sourceId: fdcId, name, warnings });
+      }
+      const unitBasis = detectUnitBasis(name);
+      const portions = buildPortionsForFood(name, 100, unitBasis);
+      items.push({
+        id: `usda-${fdcId}`,
+        name,
+        source: "USDA FoodData Central",
+        sourceId: fdcId,
+        licence: "CC0 1.0 (Public Domain)",
+        importDate: IMPORT_DATE,
+        confidence: "measured",
+        sourceDetail: `FDC ${fdcId} (SR Legacy; Foundation ${target.foundationId} omitted macro IDs)`,
+        unitBasis,
+        per100g: nutrients,
+        defaultServingGrams: portions[0]?.grams ?? 100,
+        householdUnit: portions[0]?.label ?? "100g",
+        portions,
+        dietTags: classifyDietTags(name),
+        allergens: classifyAllergens(name),
+        isIndianDish: false,
+        isDish: false,
+        ...(checkValues ? { checkValues: true, warnings } : {}),
+      });
+    } catch (err) {
+      console.warn(`USDA SR Legacy fallback failed for ${target.query}:`, err.message);
+    }
   }
 
   // Always include verified CC0 USDA base ingredients from SOURCED_INGREDIENTS
@@ -424,103 +516,171 @@ async function importUsda(report) {
   return items;
 }
 
+async function fetchOffPageWithRetry(url, attempts = 3) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(url, {
+        headers: { "User-Agent": "FormaApp/1.0 (nutrition-importer)" },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (res.ok) return await res.json();
+      if (attempt < attempts && (res.status === 429 || res.status >= 500)) {
+        await new Promise((r) => setTimeout(r, 1200 * attempt));
+        continue;
+      }
+      return null;
+    } catch (err) {
+      if (attempt < attempts) {
+        await new Promise((r) => setTimeout(r, 1200 * attempt));
+        continue;
+      }
+      console.warn(`OFF request failed after ${attempts} attempts:`, err.message);
+      return null;
+    }
+  }
+  return null;
+}
+
+function parseOffNutrients(nutr = {}, servingQty = null) {
+  const validServing =
+    typeof servingQty === "number" && Number.isFinite(servingQty) && servingQty >= 1 && servingQty <= 500
+      ? servingQty
+      : null;
+
+  const num = (k, mult = 1) => {
+    const v = nutr[k];
+    return typeof v === "number" && Number.isFinite(v) ? v * mult : null;
+  };
+
+  // Prefer explicit per-100g; fall back to scaling per-serving ONLY when valid serving_quantity is known
+  const val100 = (baseKey, mult = 1) => {
+    const direct = num(`${baseKey}_100g`, mult);
+    if (direct !== null) return direct;
+    const perServing = num(`${baseKey}_serving`, mult);
+    if (perServing !== null && validServing !== null) {
+      return (perServing / validServing) * 100;
+    }
+    return null;
+  };
+
+  // Energy: prefer kcal, then kJ / 4.184, then energy_100g respecting energy_unit
+  let calories = val100("energy-kcal");
+  if (calories === null) {
+    const kj = val100("energy-kj");
+    if (kj !== null) {
+      calories = kj / 4.184;
+    } else {
+      const generic = val100("energy");
+      if (generic !== null) {
+        const unit = String(nutr.energy_unit || "").toLowerCase();
+        calories = unit === "kj" ? generic / 4.184 : unit === "kcal" ? generic : null;
+      }
+    }
+  }
+
+  // Sodium: OFF stores sodium_100g in grams/100g; guard against mg entered into g field
+  const rawSodiumG = val100("sodium");
+  const rawSaltG = val100("salt");
+  let sodiumMg = null;
+  if (rawSodiumG !== null && rawSodiumG >= 0 && rawSodiumG <= 40) {
+    sodiumMg = rawSodiumG * 1000;
+  } else if (rawSaltG !== null && rawSaltG >= 0 && rawSaltG <= 100) {
+    sodiumMg = rawSaltG * 400;
+  } else if (rawSodiumG !== null && rawSodiumG > 40) {
+    // Leave suspicious unit-mismatched value for quarantine validator
+    sodiumMg = rawSodiumG * 1000;
+  }
+
+  return {
+    calories,
+    proteinG: val100("proteins"),
+    carbsG: val100("carbohydrates"),
+    fatG: val100("fat"),
+    fibreG: val100("fiber"),
+    sugarG: val100("sugars"),
+    sodiumMg,
+    ironMg: val100("iron", 1000),
+    calciumMg: val100("calcium", 1000),
+    vitaminAMcg: val100("vitamin-a", 1_000_000),
+    vitaminCMg: val100("vitamin-c", 1000),
+    vitaminDMcg: val100("vitamin-d", 1_000_000),
+    vitaminB12Mcg: val100("vitamin-b12", 1_000_000),
+    folateMcg: val100("vitamin-b9", 1_000_000),
+    potassiumMg: val100("potassium", 1000),
+    magnesiumMg: val100("magnesium", 1000),
+    zincMg: val100("zinc", 1000),
+  };
+}
+
 async function importOpenFoodFactsIndia(report) {
   console.log("Fetching Open Food Facts India (ODbL 1.0)...");
   const items = [];
   const seenBarcodes = new Set();
+  report.offPagesFetched = 0;
 
   for (let page = 1; page <= 4; page++) {
-    try {
-      const url = `https://world.openfoodfacts.org/api/v2/search?countries_tags_en=en:india&sort_by=unique_scans_n&page=${page}&page_size=100&fields=code,product_name,brands,nutriments,allergens_tags,serving_size,serving_quantity,ingredients_text`;
-      const res = await fetch(url, {
-        headers: { "User-Agent": "FormaApp/1.0 (nutrition-importer)" },
+    const url = `https://world.openfoodfacts.org/api/v2/search?countries_tags_en=en:india&sort_by=unique_scans_n&page=${page}&page_size=100&fields=code,product_name,brands,nutriments,allergens_tags,serving_size,serving_quantity,ingredients_text`;
+    const json = await fetchOffPageWithRetry(url, 3);
+    if (!json || !Array.isArray(json.products)) {
+      console.warn(`OFF page ${page} skipped after retries`);
+      continue;
+    }
+    report.offPagesFetched += 1;
+
+    for (const p of json.products) {
+      const code = String(p.code || "").trim();
+      const name = String(p.product_name || "").trim();
+      if (!code || !name || seenBarcodes.has(code)) continue;
+      seenBarcodes.add(code);
+
+      const servingQty = Number(p.serving_quantity);
+      const validServingQty =
+        Number.isFinite(servingQty) && servingQty > 0 && servingQty <= 1000 ? servingQty : null;
+
+      const raw = parseOffNutrients(p.nutriments || {}, validServingQty);
+
+      const { nutrients, warnings, checkValues, rejectedReason } = validateAndNormalizeNutrients(raw, name, {
+        source: "Open Food Facts",
+        strictAtwater: true,
       });
-      if (!res.ok) continue;
-      const json = await res.json();
-      for (const p of json.products ?? []) {
-        const code = String(p.code || "").trim();
-        const name = String(p.product_name || "").trim();
-        if (!code || !name || seenBarcodes.has(code)) continue;
-        seenBarcodes.add(code);
-
-        const nutr = p.nutriments || {};
-        const num = (k, mult = 1) => {
-          const v = nutr[k];
-          return typeof v === "number" && Number.isFinite(v) ? v * mult : null;
-        };
-
-        // Guard against Open Food Facts India entries where contributors entered mg into sodium_100g (g)
-        const rawSodiumG = num("sodium_100g");
-        const rawSaltG = num("salt_100g");
-        let sodiumMg = null;
-        if (rawSodiumG !== null && rawSodiumG >= 0 && rawSodiumG <= 40) {
-          sodiumMg = rawSodiumG * 1000;
-        } else if (rawSaltG !== null && rawSaltG >= 0 && rawSaltG <= 100) {
-          sodiumMg = rawSaltG * 400;
-        } else if (rawSodiumG !== null && rawSodiumG > 40) {
-          // Leave suspicious unit-mismatched value for quarantine validator
-          sodiumMg = rawSodiumG * 1000;
-        }
-
-        const raw = {
-          calories: num("energy-kcal_100g"),
-          proteinG: num("proteins_100g"),
-          carbsG: num("carbohydrates_100g"),
-          fatG: num("fat_100g"),
-          fibreG: num("fiber_100g"),
-          sugarG: num("sugars_100g"),
-          sodiumMg,
-          ironMg: num("iron_100g", 1000),
-          calciumMg: num("calcium_100g", 1000),
-          vitaminAMcg: num("vitamin-a_100g", 1_000_000),
-          vitaminCMg: num("vitamin-c_100g", 1000),
-          vitaminDMcg: num("vitamin-d_100g", 1_000_000),
-          vitaminB12Mcg: num("vitamin-b12_100g", 1_000_000),
-          folateMcg: num("vitamin-b9_100g", 1_000_000),
-          potassiumMg: num("potassium_100g", 1000),
-          magnesiumMg: num("magnesium_100g", 1000),
-          zincMg: num("zinc_100g", 1000),
-        };
-
-        const { nutrients, warnings, rejectedReason } = validateAndNormalizeNutrients(raw, name);
-        if (rejectedReason) {
-          report.rejected.push({ source: "Open Food Facts", sourceId: code, name, reason: rejectedReason });
-          continue;
-        }
-        if (warnings.length > 0) {
-          report.suspicious.push({ source: "Open Food Facts", sourceId: code, name, warnings });
-        }
-
-        const servingQty = Number(p.serving_quantity);
-        const defaultServing = Number.isFinite(servingQty) && servingQty > 0 && servingQty <= 1000 ? servingQty : 100;
-        const unitBasis = detectUnitBasis(name, p.serving_size || "");
-        const portions = buildPortionsForFood(name, defaultServing, unitBasis, p.serving_size);
-        const ingList = p.ingredients_text ? [p.ingredients_text] : [];
-
-        items.push({
-          id: `off-${code}`,
-          name: p.brands ? `${name} (${p.brands.split(",")[0].trim()})` : name,
-          brand: p.brands?.trim() || undefined,
-          barcode: code,
-          source: "Open Food Facts",
-          sourceId: code,
-          licence: "ODbL 1.0",
-          importDate: IMPORT_DATE,
-          confidence: "measured",
-          sourceDetail: `Open Food Facts India (${code})`,
-          unitBasis,
-          per100g: nutrients,
-          defaultServingGrams: portions[0]?.grams ?? defaultServing,
-          householdUnit: portions[0]?.label ?? `${defaultServing}g`,
-          portions,
-          dietTags: classifyDietTags(name, ingList),
-          allergens: classifyAllergens(name, ingList, p.allergens_tags || []),
-          isIndianDish: false,
-          isDish: false,
-        });
+      if (rejectedReason) {
+        report.rejected.push({ source: "Open Food Facts", sourceId: code, name, reason: rejectedReason });
+        continue;
       }
-    } catch (err) {
-      console.warn(`OFF page ${page} failed:`, err.message);
+      if (warnings.length > 0) {
+        report.suspicious.push({ source: "Open Food Facts", sourceId: code, name, warnings });
+      }
+
+      const defaultServing = validServingQty ?? 100;
+      const unitBasis = detectUnitBasis(name, p.serving_size || "");
+      const portions = buildPortionsForFood(name, defaultServing, unitBasis, p.serving_size);
+      const ingList = p.ingredients_text ? [p.ingredients_text] : [];
+
+      items.push({
+        id: `off-${code}`,
+        name: p.brands ? `${name} (${p.brands.split(",")[0].trim()})` : name,
+        brand: p.brands?.trim() || undefined,
+        barcode: code,
+        source: "Open Food Facts",
+        sourceId: code,
+        licence: "ODbL 1.0",
+        importDate: IMPORT_DATE,
+        confidence: "measured",
+        sourceDetail: `Open Food Facts India (${code})`,
+        unitBasis,
+        per100g: nutrients,
+        defaultServingGrams: portions[0]?.grams ?? defaultServing,
+        householdUnit: portions[0]?.label ?? `${defaultServing}g`,
+        portions,
+        dietTags: classifyDietTags(name, ingList),
+        allergens: classifyAllergens(name, ingList, p.allergens_tags || []),
+        isIndianDish: false,
+        isDish: false,
+        ...(checkValues ? { checkValues: true, warnings } : {}),
+      });
     }
   }
 

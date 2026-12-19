@@ -304,6 +304,8 @@ export interface FoodDatabaseMatch {
   isIndianDish?: boolean;
   isDish?: boolean;
   recipe?: FoodRecipeInfo;
+  checkValues?: boolean;
+  warnings?: string[];
   suggestForDatabase?: boolean;
 }
 

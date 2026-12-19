@@ -1,88 +1,202 @@
 {
-  "importDate": "2026-12-18",
+  "importDate": "2026-12-19",
   "countsBySource": {
     "Forma Standard Recipe": 13,
-    "Anuvaad INDB": 978,
-    "USDA FoodData Central": 431,
-    "Open Food Facts": 77
+    "Anuvaad INDB": 971,
+    "USDA FoodData Central": 438,
+    "Open Food Facts": 283
   },
-  "totalBeforeDedup": 1522,
-  "duplicatesRemoved": 23,
-  "totalExported": 1499,
-  "rejectedCount": 42,
-  "suspiciousCount": 11,
+  "totalBeforeDedup": 1758,
+  "duplicatesRemoved": 52,
+  "totalExported": 1705,
+  "rejectedCount": 96,
+  "suspiciousCount": 6,
   "rejected": [
     {
-      "source": "Open Food Facts",
-      "sourceId": "7613035833272",
-      "name": "PERRIER eau minérale naturelle gazeuse 1L",
-      "reason": "Missing all energy and macronutrient values"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC079",
+      "name": "Clear tomato soup (Tamatar ka soup)",
+      "reason": "Quarantined INDB soup sodium (5135.7mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "8901719134852",
-      "name": "Parle-G",
-      "reason": "Atwater energy mismatch (3.4 kcal vs Atwater 454 kcal, 99% diff)"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC080",
+      "name": "Lentil soup",
+      "reason": "Quarantined INDB soup sodium (10418.8mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "90162602",
-      "name": "Red Bull Energy Drink",
-      "reason": "Atwater energy mismatch (463 kcal vs Atwater 44 kcal, 90% diff)"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC081",
+      "name": "Chicken consomme (Clear chicken soup)",
+      "reason": "Quarantined INDB soup sodium (8953.6mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "8906010500023",
-      "name": "POTATO WAFERS",
-      "reason": "Outlier sodium (385000mg/100g > 10000mg)"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC082",
+      "name": "Cream of tomato soup",
+      "reason": "Quarantined INDB soup sodium (4461.2mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "8901058000290",
-      "name": "maggi",
-      "reason": "Missing all energy and macronutrient values"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC083",
+      "name": "Cream of green peas soup",
+      "reason": "Quarantined INDB soup sodium (4999.7mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "3948764032912",
-      "name": "Sprite",
-      "reason": "Atwater energy mismatch (40 kcal vs Atwater 128 kcal, 69% diff)"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC084",
+      "name": "Cream of spinach soup",
+      "reason": "Quarantined INDB soup sodium (4429.8mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "8901030535895",
-      "name": "Bru Instant Coffee",
-      "reason": "Missing all energy and macronutrient values"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC085",
+      "name": "Cream of mixed vegetable soup",
+      "reason": "Quarantined INDB soup sodium (5655.4mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "5000354908248",
-      "name": "Original Custard powder",
-      "reason": "Missing all energy and macronutrient values"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC086",
+      "name": "Cream of mushroom soup",
+      "reason": "Quarantined INDB soup sodium (5276.1mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "89080153",
-      "name": "Maggi masala magic",
-      "reason": "Outlier sodium (10916mg/100g > 10000mg)"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC087",
+      "name": "Chicken sweet corn soup",
+      "reason": "Quarantined INDB soup sodium (12205.3mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "7622202225550",
-      "name": "Oreo choco",
-      "reason": "Missing all energy and macronutrient values"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC088",
+      "name": "Minestrone soup",
+      "reason": "Quarantined INDB soup sodium (8875.1mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "Open Food Facts",
-      "sourceId": "8906010500818",
-      "name": "Potato chips",
-      "reason": "Missing all energy and macronutrient values"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC089",
+      "name": "Egg drop soup",
+      "reason": "Quarantined INDB soup sodium (12418.8mg/100g > 1500mg — verify against raw INDB source)"
     },
     {
-      "source": "USDA FoodData Central",
-      "sourceId": "746775",
-      "name": "Salt, table, iodized",
-      "reason": "Missing all energy and macronutrient values"
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC090",
+      "name": "Chinese cabbage and meat ball soup",
+      "reason": "Quarantined INDB soup sodium (4249.4mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC091",
+      "name": "French onion soup",
+      "reason": "Quarantined INDB soup sodium (11202.9mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC093",
+      "name": "Talaumein soup",
+      "reason": "Quarantined INDB soup sodium (11088.1mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC095",
+      "name": "Cold summer garden soup",
+      "reason": "Quarantined INDB soup sodium (9919.6mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP065",
+      "name": "Meat consomme (with mutton)",
+      "reason": "Quarantined INDB soup sodium (12665.5mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP066",
+      "name": "Consomme au julienne",
+      "reason": "Quarantined INDB soup sodium (10208.5mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP067",
+      "name": "Consomme au vermicelli",
+      "reason": "Quarantined INDB soup sodium (12524.6mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP072",
+      "name": "Green pea soup (Matar ka soup)",
+      "reason": "Quarantined INDB soup sodium (10958.1mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP073",
+      "name": "Spinach soup (Palak ka soup)",
+      "reason": "Quarantined INDB soup sodium (12088.2mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP074",
+      "name": "Mixed vegetable soup",
+      "reason": "Quarantined INDB soup sodium (9202.3mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP075",
+      "name": "Cheese soup",
+      "reason": "Quarantined INDB soup sodium (13695.3mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP076",
+      "name": "Mulligatawny soup",
+      "reason": "Quarantined INDB soup sodium (11602.5mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP079",
+      "name": "Cream of carrot soup",
+      "reason": "Quarantined INDB soup sodium (8694.8mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP080",
+      "name": "Cream of broccoli soup",
+      "reason": "Quarantined INDB soup sodium (8792.4mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP082",
+      "name": "Cream of potato soup",
+      "reason": "Quarantined INDB soup sodium (8504mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP087",
+      "name": "Almond soup (Badam ka soup)",
+      "reason": "Quarantined INDB soup sodium (8376.9mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "OSR135",
+      "name": "Curried Cauliflower soup",
+      "reason": "Quarantined INDB soup sodium (7311.4mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "OSR136",
+      "name": "Millet soup",
+      "reason": "Quarantined INDB soup sodium (10918.8mg/100g > 1500mg — verify against raw INDB source)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "OSR154",
+      "name": "Classic seasoned black beans",
+      "reason": "Atwater energy mismatch (28.8 kcal vs Atwater 138 kcal, 79% diff)"
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "ASC078",
+      "name": "Brown sauce",
+      "reason": "Atwater energy mismatch (109.2 kcal vs Atwater 283 kcal, 61% diff)"
     },
     {
       "source": "USDA FoodData Central",
@@ -121,226 +235,367 @@
       "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC080",
-      "name": "Lentil soup",
-      "reason": "Outlier sodium (10418.8mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "7613035833272",
+      "name": "PERRIER eau minérale naturelle gazeuse 1L",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC081",
-      "name": "Chicken consomme (Clear chicken soup)",
-      "reason": "Atwater energy mismatch (47.9 kcal vs Atwater 159 kcal, 70% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "8901719134852",
+      "name": "Parle-G",
+      "reason": "Atwater energy mismatch (3.4 kcal vs Atwater 454 kcal, 99% diff)"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC087",
-      "name": "Chicken sweet corn soup",
-      "reason": "Outlier sodium (12205.3mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "90162602",
+      "name": "Red Bull Energy Drink",
+      "reason": "Atwater energy mismatch (463 kcal vs Atwater 44 kcal, 90% diff)"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC088",
-      "name": "Minestrone soup",
-      "reason": "Atwater energy mismatch (42.7 kcal vs Atwater 152 kcal, 72% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "8906010500023",
+      "name": "POTATO WAFERS",
+      "reason": "Outlier sodium for general (385000mg/100g > 10000mg)"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC089",
-      "name": "Egg drop soup",
-      "reason": "Outlier sodium (12418.8mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8901058000290",
+      "name": "maggi",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC091",
-      "name": "French onion soup",
-      "reason": "Outlier sodium (11202.9mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "3948764032912",
+      "name": "Sprite",
+      "reason": "Atwater energy mismatch (40 kcal vs Atwater 128 kcal, 69% diff)"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC093",
-      "name": "Talaumein soup",
-      "reason": "Outlier sodium (11088.1mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8901030535895",
+      "name": "Bru Instant Coffee",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC095",
-      "name": "Cold summer garden soup",
-      "reason": "Atwater energy mismatch (49.2 kcal vs Atwater 172 kcal, 71% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "5000354908248",
+      "name": "Original Custard powder",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP065",
-      "name": "Meat consomme (with mutton)",
-      "reason": "Outlier sodium (12665.5mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8906010500818",
+      "name": "Potato chips",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP066",
-      "name": "Consomme au julienne",
-      "reason": "Outlier sodium (10208.5mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "0020357122682",
+      "name": "Milk",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP067",
-      "name": "Consomme au vermicelli",
-      "reason": "Outlier sodium (12524.6mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8901030902932",
+      "name": "Fresh Tomato Ketchup",
+      "reason": "Outlier sodium for general (378666.7mg/100g > 10000mg)"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP072",
-      "name": "Green pea soup (Matar ka soup)",
-      "reason": "Outlier sodium (10958.1mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8901499010513",
+      "name": "Muesli Fruit, Nut & Seeds",
+      "reason": "Outlier calories (955 kcal/100g > 920)"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP073",
-      "name": "Spinach soup (Palak ka soup)",
-      "reason": "Outlier sodium (12088.2mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "3948764032905",
+      "name": "3948764032905",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP074",
-      "name": "Mixed vegetable soup",
-      "reason": "Atwater energy mismatch (35.7 kcal vs Atwater 150 kcal, 76% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "8901063092839",
+      "name": "Good day 5rs",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP075",
-      "name": "Cheese soup",
-      "reason": "Outlier sodium (13695.3mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "9300633929169",
+      "name": "Chunk Light Tuna",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP076",
-      "name": "Mulligatawny soup",
-      "reason": "Outlier sodium (11602.5mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8901725005856",
+      "name": "Yippee Magic Masala",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP079",
-      "name": "Cream of carrot soup",
-      "reason": "Atwater energy mismatch (59.8 kcal vs Atwater 168 kcal, 64% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "3948764082405",
+      "name": "Kinley 1ltr",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP080",
-      "name": "Cream of broccoli soup",
-      "reason": "Atwater energy mismatch (56.1 kcal vs Atwater 165 kcal, 66% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "3948764092206",
+      "name": "Mazza",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP082",
-      "name": "Cream of potato soup",
-      "reason": "Atwater energy mismatch (60.2 kcal vs Atwater 165 kcal, 63% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "8906017290064",
+      "name": "Bisleri Water Bottle",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "OSR135",
-      "name": "Curried Cauliflower soup",
-      "reason": "Atwater energy mismatch (37.3 kcal vs Atwater 127 kcal, 71% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "89009758",
+      "name": "NESCAFE classic",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "OSR136",
-      "name": "Millet soup",
-      "reason": "Outlier sodium (10918.8mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8908003872315",
+      "name": "Poha",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "OSR154",
-      "name": "Classic seasoned black beans",
-      "reason": "Atwater energy mismatch (28.8 kcal vs Atwater 138 kcal, 79% diff)"
+      "source": "Open Food Facts",
+      "sourceId": "7622202237393",
+      "name": "Bournvita 70g",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC078",
-      "name": "Brown sauce",
-      "reason": "Outlier sodium (14174.6mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "8901030869013",
+      "name": "POND'S DREAMFLOWER fragrant talcum powder",
+      "reason": "Missing all energy and macronutrient values"
     },
     {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP002",
-      "name": "Chat masala",
-      "reason": "Outlier sodium (11873.6mg/100g > 10000mg)"
+      "source": "Open Food Facts",
+      "sourceId": "3948764092305",
+      "name": "3948764092305",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "89009949",
+      "name": "Nescafe Classic Instant coffee",
+      "reason": "Outlier macro sum (200.0g/100g > 105g)"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764072277",
+      "name": "Soda 750 ml",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906010503444",
+      "name": "8906010503444",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906010500474",
+      "name": "Crunchem Chat Chaska",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "0811594100102",
+      "name": "0811594100102",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063012868",
+      "name": "Milk bikis biscuits",
+      "reason": "Outlier sodium for general (332000mg/100g > 10000mg)"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "4987176191359",
+      "name": "Inhaler",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901207900839",
+      "name": "hajmola",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8902080364060",
+      "name": "Mountain dew",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906006330276",
+      "name": "Refined Sunflower Oil",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901571010790",
+      "name": "Eno fruit salt",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901088050586",
+      "name": "Parachute Coconut Oil",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901088047142",
+      "name": "parachute oil",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "7622202309830",
+      "name": "Bournvita 200g",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906001023050",
+      "name": "Gowardhan pure cow ghee",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901725012953",
+      "name": "sunfeast Marie light 10 MRP",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901595972111",
+      "name": "8901595972111",
+      "reason": "Outlier sodium for general (20690mg/100g > 10000mg)"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901030702556",
+      "name": "Kissan sweet & spicy",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901207062865",
+      "name": "Hajmola",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "0712345678904",
+      "name": "Farb",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901058018677",
+      "name": "Rich Tomato Ketchup",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901058017601",
+      "name": "Nescafe 10 rupees",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8809416470511",
+      "name": "Low PH good morning gel cleanser",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764175091",
+      "name": "maaza",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063017627",
+      "name": "Brit 50-50 maska chaska 40g (20)",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8906004560767",
+      "name": "Chulbule Tangy Tomato",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "18111286",
+      "name": "18111286",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "3948764111259",
+      "name": "Coca cola zero 300ml can MFD10/04/2025",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901719121685",
+      "name": "20 20 butter cookies 200g",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901207040337",
+      "name": "Chyawanprash Awaleha",
+      "reason": "Atwater energy mismatch (0.3 kcal vs Atwater 293 kcal, 100% diff)"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901595863594",
+      "name": "Schezwan Chutney",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8904109450327",
+      "name": "Dant Kanti Natural Toothpaste",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901207006241",
+      "name": "Dabur Chyawanprash",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8901063163331",
+      "name": "Tiger glucose biscuit",
+      "reason": "Missing all energy and macronutrient values"
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "8903241110434",
+      "name": "Kolhapuri Thecha",
+      "reason": "Missing all energy and macronutrient values"
     }
   ],
   "suspicious": [
     {
       "source": "Anuvaad INDB",
-      "sourceId": "ASC079",
-      "name": "Clear tomato soup (Tamatar ka soup)",
-      "warnings": [
-        "High sodium (5135.7mg/100g)",
-        "Calorie-macro mismatch for \"Clear tomato soup (Tamatar ka soup)\": reported 80.1 kcal vs Atwater 143 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC082",
-      "name": "Cream of tomato soup",
-      "warnings": [
-        "Calorie-macro mismatch for \"Cream of tomato soup\": reported 97.8 kcal vs Atwater 152 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC083",
-      "name": "Cream of green peas soup",
-      "warnings": [
-        "Calorie-macro mismatch for \"Cream of green peas soup\": reported 127.8 kcal vs Atwater 189 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC084",
-      "name": "Cream of spinach soup",
-      "warnings": [
-        "Calorie-macro mismatch for \"Cream of spinach soup\": reported 100.5 kcal vs Atwater 154 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC085",
-      "name": "Cream of mixed vegetable soup",
-      "warnings": [
-        "High sodium (5655.4mg/100g)",
-        "Calorie-macro mismatch for \"Cream of mixed vegetable soup\": reported 59.6 kcal vs Atwater 128 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
-      "sourceId": "ASC086",
-      "name": "Cream of mushroom soup",
-      "warnings": [
-        "High sodium (5276.1mg/100g)",
-        "Calorie-macro mismatch for \"Cream of mushroom soup\": reported 117.3 kcal vs Atwater 181 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP087",
-      "name": "Almond soup (Badam ka soup)",
-      "warnings": [
-        "High sodium (8376.9mg/100g)",
-        "Calorie-macro mismatch for \"Almond soup (Badam ka soup)\": reported 78.7 kcal vs Atwater 179 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
-      "sourceId": "BFP127",
-      "name": "Minced meat pancake (with chicken)",
-      "warnings": [
-        "Calorie-macro mismatch for \"Minced meat pancake (with chicken)\": reported 116 kcal vs Atwater 175 kcal"
-      ]
-    },
-    {
-      "source": "Anuvaad INDB",
       "sourceId": "BFP155",
       "name": "Spaghetti bolognese",
       "warnings": [
-        "High sodium (5358.6mg/100g)",
-        "Calorie-macro mismatch for \"Spaghetti bolognese\": reported 97.4 kcal vs Atwater 163 kcal"
+        "High sodium (5358.6mg/100g, general)"
       ]
     },
     {
@@ -348,7 +603,15 @@
       "sourceId": "ASC511",
       "name": "Sweet lemon pickle (Neembu ka meetha achaar)",
       "warnings": [
-        "High sodium (6415.9mg/100g)"
+        "High sodium (6415.9mg/100g, pickle/sauce)"
+      ]
+    },
+    {
+      "source": "Anuvaad INDB",
+      "sourceId": "BFP002",
+      "name": "Chat masala",
+      "warnings": [
+        "High sodium (11873.6mg/100g, spice/seasoning)"
       ]
     },
     {
@@ -356,8 +619,25 @@
       "sourceId": "BFP595",
       "name": "Lemon green chilli pickle (Nimboo aur hari mirch ka achaar)",
       "warnings": [
-        "High sodium (7559.4mg/100g)"
+        "High sodium (7559.4mg/100g, pickle/sauce)"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "89080153",
+      "name": "Maggi masala magic",
+      "warnings": [
+        "High sodium (10916mg/100g, spice/seasoning)"
+      ]
+    },
+    {
+      "source": "Open Food Facts",
+      "sourceId": "1234567890128",
+      "name": "Test Apple",
+      "warnings": [
+        "Calorie-macro mismatch for \"Test Apple\": reported 94.6 kcal vs Atwater 59 kcal (38% diff)"
       ]
     }
-  ]
+  ],
+  "offPagesFetched": 4
 }

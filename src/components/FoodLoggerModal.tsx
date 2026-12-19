@@ -1283,7 +1283,18 @@ export function FoodLoggerModal({
                           className="flex items-center justify-between gap-2 border-[2px] border-[var(--border)] bg-[var(--bg)] p-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-bold truncate">{food.name}</p>
+                            <p className="text-sm font-bold truncate flex items-center gap-1.5">
+                              <span className="truncate">{food.name}</span>
+                              {food.checkValues && (
+                                <span
+                                  title={food.warnings?.join("; ") || "Values flagged during import validation — please verify"}
+                                  className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wide text-[#F59E0B]"
+                                >
+                                  <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
+                                  check values
+                                </span>
+                              )}
+                            </p>
                             <p className="text-xs text-[var(--muted)]">
                               {food.source}
                               {food.confidence ? ` · ${food.confidence}` : ""}

@@ -113,7 +113,7 @@ describe("Phase 7: Food database, recipes, tags, alias search & null handling", 
   it("rejects impossible calorie/macro outliers and keeps missing values null", () => {
     const valid = validateAndNormalizeNutrients({ calories: 120, proteinG: 5 }, "Test");
     expect(valid.rejectedReason).toBeNull();
-    expect((valid.nutrients as Record<string, number | null>).vitaminB12Mcg).toBeNull();
+    expect((valid.nutrients as unknown as Record<string, number | null>).vitaminB12Mcg).toBeNull();
 
     const outlier = validateAndNormalizeNutrients({ calories: 1500, fatG: 120 }, "Bad");
     expect(outlier.rejectedReason).not.toBeNull();
