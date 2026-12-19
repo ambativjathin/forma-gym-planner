@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import importReport from "@/data/foodImportReport.json";
+import { getDatasetCounts } from "@/lib/dataCounts";
+
+const SOURCES_TITLE = "Data Sources & Licences — Forma";
+const SOURCES_DESC =
+  "Attribution and licence provenance for Anuvaad INDB, USDA FoodData Central, Open Food Facts (ODbL extract), Exercise Dataset, and YouTube Data API.";
 
 export const metadata: Metadata = {
-  title: "Data Sources & Licences — Forma",
-  description:
-    "Attribution and licence provenance for Anuvaad INDB, USDA FoodData Central, Open Food Facts (ODbL extract), Exercise Dataset, and YouTube Data API.",
+  title: SOURCES_TITLE,
+  description: SOURCES_DESC,
   alternates: { canonical: "/legal/sources" },
   openGraph: {
-    title: "Data Sources & Licences — Forma",
-    description:
-      "Attribution and licence provenance for Anuvaad INDB, USDA FoodData Central, Open Food Facts (ODbL extract), Exercise Dataset, and YouTube Data API.",
+    title: SOURCES_TITLE,
+    description: SOURCES_DESC,
     url: "https://forma-gym-planner.vercel.app/legal/sources",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SOURCES_TITLE,
+    description: SOURCES_DESC,
   },
 };
 
@@ -86,6 +94,16 @@ const OTHER_SOURCES = [
 ];
 
 export default function DataSourcesPage() {
+  const { exercisesRaw } = getDatasetCounts();
+  const dynamicOtherSources = OTHER_SOURCES.map((src) =>
+    src.name.startsWith("hasaneyldrm/exercises-dataset")
+      ? {
+          ...src,
+          scope: `${exercisesRaw.toLocaleString("en-US")} deduplicated exercises used in the Exercise Library with normalized equipment/muscle filters and estimated difficulty rules.`,
+        }
+      : src
+  );
+
   return (
     <article className="mx-auto max-w-3xl rounded-lg border border-[#252830] bg-[#15171B] space-y-6 p-6 sm:p-8">
       <header className="border-b border-[#252830] pb-4 space-y-1">
@@ -163,7 +181,7 @@ export default function DataSourcesPage() {
         <h2 className="font-display text-lg font-semibold text-[#EDEDEF]">
           Exercise &amp; Video Sources
         </h2>
-        {OTHER_SOURCES.map((src) => (
+        {dynamicOtherSources.map((src) => (
           <div
             key={src.name}
             className="rounded-md border border-[#252830] bg-[#0B0C0E] p-4 space-y-1.5 text-sm"

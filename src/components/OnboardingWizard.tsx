@@ -335,12 +335,11 @@ export function OnboardingWizard() {
       ).matches;
       if (reduced || !heroRef.current) return;
       gsap.from(heroRef.current.querySelectorAll(".hero-stagger"), {
-        y: 10,
-        opacity: 0,
-        duration: 0.24,
-        stagger: 0.05,
+        y: 6,
+        duration: 0.2,
+        stagger: 0.04,
         ease: "power2.out",
-        clearProps: "transform,opacity",
+        clearProps: "transform",
       });
     },
     { scope: heroRef, dependencies: [hydrated] }
@@ -485,9 +484,10 @@ export function OnboardingWizard() {
 
   if (!hydrated) {
     return (
-      <div className="space-y-4 animate-pulse">
+      <div className="min-h-[120vh] space-y-6 animate-pulse">
         <div className="h-8 w-64 rounded bg-[var(--surface-alt)]" />
-        <div className="h-64 w-full rounded-lg bg-[var(--surface-alt)]" />
+        <div className="h-24 w-full rounded-lg bg-[var(--surface-alt)]" />
+        <div className="h-[680px] w-full rounded-lg bg-[var(--surface-alt)]" />
       </div>
     );
   }

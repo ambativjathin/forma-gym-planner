@@ -3,14 +3,14 @@
   "countsBySource": {
     "Forma Standard Recipe": 13,
     "Anuvaad INDB": 971,
-    "USDA FoodData Central": 438,
-    "Open Food Facts": 283
+    "USDA FoodData Central": 437,
+    "Open Food Facts": 217
   },
-  "totalBeforeDedup": 1758,
-  "duplicatesRemoved": 52,
-  "totalExported": 1705,
-  "rejectedCount": 96,
-  "suspiciousCount": 6,
+  "totalBeforeDedup": 1676,
+  "duplicatesRemoved": 38,
+  "totalExported": 1638,
+  "rejectedCount": 82,
+  "suspiciousCount": 5,
   "rejected": [
     {
       "source": "Anuvaad INDB",
@@ -284,98 +284,14 @@
     },
     {
       "source": "Open Food Facts",
+      "sourceId": "1234567890128",
+      "name": "Test Apple",
+      "reason": "Excluded test/placeholder product (dummy/sequential barcode)"
+    },
+    {
+      "source": "Open Food Facts",
       "sourceId": "8906010500818",
       "name": "Potato chips",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "0020357122682",
-      "name": "Milk",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8901030902932",
-      "name": "Fresh Tomato Ketchup",
-      "reason": "Outlier sodium for general (378666.7mg/100g > 10000mg)"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8901499010513",
-      "name": "Muesli Fruit, Nut & Seeds",
-      "reason": "Outlier calories (955 kcal/100g > 920)"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "3948764032905",
-      "name": "3948764032905",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8901063092839",
-      "name": "Good day 5rs",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "9300633929169",
-      "name": "Chunk Light Tuna",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8901725005856",
-      "name": "Yippee Magic Masala",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "3948764082405",
-      "name": "Kinley 1ltr",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "3948764092206",
-      "name": "Mazza",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8906017290064",
-      "name": "Bisleri Water Bottle",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "89009758",
-      "name": "NESCAFE classic",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8908003872315",
-      "name": "Poha",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "7622202237393",
-      "name": "Bournvita 70g",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "8901030869013",
-      "name": "POND'S DREAMFLOWER fragrant talcum powder",
-      "reason": "Missing all energy and macronutrient values"
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "3948764092305",
-      "name": "3948764092305",
       "reason": "Missing all energy and macronutrient values"
     },
     {
@@ -629,15 +545,7 @@
       "warnings": [
         "High sodium (10916mg/100g, spice/seasoning)"
       ]
-    },
-    {
-      "source": "Open Food Facts",
-      "sourceId": "1234567890128",
-      "name": "Test Apple",
-      "warnings": [
-        "Calorie-macro mismatch for \"Test Apple\": reported 94.6 kcal vs Atwater 59 kcal (38% diff)"
-      ]
     }
   ],
-  "offPagesFetched": 4
+  "offPagesFetched": 3
 }

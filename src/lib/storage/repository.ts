@@ -18,6 +18,7 @@ import type {
   WorkoutSession,
 } from "@/types/fitness";
 import { defaultStorageAdapter, type StorageAdapter } from "./adapter";
+import { migrateFoodLogEntry } from "@/lib/nutrition/foodLogMigration";
 
 const KEYS = {
   PROFILE: "profile",
@@ -187,7 +188,9 @@ export class FitnessRepository {
   }
 
   getFoodLogs(userScope: string): FoodLogEntry[] {
-    return this.getArrayItem<FoodLogEntry>(userScope, KEYS.FOOD_LOGS);
+    return this.getArrayItem<FoodLogEntry>(userScope, KEYS.FOOD_LOGS).map(
+      (entry) => migrateFoodLogEntry(entry)
+    );
   }
 
   saveFoodLogs(userScope: string, logs: FoodLogEntry[]): void {

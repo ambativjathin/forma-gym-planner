@@ -24,6 +24,7 @@ const PUBLIC_DATA_DIR = path.resolve(process.cwd(), "public/data");
 const SRC_DATA_DIR = path.resolve(process.cwd(), "src/data");
 const OUTPUT_INDEX_PATH = path.join(PUBLIC_DATA_DIR, "foods-index.json");
 const OUTPUT_RECIPES_PATH = path.join(PUBLIC_DATA_DIR, "foods-recipes.json");
+const OUTPUT_OFF_ADAPTED_PATH = path.join(PUBLIC_DATA_DIR, "open-food-facts-adapted.json");
 const OUTPUT_REPORT_PATH = path.join(SRC_DATA_DIR, "foodImportReport.json");
 
 const HOUSEHOLD_PORTION_DEFAULTS = [
@@ -615,6 +616,27 @@ function parseOffNutrients(nutr = {}, servingQty = null) {
   };
 }
 
+export function isTestOrPlaceholderProduct(code, name) {
+  const cleanCode = String(code || "").trim();
+  const cleanName = String(name || "").trim();
+  const dummyBarcodePatterns = [
+    /^(1234567890|0123456789|00000000|11111111|99999999)/,
+    /^(\d)\1{6,}$/,
+  ];
+  if (dummyBarcodePatterns.some((re) => re.test(cleanCode))) {
+    return "dummy/sequential barcode";
+  }
+  const placeholderNamePatterns = [
+    /\b(test|testing|dummy|sample product|placeholder|asdf|qwerty|lorem ipsum|delete me|do not use|fake product)\b/i,
+    /^test\b/i,
+    /\btest$/i,
+  ];
+  if (placeholderNamePatterns.some((re) => re.test(cleanName))) {
+    return "test/placeholder product name";
+  }
+  return null;
+}
+
 async function importOpenFoodFactsIndia(report) {
   console.log("Fetching Open Food Facts India (ODbL 1.0)...");
   const items = [];
@@ -635,6 +657,17 @@ async function importOpenFoodFactsIndia(report) {
       const name = String(p.product_name || "").trim();
       if (!code || !name || seenBarcodes.has(code)) continue;
       seenBarcodes.add(code);
+
+      const testReason = isTestOrPlaceholderProduct(code, name);
+      if (testReason) {
+        report.rejected.push({
+          source: "Open Food Facts",
+          sourceId: code,
+          name,
+          reason: `Excluded test/placeholder product (${testReason})`,
+        });
+        continue;
+      }
 
       const servingQty = Number(p.serving_quantity);
       const validServingQty =
@@ -740,6 +773,23 @@ async function main() {
 
   fs.writeFileSync(OUTPUT_INDEX_PATH, JSON.stringify({ importDate: IMPORT_DATE, foods: deduped }));
   fs.writeFileSync(OUTPUT_RECIPES_PATH, JSON.stringify(recipesById));
+  const offAdapted = deduped.filter((f) => f.source === "Open Food Facts");
+  fs.writeFileSync(
+    OUTPUT_OFF_ADAPTED_PATH,
+    JSON.stringify(
+      {
+        source: "Open Food Facts (India)",
+        licence: "Open Database License (ODbL 1.0) & DbCL 1.0",
+        attribution:
+          "Contains data from Open Food Facts, available under the Open Database License (ODbL).",
+        importDate: IMPORT_DATE,
+        count: offAdapted.length,
+        products: offAdapted,
+      },
+      null,
+      2
+    )
+  );
   fs.writeFileSync(OUTPUT_REPORT_PATH, JSON.stringify(report, null, 2));
 
   console.log("Import complete:");
