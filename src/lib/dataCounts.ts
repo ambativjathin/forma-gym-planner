@@ -4,8 +4,10 @@ import path from "node:path";
 export interface RoundedDatasetCounts {
   foodsRaw: number;
   exercisesRaw: number;
+  equipmentRaw: number;
   foodsLabel: string;
   exercisesLabel: string;
+  equipmentLabel: string;
 }
 
 export function roundDownToHundredLabel(count: number): string {
@@ -24,6 +26,7 @@ export function getDatasetCounts(): RoundedDatasetCounts {
   const root = process.cwd();
   let foodsRaw = 0;
   let exercisesRaw = 0;
+  let equipmentRaw = 0;
 
   try {
     const foodsPath = path.join(root, "public", "data", "foods-index.json");
@@ -47,10 +50,24 @@ export function getDatasetCounts(): RoundedDatasetCounts {
     exercisesRaw = 0;
   }
 
+  try {
+    const eqPath = path.join(root, "public", "data", "equipment.json");
+    const parsed = JSON.parse(fs.readFileSync(eqPath, "utf8")) as {
+      items?: unknown[];
+    };
+    if (Array.isArray(parsed.items)) {
+      equipmentRaw = parsed.items.length;
+    }
+  } catch {
+    equipmentRaw = 0;
+  }
+
   return {
     foodsRaw,
     exercisesRaw,
+    equipmentRaw,
     foodsLabel: roundDownToHundredLabel(foodsRaw),
     exercisesLabel: roundDownToHundredLabel(exercisesRaw),
+    equipmentLabel: roundDownToHundredLabel(equipmentRaw),
   };
 }

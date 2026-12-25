@@ -36,6 +36,10 @@ import { createId } from "@/lib/utils/id";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useAuthScope } from "./AuthProvider";
 import { ExerciseVideoPanel } from "./ExerciseVideoPanel";
+import { WarmUpBlock } from "./WarmUpBlock";
+import { generateSessionWarmUp } from "@/lib/workouts/warmUpGenerator";
+import { formatGymWeight, type GymProfile } from "@/lib/equipment/types";
+import type { WarmUpItemState } from "@/types/fitness";
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -57,6 +61,10 @@ export function LiveWorkoutRunner() {
   const [liveState, setLiveState] = useState<LiveWorkoutState | null>(null);
   const [previousLifts, setPreviousLifts] = useState<LiftLog[]>([]);
   const [userEquipment, setUserEquipment] = useState<EquipmentType>("full_gym");
+  const [activeGym, setActiveGym] = useState<GymProfile | null>(null);
+  const [userInjuries, setUserInjuries] = useState<string[]>([]);
+  const [userExperience, setUserExperience] = useState<"beginner" | "intermediate" | "advanced">("intermediate");
+  const [skipWarmUpDefault, setSkipWarmUpDefault] = useState(false);
 
   // Weight & Reps with smooth string editing + numeric clamping
   const [weightKg, setWeightKg] = useState(20);
@@ -95,6 +103,13 @@ export function LiveWorkoutRunner() {
     const t = setTimeout(() => {
       const profile = fitnessRepo.getProfile(userScope);
       if (profile?.equipment) setUserEquipment(profile.equipment);
+      if (profile?.injuries) setUserInjuries(profile.injuries);
+      if (profile?.experience) setUserExperience(profile.experience);
+      const gStore = fitnessRepo.getGymStore(userScope);
+      setSkipWarmUpDefault(Boolean(gStore.skipWarmUpByDefault));
+      setActiveGym(
+        gStore.gyms.find((g) => g.id === gStore.activeGymId) ?? gStore.gyms[0] ?? null
+      );
       const lifts = fitnessRepo.getLiftLogs(userScope);
       setPreviousLifts(lifts);
 
@@ -372,6 +387,71 @@ export function LiveWorkoutRunner() {
     setDrawerOpen(false);
   };
 
+  const warmUpPlan = useMemo(() => {
+    if (!liveState) return null;
+    const focusMuscles = Array.from(
+      new Set(liveState.exercises.map((e) => e.primaryMuscle))
+    );
+    return generateSessionWarmUp({
+      session: {
+        name: liveState.sessionName,
+        focusMuscles,
+        exercises: liveState.exercises,
+      },
+      gym: activeGym,
+      experience: userExperience,
+      injuries: userInjuries,
+      liftLogs: previousLifts,
+    });
+  }, [liveState, activeGym, userExperience, userInjuries, previousLifts]);
+
+  const handleWarmUpStatus = (
+    drillId: string,
+    name: string,
+    status: "done" | "skipped"
+  ) => {
+    if (!liveState) return;
+    const existing = liveState.warmUpItems ?? [];
+    const entry: WarmUpItemState = {
+      drillId,
+      name,
+      status,
+      completedAt: new Date().toISOString(),
+    };
+    const nextItems = existing.some((w) => w.drillId === drillId)
+      ? existing.map((w) => (w.drillId === drillId ? entry : w))
+      : [...existing, entry];
+    const nextState: LiveWorkoutState = {
+      ...liveState,
+      warmUpItems: nextItems,
+      updatedAt: new Date().toISOString(),
+    };
+    setLiveState(nextState);
+    fitnessRepo.saveLiveWorkout(userScope, nextState);
+  };
+
+  const handleSkipWholeWarmUp = (skip: boolean) => {
+    setSkipWarmUpDefault(skip);
+    try {
+      const store = fitnessRepo.getGymStore(userScope);
+      fitnessRepo.saveGymStore(userScope, {
+        ...store,
+        skipWarmUpByDefault: skip,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch {
+      // Ignore storage errors
+    }
+    if (!liveState) return;
+    const nextState: LiveWorkoutState = {
+      ...liveState,
+      warmUpSkippedAll: skip,
+      updatedAt: new Date().toISOString(),
+    };
+    setLiveState(nextState);
+    fitnessRepo.saveLiveWorkout(userScope, nextState);
+  };
+
   const swapCandidates = useMemo(() => {
     if (!currentExercise) return [];
     return EXERCISE_CATALOG.filter(
@@ -508,6 +588,8 @@ export function LiveWorkoutRunner() {
       fitnessRepo.saveLiftLogs(userScope, [...newLiftLogs, ...previousLifts]);
     }
 
+    const warmUpItemsDone = (liveState.warmUpItems ?? []).filter((w) => w.status === "done").length;
+    const warmUpTotal = warmUpPlan ? warmUpPlan.general.length + warmUpPlan.mobility.length : 0;
     const history = fitnessRepo.getWorkoutHistory(userScope);
     fitnessRepo.saveWorkoutHistory(userScope, [
       {
@@ -516,6 +598,9 @@ export function LiveWorkoutRunner() {
         sessionId: liveState.sessionId,
         sessionName: liveState.sessionName,
         durationMinutes,
+        warmUpCompletedCount: warmUpItemsDone,
+        warmUpTotalCount: warmUpTotal,
+        warmUpSkippedAll: Boolean(liveState.warmUpSkippedAll ?? skipWarmUpDefault),
       },
       ...history,
     ]);
@@ -671,6 +756,16 @@ export function LiveWorkoutRunner() {
 
       {/* Main Focused Area */}
       <div className="flex-1 w-full max-w-xl mx-auto px-4 py-6 pb-36 space-y-5">
+        {warmUpPlan && (
+          <WarmUpBlock
+            plan={warmUpPlan}
+            itemStates={liveState.warmUpItems ?? []}
+            skippedAll={Boolean(liveState.warmUpSkippedAll ?? skipWarmUpDefault)}
+            onMarkStatus={handleWarmUpStatus}
+            onSkipAll={handleSkipWholeWarmUp}
+          />
+        )}
+
         {!currentExercise ? (
           <div className="rounded-lg border border-[#252830] bg-[#15171B] p-6 text-center space-y-4">
             <h2 className="text-lg font-semibold">Empty Workout</h2>
@@ -706,7 +801,10 @@ export function LiveWorkoutRunner() {
                   <p className="text-xs font-mono text-[#9296A1] tabular-nums">
                     Target {currentExercise.sets} × {currentExercise.reps}
                     {lastMatchingLift
-                      ? ` · Prev: ${lastMatchingLift.weightKg} kg × ${lastMatchingLift.reps}`
+                      ? ` · Prev: ${formatGymWeight(
+                          lastMatchingLift.weightKg,
+                          activeGym?.constraints.weightUnit ?? "kg"
+                        )} × ${lastMatchingLift.reps}`
                       : " · Prev: —"}
                   </p>
                 </div>
@@ -1057,7 +1155,7 @@ export function LiveWorkoutRunner() {
                       onChange={(e) => setMachineBusyOnly(e.target.checked)}
                       className="h-3.5 w-3.5 accent-[#F59E0B]"
                     />
-                    <span>Dumbbell &amp; bodyweight only</span>
+                    <span>Equipment unavailable today (dumbbell &amp; bodyweight swap)</span>
                   </label>
 
                   {swapCandidates.length === 0 ? (

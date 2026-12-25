@@ -36,6 +36,9 @@ import { fitnessRepo } from "@/lib/storage/repository";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { ONBOARDING_DRAFT_KEY, STORAGE_PREFIX } from "@/lib/visitorState";
 import { useAuthScope } from "./AuthProvider";
+import { GymEquipmentPicker } from "./GymEquipmentPicker";
+import { createGymFromPreset, mapLegacyEquipmentToPresetId } from "@/lib/equipment/presets";
+import type { GymProfile } from "@/lib/equipment/types";
 
 gsap.registerPlugin(useGSAP);
 
@@ -289,6 +292,7 @@ export function OnboardingWizard() {
   const router = useRouter();
   const { userScope, isGoogleSignedIn, user } = useAuthScope();
   const hydrated = useHydrated();
+  const [gymDraft, setGymDraft] = useState<GymProfile | null>(null);
   const [profile, setProfile] = useState<UserProfile>(() =>
     createDefaultProfile(userScope)
   );
@@ -454,6 +458,21 @@ export function OnboardingWizard() {
         updatedAt: new Date().toISOString(),
       };
       fitnessRepo.saveProfile(userScope, completed);
+      try {
+        const currentStore = fitnessRepo.getGymStore(userScope);
+        const targetGym = gymDraft ?? createGymFromPreset(mapLegacyEquipmentToPresetId(completed.equipment), "My Gym");
+        const nextGyms = currentStore.gyms.some((g) => g.id === targetGym.id)
+          ? currentStore.gyms.map((g) => (g.id === targetGym.id ? targetGym : g))
+          : [targetGym, ...currentStore.gyms];
+        fitnessRepo.saveGymStore(userScope, {
+          ...currentStore,
+          activeGymId: targetGym.id,
+          gyms: nextGyms,
+          updatedAt: new Date().toISOString(),
+        });
+      } catch {
+        // Ignore gym storage errors
+      }
       try {
         window.localStorage.removeItem(
           `${STORAGE_PREFIX}:${userScope}:${ONBOARDING_DRAFT_KEY}`
@@ -762,28 +781,29 @@ export function OnboardingWizard() {
                   </div>
                 </div>
 
-                {/* Equipment */}
-                <div className="space-y-2">
-                  <span className="text-sm font-medium block">Equipment</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {EQUIPMENT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() =>
-                          setProfile((p) => ({ ...p, equipment: opt.value }))
-                        }
-                        className={`nb-btn p-3 text-left ${
-                          profile.equipment === opt.value
-                            ? "bg-[var(--olive)] text-[#141414]"
-                            : "bg-[var(--bg)] text-[var(--ink)]"
-                        }`}
-                      >
-                        <div className="text-sm font-bold">{opt.label}</div>
-                        <div className="text-xs opacity-80">{opt.desc}</div>
-                      </button>
-                    ))}
-                  </div>
+                {/* Equipment / Your gym (optional customization) */}
+                <div className="space-y-3">
+                  <span className="text-sm font-medium block">
+                    Your gym <span className="text-xs font-normal text-[#9296A1]">(optional)</span>
+                  </span>
+                  <GymEquipmentPicker
+                    gym={
+                      gymDraft ??
+                      createGymFromPreset(
+                        mapLegacyEquipmentToPresetId(profile.equipment),
+                        "My Gym",
+                        { id: "gym_onboarding_default" }
+                      )
+                    }
+                    onChange={(updated) => {
+                      setGymDraft(updated);
+                      setProfile((p) => ({
+                        ...p,
+                        equipment: updated.legacyEquipmentFallback,
+                      }));
+                    }}
+                    compact={true}
+                  />
                 </div>
 
                 {/* Diet */}

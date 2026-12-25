@@ -293,7 +293,7 @@ export function TodayDashboard({ forceEdit = false }: { forceEdit?: boolean }) {
                 <span>{todaySession.focusMuscles.join(" · ")}</span>
                 <span className="text-[#5A5E6B]">•</span>
                 <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                  <Clock className="h-3 w-3" /> ~{todaySession.estimatedMinutes} min
+                  <Clock className="h-3 w-3" /> ~{todaySession.estimatedMinutes + 7} min (incl. 7m warm-up)
                 </span>
               </p>
             ) : (

@@ -19,6 +19,14 @@ import type {
 } from "@/types/fitness";
 import { defaultStorageAdapter, type StorageAdapter } from "./adapter";
 import { migrateFoodLogEntry } from "@/lib/nutrition/foodLogMigration";
+import {
+  GYM_SCHEMA_VERSION,
+  shouldMergeIncomingGymStore,
+  type CustomExerciseItem,
+  type GymProfile,
+  type GymStore,
+} from "@/lib/equipment/types";
+import { migrateLegacyProfileToGymStore } from "@/lib/equipment/presets";
 
 const KEYS = {
   PROFILE: "profile",
@@ -41,6 +49,8 @@ const KEYS = {
   CHECK_INS: "daily_check_ins",
   MEASUREMENTS: "body_measurements",
   PROGRESS_PHOTOS: "progress_photos",
+  GYM_STORE: "gym_store",
+  CUSTOM_EXERCISES: "custom_exercises",
 } as const;
 
 export interface WorkoutHistoryRecord {
@@ -49,6 +59,9 @@ export interface WorkoutHistoryRecord {
   sessionId: string;
   sessionName: string;
   durationMinutes: number;
+  warmUpCompletedCount?: number;
+  warmUpTotalCount?: number;
+  warmUpSkippedAll?: boolean;
 }
 
 export interface AccountBundle {
@@ -71,6 +84,9 @@ export interface AccountBundle {
   checkIns?: DailyCheckIn[];
   measurements?: BodyMeasurement[];
   progressPhotos?: ProgressPhotoRecord[];
+  gymStore?: GymStore;
+  customExercises?: CustomExerciseItem[];
+  schemaVersion?: number;
   updatedAt: string;
 }
 
@@ -304,8 +320,47 @@ export class FitnessRepository {
     this.adapter.setItem(userScope, KEYS.PROGRESS_PHOTOS, items);
   }
 
+  getGymStore(userScope: string): GymStore {
+    const existing = this.adapter.getItem<GymStore>(userScope, KEYS.GYM_STORE);
+    if (existing && Array.isArray(existing.gyms) && existing.gyms.length > 0) {
+      return existing;
+    }
+    const profile = this.getProfile(userScope);
+    const migrated = migrateLegacyProfileToGymStore(profile?.equipment);
+    this.adapter.setItem(userScope, KEYS.GYM_STORE, migrated);
+    return migrated;
+  }
+
+  getActiveGym(userScope: string): GymProfile | null {
+    const store = this.getGymStore(userScope);
+    return (
+      store.gyms.find((g) => g.id === store.activeGymId) ??
+      store.gyms[0] ??
+      null
+    );
+  }
+
+  saveGymStore(userScope: string, store: GymStore): void {
+    this.adapter.setItem(userScope, KEYS.GYM_STORE, {
+      ...store,
+      schemaVersion: Math.max(store.schemaVersion ?? GYM_SCHEMA_VERSION, GYM_SCHEMA_VERSION),
+      updatedAt: new Date().toISOString(),
+    });
+    this.notifyUpdated(userScope);
+  }
+
+  getCustomExercises(userScope: string): CustomExerciseItem[] {
+    return this.getArrayItem<CustomExerciseItem>(userScope, KEYS.CUSTOM_EXERCISES);
+  }
+
+  saveCustomExercises(userScope: string, items: CustomExerciseItem[]): void {
+    this.adapter.setItem(userScope, KEYS.CUSTOM_EXERCISES, items);
+    this.notifyUpdated(userScope);
+  }
+
   exportBundle(userScope: string): AccountBundle {
     return {
+      schemaVersion: GYM_SCHEMA_VERSION,
       profile: this.getProfile(userScope),
       sessions: this.getSessions(userScope),
       schedules: this.getSchedules(userScope),
@@ -325,6 +380,8 @@ export class FitnessRepository {
       checkIns: this.getCheckIns(userScope),
       measurements: this.getMeasurements(userScope),
       progressPhotos: this.getProgressPhotos(userScope),
+      gymStore: this.getGymStore(userScope),
+      customExercises: this.getCustomExercises(userScope),
       updatedAt: new Date().toISOString(),
     };
   }
@@ -349,6 +406,13 @@ export class FitnessRepository {
     if (bundle.checkIns) this.adapter.setItem(userScope, KEYS.CHECK_INS, bundle.checkIns);
     if (bundle.measurements) this.adapter.setItem(userScope, KEYS.MEASUREMENTS, bundle.measurements);
     if (bundle.progressPhotos) this.adapter.setItem(userScope, KEYS.PROGRESS_PHOTOS, bundle.progressPhotos);
+    if (bundle.customExercises) this.adapter.setItem(userScope, KEYS.CUSTOM_EXERCISES, bundle.customExercises);
+    if (bundle.gymStore) {
+      const localStore = this.adapter.getItem<GymStore>(userScope, KEYS.GYM_STORE);
+      if (shouldMergeIncomingGymStore(localStore, bundle.gymStore)) {
+        this.adapter.setItem(userScope, KEYS.GYM_STORE, bundle.gymStore);
+      }
+    }
   }
 
   clearAll(userScope: string): void {

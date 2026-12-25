@@ -1,0 +1,5926 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-25",
+  "totalItems": 212,
+  "sources": [
+    {
+      "name": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)",
+      "url": "https://github.com/hasaneyldrm/exercises-dataset",
+      "count": 28
+    },
+    {
+      "name": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)",
+      "url": "https://github.com/yuhonas/free-exercise-db",
+      "count": 7
+    },
+    {
+      "name": "Original Forma curation",
+      "licence": "Forma repository original work",
+      "url": "https://github.com/ambativjathin/forma-gym-planner",
+      "count": 177
+    }
+  ],
+  "countsByCategory": {
+    "free_weights": 26,
+    "benches_racks": 24,
+    "selectorized_machines": 32,
+    "plate_loaded_machines": 22,
+    "cables_attachments": 22,
+    "cardio": 18,
+    "bodyweight_calisthenics": 16,
+    "bands_small_gear": 20,
+    "functional_strongman": 16,
+    "mobility_recovery": 16
+  },
+  "items": [
+    {
+      "id": "dumbbells-hex",
+      "name": "Dumbbells (Hex / Rubber)",
+      "category": "free_weights",
+      "aliases": [
+        "db",
+        "dbs",
+        "hex dumbbell",
+        "fixed dumbbell",
+        "hand weights",
+        "dumbells"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat",
+        "carry",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "biceps",
+        "triceps",
+        "quads",
+        "hamstrings",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Dumbbell"
+      ],
+      "datasetEquipmentRaw": [
+        "dumbbell"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "dumbbells-adjustable",
+      "name": "Adjustable Dumbbells",
+      "category": "free_weights",
+      "aliases": [
+        "selectorized dumbbell",
+        "dial dumbbell",
+        "powerblock",
+        "bowflex dumbbell",
+        "spinlock dumbbell",
+        "home dumbbell"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat",
+        "carry",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "biceps",
+        "triceps",
+        "quads",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Dumbbell"
+      ],
+      "datasetEquipmentRaw": [
+        "dumbbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "dumbbells-pro-style",
+      "name": "Pro-Style Urethane Dumbbells",
+      "category": "free_weights",
+      "aliases": [
+        "round dumbbell",
+        "gym dumbbell",
+        "urethane db",
+        "chrome dumbbell"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "biceps",
+        "triceps",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Dumbbell"
+      ],
+      "datasetEquipmentRaw": [
+        "dumbbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "barbell-olympic-20",
+      "name": "Olympic Barbell (20 kg / 45 lb)",
+      "category": "free_weights",
+      "aliases": [
+        "olympic bar",
+        "bb",
+        "straight bar",
+        "mens barbell",
+        "standard olympic rod",
+        "long rod"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "quads",
+        "hamstrings",
+        "glutes",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "olympic barbell"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "barbell-womens-15",
+      "name": "Women's Olympic Barbell (15 kg / 35 lb)",
+      "category": "free_weights",
+      "aliases": [
+        "15kg bar",
+        "womens bar",
+        "15 kg rod",
+        "light olympic bar"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "quads",
+        "hamstrings",
+        "glutes",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "olympic barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "barbell-standard",
+      "name": "Standard Straight Barbell (25 mm / 30 mm)",
+      "category": "free_weights",
+      "aliases": [
+        "home barbell",
+        "non-olympic bar",
+        "indian rod",
+        "normal rod",
+        "plain bar"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "quads",
+        "hamstrings",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "barbell-fixed-straight",
+      "name": "Fixed-Weight Straight Barbells",
+      "category": "free_weights",
+      "aliases": [
+        "preloaded barbell",
+        "rack barbell",
+        "fixed rod",
+        "straight preset bar"
+      ],
+      "movementTags": [
+        "pull",
+        "push",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "biceps",
+        "triceps",
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "ez-curl-bar",
+      "name": "EZ Curl Bar",
+      "category": "free_weights",
+      "aliases": [
+        "ez bar",
+        "zig zag bar",
+        "zigzag rod",
+        "w bar",
+        "cambered curl bar",
+        "curl rod"
+      ],
+      "movementTags": [
+        "isolation",
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "biceps",
+        "triceps",
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "ez barbell"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "fixed-ez-bar",
+      "name": "Fixed-Weight EZ Bars",
+      "category": "free_weights",
+      "aliases": [
+        "preloaded ez bar",
+        "preset curl bar",
+        "fixed zig zag"
+      ],
+      "movementTags": [
+        "isolation",
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "biceps",
+        "triceps",
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "ez barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "trap-bar",
+      "name": "Trap Bar (Hex Bar)",
+      "category": "free_weights",
+      "aliases": [
+        "hex bar",
+        "shrug bar",
+        "deadlift hex bar",
+        "open trap bar"
+      ],
+      "movementTags": [
+        "hinge",
+        "squat",
+        "carry"
+      ],
+      "mainMuscles": [
+        "hamstrings",
+        "glutes",
+        "quads",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "trap bar"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "swiss-bar",
+      "name": "Swiss / Football Bar",
+      "category": "free_weights",
+      "aliases": [
+        "multi-grip bar",
+        "neutral grip barbell",
+        "football bar"
+      ],
+      "movementTags": [
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "safety-squat-bar",
+      "name": "Safety Squat Bar (SSB)",
+      "category": "free_weights",
+      "aliases": [
+        "ssb",
+        "yoke bar",
+        "cambered squat bar"
+      ],
+      "movementTags": [
+        "squat",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "hamstrings",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cambered-bar",
+      "name": "Cambered Barbell",
+      "category": "free_weights",
+      "aliases": [
+        "arched barbell",
+        "bench camber bar",
+        "curved squat bar"
+      ],
+      "movementTags": [
+        "squat",
+        "push"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "technique-bar",
+      "name": "Technique Bar (5–10 kg)",
+      "category": "free_weights",
+      "aliases": [
+        "training bar",
+        "aluminum bar",
+        "starter rod"
+      ],
+      "movementTags": [
+        "squat",
+        "hinge",
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "core",
+        "quads",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "short-bar",
+      "name": "Short Sleeve Barbell",
+      "category": "free_weights",
+      "aliases": [
+        "compact barbell",
+        "apartment bar",
+        "5 ft rod"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "quads",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "kettlebell-cast-iron",
+      "name": "Kettlebells (Cast Iron)",
+      "category": "free_weights",
+      "aliases": [
+        "kb",
+        "kettle bell",
+        "russian kettlebell",
+        "hardstyle kettlebell"
+      ],
+      "movementTags": [
+        "hinge",
+        "squat",
+        "push",
+        "pull",
+        "carry",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "shoulders",
+        "core",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Kettlebell"
+      ],
+      "datasetEquipmentRaw": [
+        "kettlebell"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "kettlebell-competition",
+      "name": "Competition Kettlebells",
+      "category": "free_weights",
+      "aliases": [
+        "comp kb",
+        "pro kettlebell",
+        "steel kettlebell"
+      ],
+      "movementTags": [
+        "hinge",
+        "squat",
+        "push",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Kettlebell"
+      ],
+      "datasetEquipmentRaw": [
+        "kettlebell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "kettlebell-adjustable",
+      "name": "Adjustable Kettlebell",
+      "category": "free_weights",
+      "aliases": [
+        "dial kettlebell",
+        "modular kb",
+        "home kettlebell"
+      ],
+      "movementTags": [
+        "hinge",
+        "squat",
+        "push",
+        "pull",
+        "carry"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Kettlebell"
+      ],
+      "datasetEquipmentRaw": [
+        "kettlebell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "weight-plates-bumper",
+      "name": "Bumper Weight Plates",
+      "category": "free_weights",
+      "aliases": [
+        "bumper plates",
+        "rubber plates",
+        "olympic plates",
+        "hi-temp plates"
+      ],
+      "movementTags": [
+        "hinge",
+        "squat",
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "quads",
+        "hamstrings",
+        "glutes",
+        "chest",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "olympic barbell"
+      ],
+      "source": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)"
+    },
+    {
+      "id": "weight-plates-iron",
+      "name": "Cast Iron Weight Plates",
+      "category": "free_weights",
+      "aliases": [
+        "iron plates",
+        "calibrated plates",
+        "steel plates",
+        "metal plates",
+        "weight discs"
+      ],
+      "movementTags": [
+        "hinge",
+        "squat",
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "quads",
+        "hamstrings",
+        "glutes",
+        "chest",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell",
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "weighted"
+      ],
+      "source": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)"
+    },
+    {
+      "id": "weight-plates-fractional",
+      "name": "Fractional / Micro Plates (0.5–1.25 kg)",
+      "category": "free_weights",
+      "aliases": [
+        "micro plates",
+        "change plates",
+        "small plates",
+        "1.25kg plates",
+        "0.5kg plates"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "squat"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "clubbell",
+      "name": "Clubbell / Indian Club (Mugdar)",
+      "category": "free_weights",
+      "aliases": [
+        "mugdar",
+        "mudgar",
+        "indian club",
+        "gada",
+        "mace",
+        "karlakattai",
+        "steel club"
+      ],
+      "movementTags": [
+        "rotation",
+        "mobility",
+        "pull",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "forearms",
+        "core",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "hammer"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "steel-mace",
+      "name": "Steel Mace (Gada)",
+      "category": "free_weights",
+      "aliases": [
+        "gada",
+        "macebell",
+        "hanuman gada",
+        "warrior mace"
+      ],
+      "movementTags": [
+        "rotation",
+        "conditioning",
+        "core"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "core",
+        "forearms",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "hammer"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "weight-vest",
+      "name": "Weighted Vest",
+      "category": "free_weights",
+      "aliases": [
+        "weight vest",
+        "ruck vest",
+        "plate carrier vest"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "squat",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "core",
+        "quads",
+        "chest",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "dip-belt",
+      "name": "Dip / Pull-Up Weight Belt",
+      "category": "free_weights",
+      "aliases": [
+        "weighted belt",
+        "chain belt",
+        "loading belt"
+      ],
+      "movementTags": [
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "chest",
+        "triceps",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "ankle-weights",
+      "name": "Ankle / Wrist Weights",
+      "category": "free_weights",
+      "aliases": [
+        "leg weights",
+        "strap weights",
+        "cuff weights"
+      ],
+      "movementTags": [
+        "isolation",
+        "core"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "core",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-flat",
+      "name": "Flat Weight Bench",
+      "category": "benches_racks",
+      "aliases": [
+        "flat bench",
+        "press bench",
+        "gym bench"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Dumbbell",
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "dumbbell",
+        "barbell"
+      ],
+      "source": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)"
+    },
+    {
+      "id": "bench-adjustable",
+      "name": "Adjustable FID Bench",
+      "category": "benches_racks",
+      "aliases": [
+        "adjustable bench",
+        "incline decline bench",
+        "fid bench",
+        "multi-angle bench"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Dumbbell",
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "dumbbell",
+        "barbell"
+      ],
+      "source": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)"
+    },
+    {
+      "id": "bench-incline-olympic",
+      "name": "Olympic Incline Bench Press Station",
+      "category": "benches_racks",
+      "aliases": [
+        "incline bench press",
+        "incline barbell bench",
+        "upper chest bench"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-decline-olympic",
+      "name": "Olympic Decline Bench Press Station",
+      "category": "benches_racks",
+      "aliases": [
+        "decline bench press",
+        "decline barbell bench",
+        "lower chest bench"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-flat-olympic",
+      "name": "Olympic Flat Bench Press Station",
+      "category": "benches_racks",
+      "aliases": [
+        "bench press station",
+        "flat barbell bench",
+        "chest bench"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-utility-seat",
+      "name": "Seated Utility Bench (90°)",
+      "category": "benches_racks",
+      "aliases": [
+        "shoulder press bench",
+        "upright bench",
+        "seated bench",
+        "military press bench"
+      ],
+      "movementTags": [
+        "push",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "triceps",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Dumbbell"
+      ],
+      "datasetEquipmentRaw": [
+        "dumbbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-preacher-curl",
+      "name": "Preacher Curl Bench (Scott Bench)",
+      "category": "benches_racks",
+      "aliases": [
+        "preacher bench",
+        "scott bench",
+        "arm curl bench",
+        "bicep bench",
+        "larry scott bench"
+      ],
+      "movementTags": [
+        "isolation",
+        "pull"
+      ],
+      "mainMuscles": [
+        "biceps",
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell",
+        "Dumbbell"
+      ],
+      "datasetEquipmentRaw": [
+        "ez barbell",
+        "barbell",
+        "dumbbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-hyperextension",
+      "name": "45° Hyperextension / Roman Chair",
+      "category": "benches_racks",
+      "aliases": [
+        "roman chair",
+        "back extension bench",
+        "hyper bench",
+        "lower back bench",
+        "45 degree back extension"
+      ],
+      "movementTags": [
+        "hinge",
+        "core"
+      ],
+      "mainMuscles": [
+        "hamstrings",
+        "glutes",
+        "back",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight",
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight",
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-ghd",
+      "name": "Glute-Ham Developer (GHD)",
+      "category": "benches_racks",
+      "aliases": [
+        "ghd",
+        "glute ham raise",
+        "ghr bench"
+      ],
+      "movementTags": [
+        "hinge",
+        "core"
+      ],
+      "mainMuscles": [
+        "hamstrings",
+        "glutes",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-sissy-squat",
+      "name": "Sissy Squat Bench",
+      "category": "benches_racks",
+      "aliases": [
+        "sissy squat stand",
+        "quad isolator bench"
+      ],
+      "movementTags": [
+        "squat",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-decline-ab",
+      "name": "Decline Ab / Sit-Up Bench",
+      "category": "benches_racks",
+      "aliases": [
+        "ab bench",
+        "sit up bench",
+        "crunch bench",
+        "decline situp bench"
+      ],
+      "movementTags": [
+        "core"
+      ],
+      "mainMuscles": [
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight",
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight",
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-nordic",
+      "name": "Nordic Curl Bench / Strap",
+      "category": "benches_racks",
+      "aliases": [
+        "nordic hamstring bench",
+        "hamstring curl attachment"
+      ],
+      "movementTags": [
+        "hinge",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bench-hip-thrust",
+      "name": "Hip Thrust Bench / Box",
+      "category": "benches_racks",
+      "aliases": [
+        "glute bridge bench",
+        "hip thrust pad",
+        "booty bench"
+      ],
+      "movementTags": [
+        "hinge"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell",
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "rack-power-cage",
+      "name": "Power Rack / Power Cage",
+      "category": "benches_racks",
+      "aliases": [
+        "power rack",
+        "squat cage",
+        "full rack",
+        "cage rack"
+      ],
+      "movementTags": [
+        "squat",
+        "push",
+        "pull",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "chest",
+        "back",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell",
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "body weight"
+      ],
+      "source": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)"
+    },
+    {
+      "id": "rack-half-rack",
+      "name": "Half Rack",
+      "category": "benches_racks",
+      "aliases": [
+        "combo rack",
+        "half cage",
+        "open squat rack"
+      ],
+      "movementTags": [
+        "squat",
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "chest",
+        "back",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "rack-squat-stands",
+      "name": "Squat Stands (Independent / Pair)",
+      "category": "benches_racks",
+      "aliases": [
+        "squat rack",
+        "barbell stand",
+        "free standing rack"
+      ],
+      "movementTags": [
+        "squat",
+        "push"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "chest",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "rack-wall-foldable",
+      "name": "Wall-Mounted Folding Squat Rack",
+      "category": "benches_racks",
+      "aliases": [
+        "folding rack",
+        "garage rack",
+        "wall rack"
+      ],
+      "movementTags": [
+        "squat",
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "quads",
+        "chest",
+        "back",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell",
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "smith-machine",
+      "name": "Smith Machine",
+      "category": "benches_racks",
+      "aliases": [
+        "smith rack",
+        "guided barbell",
+        "fixed bar machine",
+        "smith press"
+      ],
+      "movementTags": [
+        "squat",
+        "push",
+        "hinge",
+        "pull"
+      ],
+      "mainMuscles": [
+        "chest",
+        "quads",
+        "glutes",
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "smith machine"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "smith-counterbalanced",
+      "name": "Counterbalanced Smith Machine",
+      "category": "benches_racks",
+      "aliases": [
+        "angled smith machine",
+        "linear bearing smith"
+      ],
+      "movementTags": [
+        "squat",
+        "push",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "chest",
+        "quads",
+        "glutes",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "smith machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pull-up-bar-station",
+      "name": "Pull-Up Bar / Chin-Up Station",
+      "category": "benches_racks",
+      "aliases": [
+        "pullup bar",
+        "chin up bar",
+        "pull up rod",
+        "horizontal bar",
+        "monkey bar"
+      ],
+      "movementTags": [
+        "pull",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps",
+        "forearms",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pull-up-bar-doorway",
+      "name": "Doorway Pull-Up Bar",
+      "category": "benches_racks",
+      "aliases": [
+        "door pull up bar",
+        "home chinup bar",
+        "tension bar"
+      ],
+      "movementTags": [
+        "pull",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "dip-station",
+      "name": "Dip Station / Parallel Dip Bars",
+      "category": "benches_racks",
+      "aliases": [
+        "dip bars",
+        "parallel bars",
+        "dips stand",
+        "tricep dip stand"
+      ],
+      "movementTags": [
+        "push",
+        "core"
+      ],
+      "mainMuscles": [
+        "chest",
+        "triceps",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "captains-chair",
+      "name": "Captain's Chair (Power Tower)",
+      "category": "benches_racks",
+      "aliases": [
+        "power tower",
+        "knee raise station",
+        "roman tower",
+        "leg raise stand",
+        "vkr tower"
+      ],
+      "movementTags": [
+        "core",
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "core",
+        "back",
+        "chest",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "landmine-attachment",
+      "name": "Landmine Attachment",
+      "category": "benches_racks",
+      "aliases": [
+        "landmine",
+        "t-bar pivot",
+        "corner barbell pivot",
+        "post landmine"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "hinge",
+        "rotation"
+      ],
+      "mainMuscles": [
+        "back",
+        "shoulders",
+        "core",
+        "quads",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-chest-press",
+      "name": "Chest Press Machine (Seated)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "seated chest press",
+        "machine bench press",
+        "horizontal chest press",
+        "pin chest press"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-incline-chest-press",
+      "name": "Incline Chest Press Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "seated incline press",
+        "upper chest machine"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-pec-deck",
+      "name": "Pec Deck / Butterfly Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "pec deck",
+        "butterfly machine",
+        "chest fly machine",
+        "pec fly",
+        "butterfly"
+      ],
+      "movementTags": [
+        "isolation",
+        "push"
+      ],
+      "mainMuscles": [
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-rear-delt",
+      "name": "Rear Delt / Reverse Fly Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "reverse pec deck",
+        "rear delt fly",
+        "reverse butterfly",
+        "rear shoulder machine"
+      ],
+      "movementTags": [
+        "isolation",
+        "pull"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-shoulder-press",
+      "name": "Shoulder Press Machine (Overhead)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "overhead press machine",
+        "military press machine",
+        "seated shoulder machine",
+        "deltoid press"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-lateral-raise",
+      "name": "Lateral Raise Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "side raise machine",
+        "side delt machine",
+        "delt raise machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-lat-pulldown",
+      "name": "Lat Pulldown Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "lat pulldown",
+        "pulldown machine",
+        "wide grip pulldown",
+        "back pulldown",
+        "lat machine"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable",
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "cable",
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-seated-row",
+      "name": "Seated Cable / Machine Row",
+      "category": "selectorized_machines",
+      "aliases": [
+        "seated row",
+        "low row",
+        "mid row machine",
+        "chest supported machine row",
+        "horizontal row"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable",
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "cable",
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-high-row",
+      "name": "High Row Machine (Pin-Loaded)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "upper back row",
+        "diverging high row"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "shoulders",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-pullover-machine",
+      "name": "Pullover Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "nautilus pullover",
+        "lat pullover machine"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-assisted-pullup-dip",
+      "name": "Assisted Pull-Up / Dip Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "assisted pullup",
+        "gravitron",
+        "assisted dip",
+        "counterweight chin up",
+        "knee pad pullup"
+      ],
+      "movementTags": [
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps",
+        "chest",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "assisted"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "sel-bicep-curl",
+      "name": "Bicep Curl Machine (Preacher)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "arm curl machine",
+        "seated curl machine",
+        "machine preacher curl"
+      ],
+      "movementTags": [
+        "isolation",
+        "pull"
+      ],
+      "mainMuscles": [
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-tricep-extension",
+      "name": "Tricep Extension Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "seated tricep machine",
+        "arm extension machine",
+        "tricep press machine"
+      ],
+      "movementTags": [
+        "isolation",
+        "push"
+      ],
+      "mainMuscles": [
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-tricep-dip",
+      "name": "Seated Dip Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "tricep dip machine",
+        "machine dip"
+      ],
+      "movementTags": [
+        "push",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "triceps",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-shrug-machine",
+      "name": "Shrug Machine (Selectorized)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "trap machine",
+        "shoulder shrug machine"
+      ],
+      "movementTags": [
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-leg-press-horizontal",
+      "name": "Horizontal Leg Press Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "seated leg press",
+        "pin leg press",
+        "cable leg press"
+      ],
+      "movementTags": [
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "sled machine",
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-leg-extension",
+      "name": "Leg Extension Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "quad extension",
+        "knee extension machine",
+        "leg ext"
+      ],
+      "movementTags": [
+        "isolation",
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-leg-curl-seated",
+      "name": "Seated Leg Curl Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "hamstring curl seated",
+        "seated hamstring machine"
+      ],
+      "movementTags": [
+        "isolation",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-leg-curl-lying",
+      "name": "Lying Leg Curl Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "prone leg curl",
+        "lying hamstring curl"
+      ],
+      "movementTags": [
+        "isolation",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-leg-curl-standing",
+      "name": "Standing Single-Leg Curl Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "single leg curl machine",
+        "standing hamstring curl"
+      ],
+      "movementTags": [
+        "isolation",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-hip-abduction",
+      "name": "Hip Abduction Machine (Outer Thigh)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "abductor machine",
+        "outer thigh machine",
+        "good girl bad girl outer"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-hip-adduction",
+      "name": "Hip Adduction Machine (Inner Thigh)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "adductor machine",
+        "inner thigh machine",
+        "thigh master machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-glute-kickback",
+      "name": "Glute Kickback Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "booty kickback machine",
+        "hip extension machine",
+        "rear kick machine"
+      ],
+      "movementTags": [
+        "isolation",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-standing-calf-raise",
+      "name": "Standing Calf Raise Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "calf machine standing",
+        "shoulder pad calf raise"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-seated-calf-raise-sel",
+      "name": "Seated Calf Raise Machine (Pin-Loaded)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "selectorized calf raise",
+        "pin calf machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-ab-crunch",
+      "name": "Ab Crunch Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "abdominal crunch machine",
+        "seated ab machine",
+        "abs machine",
+        "ab coaster"
+      ],
+      "movementTags": [
+        "core"
+      ],
+      "mainMuscles": [
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-torso-rotation",
+      "name": "Torso Rotation Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "rotary torso",
+        "oblique twist machine",
+        "ab twist machine"
+      ],
+      "movementTags": [
+        "rotation",
+        "core"
+      ],
+      "mainMuscles": [
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-back-extension",
+      "name": "Back Extension Machine (Lower Back)",
+      "category": "selectorized_machines",
+      "aliases": [
+        "lumbar extension machine",
+        "hyperextension machine",
+        "lower back machine"
+      ],
+      "movementTags": [
+        "hinge",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-multi-hip",
+      "name": "Multi-Hip Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "4-way hip machine",
+        "hip flexor machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-neck-machine",
+      "name": "4-Way Neck Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "neck strengthener",
+        "cervical machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-forearm-wrist",
+      "name": "Wrist Roller / Forearm Machine",
+      "category": "selectorized_machines",
+      "aliases": [
+        "grip machine",
+        "forearm machine",
+        "wrist curl machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "sel-functional-trainer-combo",
+      "name": "All-in-One Multi-Gym Station",
+      "category": "selectorized_machines",
+      "aliases": [
+        "home gym machine",
+        "multi station gym",
+        "4 station gym",
+        "universal gym"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "squat",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "quads",
+        "biceps",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable",
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "cable",
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-leg-press-45",
+      "name": "45° Leg Press Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "leg press 45",
+        "45 degree leg press",
+        "angled leg press",
+        "sled leg press",
+        "plate leg press"
+      ],
+      "movementTags": [
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "sled machine"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "pl-vertical-leg-press",
+      "name": "Vertical Leg Press",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "vertical press",
+        "straight up leg press"
+      ],
+      "movementTags": [
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "sled machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-hack-squat",
+      "name": "Hack Squat Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "hack squat",
+        "linear hack squat",
+        "angled hack squat",
+        "reverse hack squat"
+      ],
+      "movementTags": [
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "sled machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-pendulum-squat",
+      "name": "Pendulum Squat Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "pendulum squat",
+        "lever squat"
+      ],
+      "movementTags": [
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-v-squat",
+      "name": "V-Squat Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "v squat",
+        "power squat machine",
+        "front squat machine"
+      ],
+      "movementTags": [
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-belt-squat",
+      "name": "Belt Squat Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "pit shark",
+        "hip belt squat"
+      ],
+      "movementTags": [
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-hip-thrust",
+      "name": "Plate-Loaded Hip Thrust Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "glute drive",
+        "booty builder",
+        "hip thrust machine"
+      ],
+      "movementTags": [
+        "hinge"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-seated-calf-raise",
+      "name": "Plate-Loaded Seated Calf Raise",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "seated calf raise",
+        "calf block machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-donkey-calf",
+      "name": "Donkey Calf Raise Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "donkey calf",
+        "bent over calf machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-chest-press",
+      "name": "Plate-Loaded Chest Press (Hammer-Style)",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "iso-lateral chest press",
+        "hammer chest press",
+        "leverage chest press"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-incline-press",
+      "name": "Plate-Loaded Incline Press",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "iso-lateral incline press",
+        "hammer incline",
+        "plate incline bench"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-decline-press",
+      "name": "Plate-Loaded Decline Press",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "iso-lateral decline press",
+        "hammer decline",
+        "plate decline"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-shoulder-press",
+      "name": "Plate-Loaded Shoulder Press",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "iso-lateral shoulder press",
+        "hammer shoulder press",
+        "leverage overhead press"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-high-row",
+      "name": "Plate-Loaded High Row",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "iso-lateral high row",
+        "hammer high row",
+        "lat high row"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-low-row",
+      "name": "Plate-Loaded Low Row",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "iso-lateral low row",
+        "hammer low row",
+        "mid row leverage"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-dy-row",
+      "name": "Plate-Loaded D.Y. / Underhand Row",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "dorian yates row machine",
+        "underhand leverage row"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-t-bar-row",
+      "name": "Chest-Supported T-Bar Row",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "t bar row",
+        "t-bar machine",
+        "chest supported row",
+        "incline t bar"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine",
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine",
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-front-pulldown",
+      "name": "Plate-Loaded Iso-Lateral Pulldown",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "hammer pulldown",
+        "plate lat pulldown",
+        "front pulldown"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-reverse-hyper",
+      "name": "Reverse Hyperextension Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "reverse hyper",
+        "louie simmons machine"
+      ],
+      "movementTags": [
+        "hinge",
+        "core"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-shrug-leverage",
+      "name": "Plate-Loaded Shrug / Deadlift Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "leverage deadlift",
+        "standing shrug machine",
+        "hex deadlift machine"
+      ],
+      "movementTags": [
+        "hinge",
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "shoulders",
+        "hamstrings",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-bicep-preacher",
+      "name": "Plate-Loaded Preacher Curl",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "leverage arm curl",
+        "plate curl machine"
+      ],
+      "movementTags": [
+        "isolation",
+        "pull"
+      ],
+      "mainMuscles": [
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "pl-tibialis-bar",
+      "name": "Tibialis Raise Bar / Machine",
+      "category": "plate_loaded_machines",
+      "aliases": [
+        "tib bar",
+        "shin raise machine"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-functional-trainer",
+      "name": "Dual Adjustable Pulley (Functional Trainer)",
+      "category": "cables_attachments",
+      "aliases": [
+        "functional trainer",
+        "dual pulley",
+        "dap machine",
+        "cable column",
+        "cable tower"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "rotation",
+        "isolation",
+        "core"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "biceps",
+        "triceps",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cable-crossover",
+      "name": "Cable Crossover Machine",
+      "category": "cables_attachments",
+      "aliases": [
+        "cable crossover",
+        "cable fly station",
+        "twin pulley tower",
+        "cable station"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation",
+        "rotation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "core",
+        "biceps",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cable-single-column",
+      "name": "Single Adjustable Cable Column",
+      "category": "cables_attachments",
+      "aliases": [
+        "single pulley",
+        "single cable tower",
+        "wall cable machine"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation",
+        "rotation"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "back",
+        "triceps",
+        "biceps",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-high-low-pulley",
+      "name": "High/Low Pulley Combo Stack",
+      "category": "cables_attachments",
+      "aliases": [
+        "pulley stack",
+        "lat row cable stack"
+      ],
+      "movementTags": [
+        "pull",
+        "push",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-rope",
+      "name": "Tricep Rope Attachment",
+      "category": "cables_attachments",
+      "aliases": [
+        "rope attachment",
+        "tricep rope",
+        "face pull rope",
+        "double rope"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "triceps",
+        "shoulders",
+        "back",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable",
+        "rope"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-lat-bar",
+      "name": "Wide Lat Pulldown Bar",
+      "category": "cables_attachments",
+      "aliases": [
+        "lat bar",
+        "curved lat bar",
+        "pulldown rod"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-v-bar",
+      "name": "V-Bar / Close-Grip Triangle Handle",
+      "category": "cables_attachments",
+      "aliases": [
+        "v bar",
+        "v-grip",
+        "triangle handle",
+        "close grip attachment",
+        "row handle"
+      ],
+      "movementTags": [
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "back",
+        "triceps",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-straight-bar",
+      "name": "Short Straight Cable Bar",
+      "category": "cables_attachments",
+      "aliases": [
+        "straight handle",
+        "pushdown bar",
+        "curl bar attachment"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "triceps",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-ez-bar",
+      "name": "EZ / Cambered Cable Bar",
+      "category": "cables_attachments",
+      "aliases": [
+        "ez attachment",
+        "angled pushdown bar"
+      ],
+      "movementTags": [
+        "isolation",
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "biceps",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-d-handle",
+      "name": "Single D-Handle (Stirrup)",
+      "category": "cables_attachments",
+      "aliases": [
+        "d handle",
+        "single grip",
+        "cable handle",
+        "stirrup handle"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation",
+        "rotation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "biceps",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-mag-grip",
+      "name": "MAG-Style Neutral/Wide Grip Handles",
+      "category": "cables_attachments",
+      "aliases": [
+        "mag grip",
+        "max advantage grip",
+        "ergonomic row handle"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-ankle-strap",
+      "name": "Ankle Cuff / Strap Attachment",
+      "category": "cables_attachments",
+      "aliases": [
+        "ankle strap",
+        "cable kickback cuff",
+        "glute cuff"
+      ],
+      "movementTags": [
+        "isolation",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-wrist-cuff",
+      "name": "Wrist Cuff Attachment",
+      "category": "cables_attachments",
+      "aliases": [
+        "cable cuff",
+        "forearm cuff",
+        "lateral raise cuff"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-ab-strap",
+      "name": "Ab Crunch Harness / Dual Straps",
+      "category": "cables_attachments",
+      "aliases": [
+        "ab harness",
+        "hanging ab straps",
+        "cable crunch strap"
+      ],
+      "movementTags": [
+        "core"
+      ],
+      "mainMuscles": [
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-long-rope",
+      "name": "Long Single/Dual Battle-Style Cable Rope",
+      "category": "cables_attachments",
+      "aliases": [
+        "extra long tricep rope",
+        "overhead extension rope"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "triceps",
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-dual-v",
+      "name": "Dual Rotating Row Bar",
+      "category": "cables_attachments",
+      "aliases": [
+        "double d handle",
+        "wide neutral row bar"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-att-multi-bar",
+      "name": "Long Multi-Purpose Straight Bar",
+      "category": "cables_attachments",
+      "aliases": [
+        "wide straight bar",
+        "cable barbell attachment"
+      ],
+      "movementTags": [
+        "squat",
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "back",
+        "quads",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-belt-squat-att",
+      "name": "Cable Hip Belt",
+      "category": "cables_attachments",
+      "aliases": [
+        "belt squat strap",
+        "cable squat belt"
+      ],
+      "movementTags": [
+        "squat",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-fly-double-strap",
+      "name": "Long Nylon Fly Straps",
+      "category": "cables_attachments",
+      "aliases": [
+        "fly strap",
+        "crossover strap"
+      ],
+      "movementTags": [
+        "isolation",
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable"
+      ],
+      "datasetEquipmentRaw": [
+        "cable"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-t-bar-handle",
+      "name": "Landmine / T-Bar Dual Grip Handle",
+      "category": "cables_attachments",
+      "aliases": [
+        "landmine handle",
+        "t bar attachment"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-landmine-press",
+      "name": "Landmine Viking Press Attachment",
+      "category": "cables_attachments",
+      "aliases": [
+        "viking press",
+        "shoulder horn attachment"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "triceps",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cable-extension-pin",
+      "name": "Weight Stack Adder Pin / Gym Pin",
+      "category": "cables_attachments",
+      "aliases": [
+        "gym pin",
+        "stack extender",
+        "micro stack plate"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Cable",
+        "Machine"
+      ],
+      "datasetEquipmentRaw": [
+        "cable",
+        "leverage machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-treadmill",
+      "name": "Treadmill (Motorized)",
+      "category": "cardio",
+      "aliases": [
+        "running machine",
+        "tread mill",
+        "jogging machine",
+        "incline treadmill"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "hamstrings",
+        "calves",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)"
+    },
+    {
+      "id": "cardio-curved-treadmill",
+      "name": "Curved Manual Treadmill",
+      "category": "cardio",
+      "aliases": [
+        "assault runner",
+        "air runner",
+        "non-motorized treadmill"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "hamstrings",
+        "glutes",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-upright-bike",
+      "name": "Stationary Upright Bike",
+      "category": "cardio",
+      "aliases": [
+        "exercise bike",
+        "upright bike",
+        "static cycle",
+        "gym cycle"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "hamstrings",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "stationary bike"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cardio-recumbent-bike",
+      "name": "Recumbent Exercise Bike",
+      "category": "cardio",
+      "aliases": [
+        "reclined bike",
+        "seated cycle",
+        "back support bike"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "stationary bike"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-spin-bike",
+      "name": "Spin Bike / Indoor Cycling Bike",
+      "category": "cardio",
+      "aliases": [
+        "spinning bike",
+        "flywheel bike",
+        "peloton style bike"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "hamstrings",
+        "calves",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "stationary bike"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-air-bike",
+      "name": "Air Bike (Assault / Fan Bike)",
+      "category": "cardio",
+      "aliases": [
+        "assault bike",
+        "echo bike",
+        "fan bike",
+        "airdyne"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "shoulders",
+        "core",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "stationary bike"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-rower",
+      "name": "Rowing Machine (Ergometer)",
+      "category": "cardio",
+      "aliases": [
+        "rower",
+        "concept2",
+        "indoor rower",
+        "rowing erg"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning",
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "quads",
+        "hamstrings",
+        "core",
+        "biceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "skierg machine"
+      ],
+      "source": "yuhonas/free-exercise-db",
+      "licence": "The Unlicense (Public Domain, JSON labels only)"
+    },
+    {
+      "id": "cardio-elliptical",
+      "name": "Elliptical Cross Trainer",
+      "category": "cardio",
+      "aliases": [
+        "cross trainer",
+        "elliptical",
+        "orbitrek",
+        "efx"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "hamstrings",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "elliptical machine"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cardio-stair-climber",
+      "name": "Stair Climber / Stepmill",
+      "category": "cardio",
+      "aliases": [
+        "stairmaster",
+        "stepmill",
+        "escalator machine",
+        "stair stepper"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "quads",
+        "hamstrings",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "stepmill machine"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cardio-ski-erg",
+      "name": "SkiErg Machine",
+      "category": "cardio",
+      "aliases": [
+        "skierg",
+        "ski ergometer",
+        "nordic ski machine"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning",
+        "pull",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "core",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "skierg machine"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cardio-upper-erg",
+      "name": "Upper Body Ergometer (Arm Bike)",
+      "category": "cardio",
+      "aliases": [
+        "arm ergometer",
+        "hand bike",
+        "ube"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "back",
+        "chest",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "upper body ergometer"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cardio-arc-trainer",
+      "name": "Arc Trainer",
+      "category": "cardio",
+      "aliases": [
+        "cybex arc",
+        "incline stride machine"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "quads",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "elliptical machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-step-deck",
+      "name": "Aerobic Step Platform / Riser",
+      "category": "cardio",
+      "aliases": [
+        "step board",
+        "aerobic stepper",
+        "reebok step",
+        "step bench"
+      ],
+      "movementTags": [
+        "cardio",
+        "squat",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-jump-rope-speed",
+      "name": "Speed Jump Rope",
+      "category": "cardio",
+      "aliases": [
+        "skipping rope",
+        "speed rope",
+        "double under rope",
+        "wire rope"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "calves",
+        "shoulders",
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "rope"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "cardio-jump-rope-weighted",
+      "name": "Weighted Jump Rope",
+      "category": "cardio",
+      "aliases": [
+        "heavy skipping rope",
+        "muay thai rope"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "calves",
+        "shoulders",
+        "forearms",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "rope"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-mini-stepper",
+      "name": "Mini Hydraulic Stepper",
+      "category": "cardio",
+      "aliases": [
+        "portable stepper",
+        "home stepper"
+      ],
+      "movementTags": [
+        "cardio"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-versaclimber",
+      "name": "Vertical Climber",
+      "category": "cardio",
+      "aliases": [
+        "versaclimber",
+        "climbing machine"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "cardio-jacobs-ladder",
+      "name": "Climbing Ladder Machine",
+      "category": "cardio",
+      "aliases": [
+        "jacobs ladder",
+        "endless ladder"
+      ],
+      "movementTags": [
+        "cardio",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-rings",
+      "name": "Gymnastic Rings",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "wooden rings",
+        "calisthenics rings",
+        "olympic rings"
+      ],
+      "movementTags": [
+        "pull",
+        "push",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "chest",
+        "shoulders",
+        "biceps",
+        "triceps",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-parallettes-low",
+      "name": "Low Parallettes / Push-Up Bars",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "parallettes",
+        "pushup handles",
+        "push up stands",
+        "calisthenics bars"
+      ],
+      "movementTags": [
+        "push",
+        "core"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-parallettes-high",
+      "name": "High Parallettes / P-Bars",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "high p-bars",
+        "mini parallel bars",
+        "dip parallettes"
+      ],
+      "movementTags": [
+        "push",
+        "core"
+      ],
+      "mainMuscles": [
+        "chest",
+        "triceps",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-wall-stall-bars",
+      "name": "Stall Bars (Swedish Ladder)",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "swedish wall",
+        "gymnastic wall bars",
+        "ladder bar"
+      ],
+      "movementTags": [
+        "core",
+        "mobility",
+        "pull"
+      ],
+      "mainMuscles": [
+        "core",
+        "back",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-outdoor-pullup-rig",
+      "name": "Calisthenics Pull-Up Rig",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "street workout bar",
+        "park pullup bar",
+        "outdoor rig"
+      ],
+      "movementTags": [
+        "pull",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps",
+        "forearms",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-outdoor-p-bars",
+      "name": "Outdoor Parallel Bars",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "park dip bars",
+        "calisthenics parallel bars"
+      ],
+      "movementTags": [
+        "push",
+        "core"
+      ],
+      "mainMuscles": [
+        "chest",
+        "triceps",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-monkey-bars",
+      "name": "Monkey Bars / Overhead Ladder",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "overhead bars",
+        "park ladder"
+      ],
+      "movementTags": [
+        "pull",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "forearms",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-wall-box-anchor",
+      "name": "Wall Space (Handstand / Wall Sit)",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "flat wall",
+        "wall support",
+        "wall slide space"
+      ],
+      "movementTags": [
+        "push",
+        "core",
+        "mobility"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "quads",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-ab-slings",
+      "name": "Hanging Ab Straps / Slings",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "ab slings",
+        "hanging knee raise straps"
+      ],
+      "movementTags": [
+        "core"
+      ],
+      "mainMuscles": [
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-floor-mat",
+      "name": "Exercise / Yoga Mat",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "yoga mat",
+        "workout mat",
+        "gym mat",
+        "pilates mat"
+      ],
+      "movementTags": [
+        "core",
+        "mobility"
+      ],
+      "mainMuscles": [
+        "core",
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-park-bench",
+      "name": "Park Bench / Sturdy Box (Incline Surface)",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "sturdy bench",
+        "elevated box",
+        "step up bench"
+      ],
+      "movementTags": [
+        "push",
+        "squat",
+        "core"
+      ],
+      "mainMuscles": [
+        "chest",
+        "triceps",
+        "quads",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-pegboard",
+      "name": "Climbing Pegboard",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "peg board",
+        "grip wall board"
+      ],
+      "movementTags": [
+        "pull",
+        "core"
+      ],
+      "mainMuscles": [
+        "back",
+        "biceps",
+        "forearms",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-pullup-grip-blocks",
+      "name": "Grip / Pinch Blocks & Hangboard",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "hangboard",
+        "rock climbing board",
+        "fingerboard",
+        "cannonball grips"
+      ],
+      "movementTags": [
+        "pull"
+      ],
+      "mainMuscles": [
+        "forearms",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-sliders",
+      "name": "Core / Gliding Sliders",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "gliding discs",
+        "furniture sliders",
+        "valsides"
+      ],
+      "movementTags": [
+        "core",
+        "hinge",
+        "push"
+      ],
+      "mainMuscles": [
+        "core",
+        "hamstrings",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-parallettes-rotating",
+      "name": "Rotating Push-Up Handles",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "perfect pushup",
+        "swivel pushup bars"
+      ],
+      "movementTags": [
+        "push"
+      ],
+      "mainMuscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "bw-bodyweight-only",
+      "name": "Open Floor Space (No Equipment)",
+      "category": "bodyweight_calisthenics",
+      "aliases": [
+        "floor",
+        "no equipment",
+        "bodyweight",
+        "body weight",
+        "home floor"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "squat",
+        "hinge",
+        "core",
+        "mobility",
+        "cardio"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "quads",
+        "hamstrings",
+        "glutes",
+        "core",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "band-pullup-assist",
+      "name": "Long Loop Resistance Bands (Superbands)",
+      "category": "bands_small_gear",
+      "aliases": [
+        "resistance band",
+        "pullup band",
+        "assist band",
+        "power band",
+        "theraband loop"
+      ],
+      "movementTags": [
+        "pull",
+        "push",
+        "mobility",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "back",
+        "shoulders",
+        "chest",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "band",
+        "resistance band"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "band-tube-handles",
+      "name": "Tube Resistance Bands with Handles",
+      "category": "bands_small_gear",
+      "aliases": [
+        "tube bands",
+        "band kit",
+        "home resistance bands",
+        "toning tube"
+      ],
+      "movementTags": [
+        "push",
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "chest",
+        "back",
+        "shoulders",
+        "biceps",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "resistance band",
+        "band"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "band-mini-loop",
+      "name": "Mini Loop / Booty Bands",
+      "category": "bands_small_gear",
+      "aliases": [
+        "mini band",
+        "hip circle band",
+        "glute band",
+        "fabric loop band"
+      ],
+      "movementTags": [
+        "isolation",
+        "mobility",
+        "squat"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "band"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "band-flat-therapy",
+      "name": "Flat Therapy / Rehab Band",
+      "category": "bands_small_gear",
+      "aliases": [
+        "theraband",
+        "physio band",
+        "flat resistance band",
+        "pt band"
+      ],
+      "movementTags": [
+        "mobility",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "glutes",
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "resistance band",
+        "band"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "band-figure-8",
+      "name": "Figure-8 Resistance Band",
+      "category": "bands_small_gear",
+      "aliases": [
+        "8 band",
+        "chest expander band"
+      ],
+      "movementTags": [
+        "pull",
+        "isolation"
+      ],
+      "mainMuscles": [
+        "back",
+        "shoulders",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "band"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-trx-suspension",
+      "name": "Suspension Trainer (TRX-Style)",
+      "category": "bands_small_gear",
+      "aliases": [
+        "trx",
+        "suspension straps",
+        "bodyweight straps",
+        "gym straps"
+      ],
+      "movementTags": [
+        "pull",
+        "push",
+        "core",
+        "squat"
+      ],
+      "mainMuscles": [
+        "back",
+        "core",
+        "chest",
+        "shoulders",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-ab-wheel",
+      "name": "Ab Wheel / Core Roller",
+      "category": "bands_small_gear",
+      "aliases": [
+        "ab roller",
+        "abs wheel",
+        "rollout wheel",
+        "wheel roller"
+      ],
+      "movementTags": [
+        "core"
+      ],
+      "mainMuscles": [
+        "core",
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "wheel roller"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "gear-medicine-ball",
+      "name": "Medicine Ball",
+      "category": "bands_small_gear",
+      "aliases": [
+        "med ball",
+        "weighted ball",
+        "rubber med ball"
+      ],
+      "movementTags": [
+        "core",
+        "rotation",
+        "conditioning",
+        "push"
+      ],
+      "mainMuscles": [
+        "core",
+        "shoulders",
+        "chest",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "medicine ball"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "gear-slam-ball",
+      "name": "Slam Ball (No-Bounce)",
+      "category": "bands_small_gear",
+      "aliases": [
+        "dead ball",
+        "d-ball",
+        "crossfit slam ball"
+      ],
+      "movementTags": [
+        "conditioning",
+        "core",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "core",
+        "back",
+        "shoulders",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "medicine ball"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-wall-ball",
+      "name": "Wall Ball (Soft Med Ball)",
+      "category": "bands_small_gear",
+      "aliases": [
+        "soft med ball",
+        "squat toss ball"
+      ],
+      "movementTags": [
+        "squat",
+        "push",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "medicine ball"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-stability-ball",
+      "name": "Stability Ball (Swiss / Gym Ball)",
+      "category": "bands_small_gear",
+      "aliases": [
+        "swiss ball",
+        "exercise ball",
+        "yoga ball",
+        "balance ball",
+        "birthing ball"
+      ],
+      "movementTags": [
+        "core",
+        "mobility",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "core",
+        "hamstrings",
+        "glutes",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "stability ball"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "gear-bosu",
+      "name": "BOSU Balance Trainer",
+      "category": "bands_small_gear",
+      "aliases": [
+        "bosu ball",
+        "half ball",
+        "balance dome"
+      ],
+      "movementTags": [
+        "core",
+        "squat",
+        "mobility"
+      ],
+      "mainMuscles": [
+        "core",
+        "quads",
+        "calves",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "bosu ball"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "gear-balance-board",
+      "name": "Wobble / Balance Board",
+      "category": "bands_small_gear",
+      "aliases": [
+        "balance disc",
+        "wobble disc",
+        "ankle board"
+      ],
+      "movementTags": [
+        "mobility",
+        "core"
+      ],
+      "mainMuscles": [
+        "calves",
+        "core",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "bosu ball"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-grip-strengthener",
+      "name": "Hand Grip Strengthener",
+      "category": "bands_small_gear",
+      "aliases": [
+        "gripper",
+        "crush gripper",
+        "captains of crush",
+        "forearm gripper"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-wrist-roller",
+      "name": "Handheld Wrist Roller",
+      "category": "bands_small_gear",
+      "aliases": [
+        "forearm roller",
+        "rope wrist roller"
+      ],
+      "movementTags": [
+        "isolation"
+      ],
+      "mainMuscles": [
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "roller"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-hip-circle",
+      "name": "Thick Fabric Hip Circle",
+      "category": "bands_small_gear",
+      "aliases": [
+        "sling shot hip band",
+        "heavy glute band"
+      ],
+      "movementTags": [
+        "squat",
+        "mobility"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "band"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-door-anchor",
+      "name": "Resistance Band Door Anchor",
+      "category": "bands_small_gear",
+      "aliases": [
+        "band anchor",
+        "door strap"
+      ],
+      "movementTags": [
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "back",
+        "chest",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "band"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-push-pad",
+      "name": "Squat Barbell Pad / Hip Thrust Pad",
+      "category": "bands_small_gear",
+      "aliases": [
+        "bar pad",
+        "neck pad",
+        "foam bar cushion"
+      ],
+      "movementTags": [
+        "squat",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-fat-grips",
+      "name": "Thick Bar Grips (Fat Gripz-Style)",
+      "category": "bands_small_gear",
+      "aliases": [
+        "fat grip",
+        "thick grip sleeves",
+        "silicone bar grip"
+      ],
+      "movementTags": [
+        "pull",
+        "push"
+      ],
+      "mainMuscles": [
+        "forearms",
+        "biceps",
+        "triceps"
+      ],
+      "datasetEquipmentGroups": [
+        "Dumbbell",
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "dumbbell",
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "gear-lifting-straps",
+      "name": "Lifting Straps / Versas",
+      "category": "bands_small_gear",
+      "aliases": [
+        "wrist straps",
+        "deadlift straps",
+        "pulling straps"
+      ],
+      "movementTags": [
+        "pull",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "back",
+        "forearms",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell",
+        "Dumbbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell",
+        "dumbbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-push-sled",
+      "name": "Push Sled / Prowler",
+      "category": "functional_strongman",
+      "aliases": [
+        "sled",
+        "prowler",
+        "turf sled",
+        "weighted sled"
+      ],
+      "movementTags": [
+        "conditioning",
+        "squat",
+        "push"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "hamstrings",
+        "calves",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "sled machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-pull-sled",
+      "name": "Pull Sled / Drag Sled with Harness",
+      "category": "functional_strongman",
+      "aliases": [
+        "drag sled",
+        "sprint sled",
+        "sled harness"
+      ],
+      "movementTags": [
+        "conditioning",
+        "hinge",
+        "pull"
+      ],
+      "mainMuscles": [
+        "hamstrings",
+        "glutes",
+        "quads",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "sled machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-tank-sled",
+      "name": "Magnetic Resistance Push Sled",
+      "category": "functional_strongman",
+      "aliases": [
+        "torque tank",
+        "wheel sled"
+      ],
+      "movementTags": [
+        "conditioning",
+        "push"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "sled machine"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-battle-ropes",
+      "name": "Battle Ropes",
+      "category": "functional_strongman",
+      "aliases": [
+        "heavy rope",
+        "conditioning rope",
+        "battling ropes",
+        "wave rope"
+      ],
+      "movementTags": [
+        "conditioning",
+        "core"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "core",
+        "forearms",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "rope"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "func-plyo-box-wood",
+      "name": "Wooden Plyo Box (3-in-1)",
+      "category": "functional_strongman",
+      "aliases": [
+        "plyo box",
+        "jump box",
+        "box jump platform",
+        "plyometric box"
+      ],
+      "movementTags": [
+        "conditioning",
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-plyo-box-soft",
+      "name": "Soft Foam Plyo Box",
+      "category": "functional_strongman",
+      "aliases": [
+        "foam jump box",
+        "soft plyometric box"
+      ],
+      "movementTags": [
+        "conditioning",
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-tire",
+      "name": "Strongman Flip Tire",
+      "category": "functional_strongman",
+      "aliases": [
+        "tyre",
+        "tractor tire",
+        "tire flip",
+        "gym tyre"
+      ],
+      "movementTags": [
+        "hinge",
+        "conditioning",
+        "push"
+      ],
+      "mainMuscles": [
+        "glutes",
+        "hamstrings",
+        "quads",
+        "back",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "tire"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "func-sledgehammer",
+      "name": "Sledgehammer (Tire Slam)",
+      "category": "functional_strongman",
+      "aliases": [
+        "gym hammer",
+        "tire hammer",
+        "weighted hammer"
+      ],
+      "movementTags": [
+        "conditioning",
+        "rotation",
+        "core"
+      ],
+      "mainMuscles": [
+        "core",
+        "shoulders",
+        "back",
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "hammer"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "func-sandbag-strongman",
+      "name": "Strongman Sandbag",
+      "category": "functional_strongman",
+      "aliases": [
+        "sandbag",
+        "powerbag",
+        "bulgarian bag",
+        "sand bag"
+      ],
+      "movementTags": [
+        "carry",
+        "hinge",
+        "squat",
+        "conditioning"
+      ],
+      "mainMuscles": [
+        "core",
+        "back",
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-bulgarian-bag",
+      "name": "Bulgarian Bag",
+      "category": "functional_strongman",
+      "aliases": [
+        "crescent bag",
+        "wrestling bag"
+      ],
+      "movementTags": [
+        "rotation",
+        "conditioning",
+        "squat"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "core",
+        "quads",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-farmers-handles",
+      "name": "Farmer's Walk Handles",
+      "category": "functional_strongman",
+      "aliases": [
+        "farmers carry",
+        "carry handles",
+        "farmer walk bars"
+      ],
+      "movementTags": [
+        "carry",
+        "core"
+      ],
+      "mainMuscles": [
+        "forearms",
+        "core",
+        "shoulders",
+        "back",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-yoke",
+      "name": "Strongman Yoke",
+      "category": "functional_strongman",
+      "aliases": [
+        "super yoke",
+        "yoke walk frame"
+      ],
+      "movementTags": [
+        "carry",
+        "squat",
+        "core"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "core",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "weighted"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-log-bar",
+      "name": "Strongman Log Bar",
+      "category": "functional_strongman",
+      "aliases": [
+        "log press",
+        "strongman log"
+      ],
+      "movementTags": [
+        "push",
+        "hinge"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "triceps",
+        "chest",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-axle-bar",
+      "name": "Axle / Fat Barbell",
+      "category": "functional_strongman",
+      "aliases": [
+        "axle bar",
+        "thick straight bar"
+      ],
+      "movementTags": [
+        "hinge",
+        "push",
+        "pull"
+      ],
+      "mainMuscles": [
+        "forearms",
+        "back",
+        "shoulders",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Barbell"
+      ],
+      "datasetEquipmentRaw": [
+        "barbell"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-agility-ladder",
+      "name": "Agility Ladder & Cones",
+      "category": "functional_strongman",
+      "aliases": [
+        "speed ladder",
+        "footwork ladder",
+        "training cones"
+      ],
+      "movementTags": [
+        "conditioning",
+        "cardio"
+      ],
+      "mainMuscles": [
+        "calves",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "func-hurdles",
+      "name": "Mini Agility Hurdles",
+      "category": "functional_strongman",
+      "aliases": [
+        "plyo hurdles",
+        "speed hurdles"
+      ],
+      "movementTags": [
+        "conditioning",
+        "squat"
+      ],
+      "mainMuscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-foam-roller",
+      "name": "Foam Roller (Standard / Grid)",
+      "category": "mobility_recovery",
+      "aliases": [
+        "foam roll",
+        "rumble roller",
+        "trigger point roller",
+        "muscle roller"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "back",
+        "quads",
+        "hamstrings",
+        "glutes",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "roller"
+      ],
+      "source": "hasaneyldrm/exercises-dataset",
+      "licence": "MIT License (text/metadata only)"
+    },
+    {
+      "id": "mob-foam-roller-vib",
+      "name": "Vibrating Foam Roller",
+      "category": "mobility_recovery",
+      "aliases": [
+        "electric roller",
+        "vibration roller"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "back",
+        "quads",
+        "hamstrings",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "roller"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-lacrosse-ball",
+      "name": "Lacrosse / Trigger Point Ball",
+      "category": "mobility_recovery",
+      "aliases": [
+        "massage ball",
+        "spiky ball",
+        "myofascial ball",
+        "peanut ball"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "glutes",
+        "back",
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-yoga-strap",
+      "name": "Yoga / Stretching Strap",
+      "category": "mobility_recovery",
+      "aliases": [
+        "stretch strap",
+        "mobility strap",
+        "stretch belt",
+        "d-ring strap"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "hamstrings",
+        "shoulders",
+        "glutes"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "band"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-yoga-blocks",
+      "name": "Yoga Blocks (Foam / Cork)",
+      "category": "mobility_recovery",
+      "aliases": [
+        "stretch block",
+        "foam block",
+        "cork block"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "hamstrings",
+        "glutes",
+        "shoulders",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-slant-board",
+      "name": "Slant Board / Calf Stretch Wedge",
+      "category": "mobility_recovery",
+      "aliases": [
+        "wedge board",
+        "squat wedge",
+        "incline calf board",
+        "kneeovertoes wedge"
+      ],
+      "movementTags": [
+        "mobility",
+        "squat"
+      ],
+      "mainMuscles": [
+        "calves",
+        "quads"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-dowel-pvc",
+      "name": "Mobility Dowel / PVC Pipe",
+      "category": "mobility_recovery",
+      "aliases": [
+        "pvc pipe",
+        "wooden stick",
+        "shoulder dislocate stick",
+        "mobility stick",
+        "broomstick"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "shoulders",
+        "back",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-massage-gun",
+      "name": "Percussion Massage Gun",
+      "category": "mobility_recovery",
+      "aliases": [
+        "theragun",
+        "hypervolt",
+        "massage gun",
+        "recovery gun"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "quads",
+        "hamstrings",
+        "glutes",
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-peanut-roller",
+      "name": "Double Peanut Massage Ball",
+      "category": "mobility_recovery",
+      "aliases": [
+        "duoball",
+        "spine roller",
+        "thoracic peanut"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "back",
+        "shoulders"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "roller"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-roller-stick",
+      "name": "Handheld Muscle Roller Stick",
+      "category": "mobility_recovery",
+      "aliases": [
+        "massage stick",
+        "leg roller stick",
+        "tiger tail"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "quads",
+        "calves",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "roller"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-stretching-cage",
+      "name": "Stretching / Flexibility Cage",
+      "category": "mobility_recovery",
+      "aliases": [
+        "stretch station",
+        "flexibility rack"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "hamstrings",
+        "glutes",
+        "shoulders",
+        "back"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-back-wheel",
+      "name": "Yoga / Back Stretch Wheel",
+      "category": "mobility_recovery",
+      "aliases": [
+        "chirp wheel",
+        "spine wheel",
+        "dharma wheel"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "back",
+        "shoulders",
+        "chest"
+      ],
+      "datasetEquipmentGroups": [
+        "Other"
+      ],
+      "datasetEquipmentRaw": [
+        "roller"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-bolster",
+      "name": "Yoga Bolster / Foam Cushion",
+      "category": "mobility_recovery",
+      "aliases": [
+        "stretch bolster",
+        "knee pad cushion"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "back",
+        "glutes",
+        "hamstrings"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-wrist-wrap-mob",
+      "name": "Ankle / Wrist Mobility Straps",
+      "category": "mobility_recovery",
+      "aliases": [
+        "floss band",
+        "voodoo floss",
+        "compression floss band"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "calves",
+        "quads",
+        "shoulders",
+        "forearms"
+      ],
+      "datasetEquipmentGroups": [
+        "Bands"
+      ],
+      "datasetEquipmentRaw": [
+        "band"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-inversion-table",
+      "name": "Inversion Table",
+      "category": "mobility_recovery",
+      "aliases": [
+        "back inversion bench",
+        "spine decompression table"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "back",
+        "core"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    },
+    {
+      "id": "mob-calf-stretcher",
+      "name": "Rocker Calf Stretcher",
+      "category": "mobility_recovery",
+      "aliases": [
+        "foot rocker",
+        "achilles stretcher"
+      ],
+      "movementTags": [
+        "mobility"
+      ],
+      "mainMuscles": [
+        "calves"
+      ],
+      "datasetEquipmentGroups": [
+        "Bodyweight"
+      ],
+      "datasetEquipmentRaw": [
+        "body weight"
+      ],
+      "source": "Original Forma curation",
+      "licence": "Forma repository original work"
+    }
+  ]
+}

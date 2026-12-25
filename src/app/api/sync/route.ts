@@ -109,7 +109,35 @@ export async function POST(req: NextRequest) {
 
   try {
     const key = getAccountKey(email);
-    await redisCommand(["SET", key, JSON.stringify(parsed.data)], redis);
+    const { result: existingRaw } = await redisCommand<string>(["GET", key], redis);
+    let existingObj: Record<string, unknown> | null = null;
+    if (existingRaw) {
+      try {
+        const p1 = JSON.parse(existingRaw);
+        existingObj = typeof p1 === "string" ? JSON.parse(p1) : p1;
+      } catch {
+        existingObj = null;
+      }
+    }
+
+    const incomingToSave: Record<string, unknown> = { ...parsed.data };
+    const existingGymStore = existingObj?.gymStore as
+      | { schemaVersion?: number; updatedAt?: string }
+      | undefined;
+    const incomingGymStore = parsed.data.gymStore;
+    if (existingGymStore && incomingGymStore) {
+      const existingVer = existingGymStore.schemaVersion ?? 1;
+      const incomingVer = incomingGymStore.schemaVersion ?? 1;
+      // Never allow an older client schemaVersion to overwrite a newer gymStore.
+      if (incomingVer < existingVer) {
+        incomingToSave.gymStore = existingGymStore;
+      }
+    } else if (existingGymStore && !incomingGymStore) {
+      // Preserve newer gymStore when an older client omits it.
+      incomingToSave.gymStore = existingGymStore;
+    }
+
+    await redisCommand(["SET", key, JSON.stringify(incomingToSave)], redis);
     return NextResponse.json({ cloudSyncEnabled: true, saved: true });
   } catch {
     return NextResponse.json({ cloudSyncEnabled: false, saved: false });

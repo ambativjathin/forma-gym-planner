@@ -92,7 +92,7 @@ export default function PrivacyPolicyPage() {
           5. Your Controls, Export &amp; Data Deletion
         </h2>
         <p className="text-[var(--muted)]">
-          You can export all of your saved profile, workout, and food log data
+          You can export all of your saved profile, gym equipment, workout, and food log data
           as JSON or delete all saved data at any time from{" "}
           <strong className="text-[var(--ink)]">Settings → Data Management</strong>{" "}
           (or <strong className="text-[var(--ink)]">Diet → Tracker Settings &amp; Data</strong>).

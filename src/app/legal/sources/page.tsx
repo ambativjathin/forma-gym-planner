@@ -94,7 +94,7 @@ const OTHER_SOURCES = [
 ];
 
 export default function DataSourcesPage() {
-  const { exercisesRaw } = getDatasetCounts();
+  const { exercisesRaw, equipmentRaw } = getDatasetCounts();
   const dynamicOtherSources = OTHER_SOURCES.map((src) =>
     src.name.startsWith("hasaneyldrm/exercises-dataset")
       ? {
@@ -175,6 +175,32 @@ export default function DataSourcesPage() {
             </div>
           </div>
         ))}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold text-[#EDEDEF]">
+          Equipment Catalogue Sources
+        </h2>
+        <div className="rounded-md border border-[#252830] bg-[#0B0C0E] p-4 space-y-1.5 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-semibold text-[#EDEDEF]">
+              Forma Equipment Catalogue
+            </h3>
+            <span className="font-mono text-xs bg-[#1C1F26] border border-[#252830] text-[#EDEDEF] rounded px-2 py-0.5">
+              {equipmentRaw.toLocaleString("en-US")} items
+            </span>
+          </div>
+          <p className="text-xs font-mono text-[#F59E0B]">
+            Licences: MIT (metadata mapping) · The Unlicense (JSON labels) · Original Forma curation
+          </p>
+          <p className="text-xs text-[#9296A1]">
+            Facts-only equipment names, common &amp; Indian gym aliases, movement tags, main muscles, and dataset mappings across 10 categories. Built via{" "}
+            <code>scripts/build-equipment-catalogue.mjs</code> with per-item source and licence provenance; no descriptions or images copied.
+          </p>
+          <p className="text-xs text-[#EDEDEF]">
+            <strong>Sources:</strong> hasaneyldrm/exercises-dataset (MIT), yuhonas/free-exercise-db (The Unlicense, JSON labels only), and Original Forma curation. wger.de is not bundled into <code>equipment.json</code>.
+          </p>
+        </div>
       </section>
 
       <section className="space-y-3">

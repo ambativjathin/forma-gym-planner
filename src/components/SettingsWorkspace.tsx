@@ -15,6 +15,7 @@ import { fitnessRepo } from "@/lib/storage/repository";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useAuthScope } from "./AuthProvider";
 import { RemindersPanel } from "./RemindersPanel";
+import { GymSettingsSection } from "./GymSettingsSection";
 
 export function SettingsWorkspace() {
   const { userScope, isGoogleSignedIn, user, signInWithGoogle, signOutUser } =
@@ -210,6 +211,12 @@ export function SettingsWorkspace() {
           </Link>
         </div>
       </section>
+
+      {/* My Gyms & Equipment */}
+      <GymSettingsSection
+        userScope={userScope}
+        onStatus={(msg) => setStatusMsg(msg)}
+      />
 
       {/* Tracker Preferences */}
       <section className="rounded-lg border border-[#252830] bg-[#15171B] p-5 space-y-3">

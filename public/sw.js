@@ -1,6 +1,7 @@
-const CACHE_NAME = "forma-pwa-v3";
+const CACHE_NAME = "forma-pwa-v4";
 const PRECACHE_URLS = [
   "/",
+  "/start",
   "/workouts",
   "/workouts/live",
   "/planner",
@@ -9,6 +10,7 @@ const PRECACHE_URLS = [
   "/coach",
   "/settings",
   "/data/foods-index.json",
+  "/data/equipment.json",
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",

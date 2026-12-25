@@ -113,6 +113,9 @@ export interface ExerciseItem {
   primaryMuscle: MuscleGroup;
   secondaryMuscles: MuscleGroup[];
   equipment: EquipmentType[];
+  equipmentRaw?: string;
+  customEquipmentId?: string;
+  matchedByMovement?: boolean;
   sets: number;
   reps: string;
   restSeconds: number;
@@ -364,6 +367,13 @@ export interface LiveSetLog {
   completedAt: string;
 }
 
+export interface WarmUpItemState {
+  drillId: string;
+  name: string;
+  status: "pending" | "done" | "skipped";
+  completedAt?: string;
+}
+
 export interface LiveWorkoutState {
   sessionId: string;
   sessionName: string;
@@ -372,6 +382,9 @@ export interface LiveWorkoutState {
   exercises: ExerciseItem[];
   completedSets: Record<string, LiveSetLog[]>;
   skippedExerciseIds: string[];
+  unavailableEquipmentIds?: string[];
+  warmUpItems?: WarmUpItemState[];
+  warmUpSkippedAll?: boolean;
   updatedAt: string;
 }
 
